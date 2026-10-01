@@ -1,0 +1,20 @@
+{
+  "name": "islamiya-english-school",
+  "version": "1.0.0",
+  "description": "Islamiya English School Management System (Jr. KG - 10th)",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "start": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
+    "start:backend": "cd backend && npm start",
+    "start:frontend": "cd frontend && npm run build && npm run preview",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "db:setup": "mysql -u root < schema.sql",
+    "db:seed": "cd backend && npm run seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

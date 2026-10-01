@@ -1,0 +1,174 @@
+import { X, ShieldCheck, User, Calendar, Phone, MapPin, Mail, Award, Hash } from 'lucide-react';
+
+export default function StudentDetailModal({ student, onClose }) {
+  if (!student) return null;
+
+  const initials = `${student.first_name?.charAt(0) || student.student_name?.charAt(0) || 'S'}${
+    student.last_name?.charAt(0) || ''
+  }`;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-slate-200">
+        {/* Modal Header */}
+        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 bg-gradient-to-r from-[#044D3A] to-[#06634c] text-white rounded-t-3xl">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center font-bold text-lg text-white">
+              {initials}
+            </div>
+            <div>
+              <h3 className="text-lg font-bold">{student.student_name}</h3>
+              <p className="text-xs text-emerald-200 font-mono">
+                General Register (GR) No: {student.gr_no}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Modal Content */}
+        <div className="p-6 space-y-6 text-sm">
+          {/* Aadhaar Security Verification Pill */}
+          <div className="bg-[#EAF8F4] border border-[#044D3A]/20 rounded-2xl p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#044D3A] text-white flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-[#044D3A] uppercase tracking-wider">
+                  Identity Protection Status
+                </p>
+                <p className="text-sm font-bold text-[#1E293B] font-mono mt-0.5">
+                  Aadhaar: {student.aadhaar_masked || '•••• •••• ••••'}
+                </p>
+              </div>
+            </div>
+            <span className="text-[11px] font-bold text-[#044D3A] bg-white px-3 py-1 rounded-full border border-[#044D3A]/20">
+              AES-256 Encrypted
+            </span>
+          </div>
+
+          {/* Academic Information */}
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+              <Award className="w-4 h-4 text-[#044D3A]" /> Academic Enrollment
+            </h4>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+              <div>
+                <span className="text-[11px] text-slate-400 block font-medium">Standard</span>
+                <span className="font-bold text-[#1E293B]">{student.std}</span>
+              </div>
+              <div>
+                <span className="text-[11px] text-slate-400 block font-medium">Division</span>
+                <span className="font-bold text-[#1E293B]">Div {student.division}</span>
+              </div>
+              <div>
+                <span className="text-[11px] text-slate-400 block font-medium">Roll No</span>
+                <span className="font-bold font-mono text-[#044D3A]">#{student.roll_no}</span>
+              </div>
+              <div>
+                <span className="text-[11px] text-slate-400 block font-medium">Academic Year</span>
+                <span className="font-semibold text-slate-700">{student.academic_year}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Personal Information */}
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+              <User className="w-4 h-4 text-[#044D3A]" /> Student Profile
+            </h4>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div className="space-y-1">
+                <span className="text-xs text-slate-500">Gender</span>
+                <p className="font-medium text-slate-800">{student.gender}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs text-slate-500">Date of Birth</span>
+                <p className="font-medium text-slate-800">
+                  {student.dob ? new Date(student.dob).toLocaleDateString('en-IN') : '–'}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs text-slate-500">Blood Group</span>
+                <p className="font-medium text-slate-800">{student.blood_group || 'Not Recorded'}</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs text-slate-500">Photo Reference</span>
+                <p className="font-mono text-xs text-slate-600 truncate">
+                  {student.photo_filename || 'Default'}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs text-slate-500">Enrollment Status</span>
+                <p className="font-semibold text-emerald-700">{student.status || 'Active'}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Contact & Address */}
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-[#044D3A]" /> Contact & Residence
+            </h4>
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex items-center gap-2 text-slate-700">
+                  <Phone className="w-4 h-4 text-slate-400 shrink-0" />
+                  <div>
+                    <span className="text-[11px] text-slate-400 block font-medium">Primary Contact</span>
+                    <span className="font-mono font-medium">{student.contact_no}</span>
+                  </div>
+                </div>
+                {student.emergency_contact_no && (
+                  <div className="flex items-center gap-2 text-slate-700">
+                    <Phone className="w-4 h-4 text-amber-500 shrink-0" />
+                    <div>
+                      <span className="text-[11px] text-slate-400 block font-medium">Emergency Contact</span>
+                      <span className="font-mono font-medium">{student.emergency_contact_no}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {student.guardian_email && (
+                <div className="flex items-center gap-2 text-slate-700 pt-2 border-t border-slate-200">
+                  <Mail className="w-4 h-4 text-slate-400 shrink-0" />
+                  <div>
+                    <span className="text-[11px] text-slate-400 block font-medium">Guardian Email</span>
+                    <span className="font-medium">{student.guardian_email}</span>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-start gap-2 text-slate-700 pt-2 border-t border-slate-200">
+                <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="text-[11px] text-slate-400 block font-medium">Residential Address</span>
+                  <span className="font-medium text-slate-800">
+                    {student.address_line}, {student.city || 'Bhiwandi'}, {student.state || 'Maharashtra'} – {student.pincode || '421302'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Modal Footer */}
+        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 rounded-b-3xl flex justify-end">
+          <button
+            onClick={onClose}
+            className="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs sm:text-sm transition cursor-pointer"
+          >
+            Close Profile
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,15 +1,19 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Save,
   Loader2,
   CheckCircle2,
   GraduationCap,
-  Sparkles,
   AlertCircle,
   FileSpreadsheet,
   Plus,
+  Users,
+  Award,
+  TrendingUp,
+  XCircle,
+  RotateCcw,
 } from 'lucide-react';
-import { getExaminations, getMarks, saveMarks } from '../api';
+import { getExaminations, getMarksGrid, saveMarksGrid } from '../api';
 import AddExamModal from './AddExamModal';
 
 const STANDARDS = [
@@ -17,16 +21,22 @@ const STANDARDS = [
   '1st', '2nd', '3rd', '4th', '5th',
   '6th', '7th', '8th', '9th', '10th',
 ];
-const DIVISIONS = ['A', 'B', 'C', 'D'];
 
-function getGrade(pct) {
-  if (pct >= 90) return 'A1';
-  if (pct >= 80) return 'A2';
-  if (pct >= 70) return 'B1';
-  if (pct >= 60) return 'B2';
-  if (pct >= 50) return 'C1';
-  if (pct >= 40) return 'C2';
-  if (pct >= 35) return 'D';
+const DIVISIONS = ['Division A', 'Division B', 'Division C', 'Division D'];
+
+/**
+ * Grading Scale:
+ * 90%+  -> A+
+ * 75%+  -> A
+ * 60%+  -> B
+ * 40%+  -> C
+ * < 40% -> F
+ */
+export function calculateGrade(pct) {
+  if (pct >= 90) return 'A+';
+  if (pct >= 75) return 'A';
+  if (pct >= 60) return 'B';
+  if (pct >= 40) return 'C';
   return 'F';
 }
 
@@ -34,18 +44,22 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
   const [exams, setExams] = useState([]);
   const [filters, setFilters] = useState({
     std: '1st',
-    division: 'A',
+    div: 'Division A',
     exam_id: '',
   });
+
   const [subjects, setSubjects] = useState([]);
   const [students, setStudents] = useState([]);
+  const [marksMap, setMarksMap] = useState({}); // key: `${student_id}_${subject_id}` -> number/string
+  const [initialMarksMap, setInitialMarksMap] = useState({});
+
   const [loading, setLoading] = useState(false);
   const [loadingExams, setLoadingExams] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState('');
+  const [statusMessage, setStatusMessage] = useState(null); // { type: 'success' | 'error', text: '' }
   const [showAddExamModal, setShowAddExamModal] = useState(false);
 
-  // Load examinations dynamically when standard or academic year changes
+  // Load examinations whenever standard or academicYear changes
   const loadExaminations = useCallback(
     async (selectedStd, selectExamIdAfter = null) => {
       setLoadingExams(true);
@@ -59,7 +73,6 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
         if (selectExamIdAfter) {
           setFilters((p) => ({ ...p, exam_id: String(selectExamIdAfter) }));
         } else if (data && data.length > 0) {
-          // If current exam_id exists in new list, keep it; otherwise select first
           setFilters((p) => {
             const exists = data.some((e) => String(e.exam_id) === String(p.exam_id));
             return {
@@ -79,105 +92,162 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
     [academicYear]
   );
 
-  // Trigger exam fetch whenever academicYear or standard changes
   useEffect(() => {
     loadExaminations(filters.std);
   }, [loadExaminations, filters.std]);
 
-  // Fetch marks grid whenever exam_id, std, division, or academicYear changes
-  const fetchMarks = useCallback(async () => {
+  // Fetch Marks Grid: subjects, students, and marks
+  const fetchMarksGrid = useCallback(async () => {
     if (!filters.exam_id) {
       setSubjects([]);
       setStudents([]);
+      setMarksMap({});
+      setInitialMarksMap({});
       return;
     }
+
     setLoading(true);
-    setMessage('');
+    setStatusMessage(null);
     try {
-      const data = await getMarks({
-        academic_year: academicYear,
+      const data = await getMarksGrid({
         std: filters.std,
-        division: filters.division,
+        div: filters.div,
         exam_id: filters.exam_id,
       });
-      setSubjects(data.subjects || []);
-      setStudents(data.students || []);
+
+      const fetchedSubjects = data.subjects || [];
+      const fetchedStudents = data.students || [];
+      const fetchedMarks = data.marks || [];
+
+      // Build key-value map for fast O(1) score lookups
+      const newMarksMap = {};
+      for (const m of fetchedMarks) {
+        const key = `${m.student_id}_${m.subject_id}`;
+        newMarksMap[key] = m.marks_obtained;
+      }
+
+      // Initialize any empty cells with 0
+      for (const student of fetchedStudents) {
+        for (const sub of fetchedSubjects) {
+          const key = `${student.student_id}_${sub.subject_id}`;
+          if (newMarksMap[key] === undefined) {
+            newMarksMap[key] = 0;
+          }
+        }
+      }
+
+      setSubjects(fetchedSubjects);
+      setStudents(fetchedStudents);
+      setMarksMap(newMarksMap);
+      setInitialMarksMap({ ...newMarksMap });
     } catch (err) {
-      console.error('Failed to fetch marks:', err);
+      console.error('Failed to fetch marks grid:', err);
+      setStatusMessage({
+        type: 'error',
+        text: 'Failed to load marks grid. Please check network connection.',
+      });
     } finally {
       setLoading(false);
     }
-  }, [academicYear, filters]);
+  }, [filters.std, filters.div, filters.exam_id]);
 
   useEffect(() => {
-    fetchMarks();
-  }, [fetchMarks]);
+    fetchMarksGrid();
+  }, [fetchMarksGrid]);
 
-  const handleMarkChange = (studentIdx, subjectIdx, value) => {
-    setStudents((prev) => {
-      const updated = [...prev];
-      updated[studentIdx] = {
-        ...updated[studentIdx],
-        subjects: [...updated[studentIdx].subjects],
-      };
-      updated[studentIdx].subjects[subjectIdx] = {
-        ...updated[studentIdx].subjects[subjectIdx],
-        marks_obtained: value === '' ? 0 : parseFloat(value) || 0,
-      };
-      return updated;
-    });
+  // Handle score change in an editable input
+  const handleScoreChange = (studentId, subjectId, rawValue) => {
+    const key = `${studentId}_${subjectId}`;
+    if (rawValue === '') {
+      setMarksMap((prev) => ({ ...prev, [key]: '' }));
+      return;
+    }
+
+    const num = parseFloat(rawValue);
+    if (isNaN(num)) return;
+
+    // Enforce score constraints: min 0 and max 100
+    const clamped = Math.max(0, Math.min(100, num));
+    setMarksMap((prev) => ({ ...prev, [key]: clamped }));
   };
 
-  const handleAbsentToggle = (studentIdx, subjectIdx) => {
-    setStudents((prev) => {
-      const updated = [...prev];
-      updated[studentIdx] = {
-        ...updated[studentIdx],
-        subjects: [...updated[studentIdx].subjects],
-      };
-      const sub = updated[studentIdx].subjects[subjectIdx];
-      updated[studentIdx].subjects[subjectIdx] = {
-        ...sub,
-        is_absent: sub.is_absent ? 0 : 1,
-        marks_obtained: sub.is_absent ? sub.marks_obtained : 0,
-      };
-      return updated;
-    });
-  };
+  // Check if any mark was modified
+  const hasUnsavedChanges = useMemo(() => {
+    const keys = Object.keys(marksMap);
+    for (const k of keys) {
+      const current = marksMap[k] === '' ? 0 : Number(marksMap[k]);
+      const initial = initialMarksMap[k] === '' ? 0 : Number(initialMarksMap[k]);
+      if (current !== initial) return true;
+    }
+    return false;
+  }, [marksMap, initialMarksMap]);
 
-  const handleSave = async () => {
+  // Save all marks to POST /api/save-marks
+  const handleSaveMarks = async () => {
+    if (!filters.exam_id || students.length === 0 || subjects.length === 0) return;
+
     setSaving(true);
-    setMessage('');
+    setStatusMessage(null);
+
     try {
-      const marks = [];
+      const marksData = [];
       for (const student of students) {
-        for (const sub of student.subjects) {
-          marks.push({
-            enrollment_id: student.enrollment_id,
+        for (const sub of subjects) {
+          const key = `${student.student_id}_${sub.subject_id}`;
+          const raw = marksMap[key];
+          const val = raw === '' || raw === undefined || raw === null ? 0 : Number(raw);
+          marksData.push({
+            student_id: student.student_id,
             subject_id: sub.subject_id,
-            marks_obtained: sub.marks_obtained,
-            is_absent: sub.is_absent,
+            marks_obtained: Math.max(0, Math.min(100, val)),
           });
         }
       }
-      await saveMarks({ exam_id: parseInt(filters.exam_id, 10), marks });
-      setMessage('Subject marks saved and report card summaries updated successfully!');
-      setTimeout(() => setMessage(''), 5000);
-    } catch {
-      setMessage('Failed to save examination marks.');
+
+      const response = await saveMarksGrid({
+        exam_id: parseInt(filters.exam_id, 10),
+        marksData,
+      });
+
+      setInitialMarksMap({ ...marksMap });
+      setStatusMessage({
+        type: 'success',
+        text: response.message || `Successfully saved ${marksData.length} marks entries!`,
+      });
+
+      setTimeout(() => {
+        setStatusMessage(null);
+      }, 5000);
+    } catch (err) {
+      console.error('Failed to save marks:', err);
+      setStatusMessage({
+        type: 'error',
+        text: err.response?.data?.message || err.response?.data?.error || 'Failed to save marks.',
+      });
     } finally {
       setSaving(false);
     }
   };
 
-  // Called when newly created exam is submitted from AddExamModal
+  // Reset local changes back to initial fetched state
+  const handleResetMarks = () => {
+    setMarksMap({ ...initialMarksMap });
+    setStatusMessage({
+      type: 'success',
+      text: 'Marks grid reset to last saved state.',
+    });
+    setTimeout(() => setStatusMessage(null), 3000);
+  };
+
+  // Add exam modal callback
   const handleExamCreated = (newExam) => {
     setShowAddExamModal(false);
-    setMessage(`Exam "${newExam.exam_name}" created and loaded successfully.`);
-    setTimeout(() => setMessage(''), 5000);
+    setStatusMessage({
+      type: 'success',
+      text: `Examination "${newExam.exam_name}" created successfully.`,
+    });
+    setTimeout(() => setStatusMessage(null), 5000);
 
-    // If new exam matches current standard, reload and select it;
-    // If it was created for another standard, switch standard and load it
     if (newExam.std === filters.std) {
       loadExaminations(newExam.std, newExam.exam_id);
     } else {
@@ -185,31 +255,87 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
     }
   };
 
-  const computeTotal = (student) => {
-    return student.subjects.reduce((sum, s) => sum + (s.is_absent ? 0 : s.marks_obtained), 0);
-  };
+  // Computed per-student metrics
+  const studentMetrics = useMemo(() => {
+    const totalMaxAllSubjects = subjects.reduce((sum, s) => sum + (Number(s.max_marks) || 100), 0);
 
-  const computeMaxMarks = (student) => {
-    return student.subjects.reduce((sum, s) => sum + s.max_marks, 0);
-  };
+    return students.map((student) => {
+      let totalObtained = 0;
+      for (const sub of subjects) {
+        const key = `${student.student_id}_${sub.subject_id}`;
+        const score = Number(marksMap[key]) || 0;
+        totalObtained += score;
+      }
+
+      const percentage = totalMaxAllSubjects > 0 ? (totalObtained / totalMaxAllSubjects) * 100 : 0;
+      const grade = calculateGrade(percentage);
+
+      return {
+        student_id: student.student_id,
+        totalObtained,
+        totalMax: totalMaxAllSubjects,
+        percentage,
+        grade,
+      };
+    });
+  }, [students, subjects, marksMap]);
+
+  // Fast metric lookup by student_id
+  const metricByStudentId = useMemo(() => {
+    const map = {};
+    for (const m of studentMetrics) {
+      map[m.student_id] = m;
+    }
+    return map;
+  }, [studentMetrics]);
+
+  // Overall class statistics
+  const classStats = useMemo(() => {
+    if (studentMetrics.length === 0) {
+      return { avgPct: 0, passedCount: 0, failedCount: 0, highestTotal: 0 };
+    }
+    const sumPct = studentMetrics.reduce((sum, s) => sum + s.percentage, 0);
+    const avgPct = sumPct / studentMetrics.length;
+    const passedCount = studentMetrics.filter((s) => s.percentage >= 40).length;
+    const failedCount = studentMetrics.filter((s) => s.percentage < 40).length;
+    const highestTotal = Math.max(...studentMetrics.map((s) => s.totalObtained));
+
+    return {
+      avgPct,
+      passedCount,
+      failedCount,
+      highestTotal,
+    };
+  }, [studentMetrics]);
 
   const selectClass =
     'border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] cursor-pointer';
 
   return (
     <div className="space-y-6">
-      {/* View Header */}
+      {/* View Header with Save All Marks Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-extrabold text-[#1E293B] tracking-tight flex items-center gap-2.5">
             <GraduationCap className="w-6 h-6 text-[#044D3A]" /> Marks Entry Grid & Grading
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Spreadsheet-style subject score input with real-time percentage, grade, and pass/fail calculation.
+            Interactive spreadsheet editor for subject scores with real-time percentage, grade, and pass/fail calculation.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          {hasUnsavedChanges && (
+            <button
+              type="button"
+              onClick={handleResetMarks}
+              className="flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm rounded-xl hover:bg-slate-200 transition cursor-pointer"
+              title="Discard unsaved edits"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Discard
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setShowAddExamModal(true)}
@@ -217,20 +343,27 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
           >
             <Plus className="w-4 h-4" /> Add Exam
           </button>
+
+          {/* Top-Right Save All Marks Button */}
           {students.length > 0 && (
             <button
-              onClick={handleSave}
+              type="button"
+              onClick={handleSaveMarks}
               disabled={saving}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[#044D3A] text-white font-bold text-xs sm:text-sm rounded-xl hover:bg-[#06634c] transition shadow-xs disabled:opacity-60 cursor-pointer"
+              className={`flex items-center gap-2 px-5 py-2.5 font-bold text-xs sm:text-sm rounded-xl transition shadow-xs cursor-pointer ${
+                hasUnsavedChanges
+                  ? 'bg-[#044D3A] text-white hover:bg-[#06634c] ring-2 ring-[#044D3A]/30 animate-pulse'
+                  : 'bg-[#044D3A] text-white hover:bg-[#06634c]'
+              } disabled:opacity-60`}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              {saving ? 'Saving Scores...' : 'Save All Marks'}
+              {saving ? 'Saving Marks...' : 'Save All Marks'}
             </button>
           )}
         </div>
       </div>
 
-      {/* Selectors Bar */}
+      {/* Selectors Filter Bar */}
       <div className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-xs flex flex-wrap gap-4 items-center">
         {/* Standard Selector */}
         <div className="flex flex-col min-w-[140px]">
@@ -251,30 +384,30 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
         </div>
 
         {/* Division Selector */}
-        <div className="flex flex-col min-w-[120px]">
+        <div className="flex flex-col min-w-[140px]">
           <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
             Division
           </label>
           <select
-            value={filters.division}
-            onChange={(e) => setFilters((p) => ({ ...p, division: e.target.value }))}
+            value={filters.div}
+            onChange={(e) => setFilters((p) => ({ ...p, div: e.target.value }))}
             className={selectClass}
           >
             {DIVISIONS.map((d) => (
               <option key={d} value={d}>
-                Division {d}
+                {d}
               </option>
             ))}
           </select>
         </div>
 
-        {/* Examination Selector with + Add Exam Button beside dropdown */}
+        {/* Examination Selector */}
         <div className="flex flex-col flex-1 min-w-[280px]">
           <div className="flex items-center justify-between mb-1">
             <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Examination
             </label>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-slate-400 font-medium">
               {loadingExams ? 'Refreshing...' : `${exams.length} exam(s) available`}
             </span>
           </div>
@@ -300,11 +433,10 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
               )}
             </select>
 
-            {/* + Add Exam button beside the dropdown */}
             <button
               type="button"
               onClick={() => setShowAddExamModal(true)}
-              title="Add a new examination for this Standard"
+              title="Add a new examination"
               className="flex items-center gap-1.5 px-3 py-2 bg-[#044D3A] text-white hover:bg-[#06634c] transition rounded-xl text-xs font-bold shrink-0 cursor-pointer shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -314,16 +446,79 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
         </div>
       </div>
 
-      {message && (
+      {/* Status Alerts */}
+      {statusMessage && (
         <div
-          className={`flex items-center gap-2 px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition ${
-            message.includes('success')
+          className={`flex items-center justify-between px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition shadow-2xs ${
+            statusMessage.type === 'success'
               ? 'bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20'
               : 'bg-red-50 text-red-700 border border-red-200'
           }`}
         >
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          {message}
+          <div className="flex items-center gap-2">
+            {statusMessage.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#044D3A]" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+            )}
+            <span>{statusMessage.text}</span>
+          </div>
+          <button
+            onClick={() => setStatusMessage(null)}
+            className="text-xs opacity-70 hover:opacity-100 cursor-pointer font-bold ml-2"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Class Statistics Overview Cards (Visible when students and exam are loaded) */}
+      {students.length > 0 && filters.exam_id && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+              <Users className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Students</p>
+              <p className="text-base sm:text-lg font-black text-slate-800">{students.length}</p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+              <TrendingUp className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Class Average</p>
+              <p className="text-base sm:text-lg font-black text-emerald-700">
+                {classStats.avgPct.toFixed(1)}%
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold">
+              <Award className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Passing (≥40%)</p>
+              <p className="text-base sm:text-lg font-black text-slate-800">
+                {classStats.passedCount}{' '}
+                <span className="text-xs font-normal text-slate-400">/ {students.length}</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center font-bold">
+              <XCircle className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Failing (&lt;40%)</p>
+              <p className="text-base sm:text-lg font-black text-red-600">{classStats.failedCount}</p>
+            </div>
+          </div>
         </div>
       )}
 
@@ -337,7 +532,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
                 No examinations found for {filters.std} in Session {academicYear}
               </p>
               <p className="text-xs text-slate-400 max-w-md mx-auto">
-                Create an examination (e.g. Unit Test 1, Semester 1 Exam) to begin entering student subject scores.
+                Create an examination (e.g. Unit Test 1, Semester 1) to begin entering student subject scores.
               </p>
               <button
                 type="button"
@@ -359,15 +554,15 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
           )}
         </div>
       ) : loading ? (
-        <div className="flex flex-col items-center justify-center py-20 space-y-3">
+        <div className="flex flex-col items-center justify-center py-20 space-y-3 bg-white rounded-3xl border border-slate-200/90">
           <Loader2 className="w-8 h-8 animate-spin text-[#044D3A]" />
-          <p className="text-xs font-semibold text-slate-500">Loading spreadsheet grid...</p>
+          <p className="text-xs font-semibold text-slate-500">Loading spreadsheet grid &amp; marks...</p>
         </div>
       ) : students.length === 0 ? (
         <div className="bg-white rounded-3xl border border-slate-200/90 p-16 text-center space-y-2">
           <AlertCircle className="w-10 h-10 text-slate-300 mx-auto" />
           <p className="text-sm font-bold text-slate-600">
-            No students enrolled in {filters.std} – Division {filters.division}.
+            No active students enrolled in {filters.std} – {filters.div}.
           </p>
           <p className="text-xs text-slate-400">
             Switch division or add students in the Student Directory.
@@ -376,99 +571,144 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
       ) : (
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-xs sm:text-sm text-left">
+            <table className="w-full text-xs sm:text-sm text-left border-collapse">
               <thead>
                 <tr className="bg-[#044D3A] text-white font-semibold">
-                  <th className="py-3 px-3 sticky left-0 bg-[#044D3A] z-10 w-12 text-center">Roll</th>
-                  <th className="py-3 px-4 sticky left-12 bg-[#044D3A] z-10 min-w-[160px]">Student Name</th>
+                  <th className="py-3.5 px-3 sticky left-0 bg-[#044D3A] z-20 w-14 text-center">
+                    Roll
+                  </th>
+                  <th className="py-3.5 px-4 sticky left-14 bg-[#044D3A] z-20 min-w-[170px]">
+                    Student Name
+                  </th>
+
+                  {/* Dynamic Table Headers based on subjects for selected standard */}
                   {subjects.map((sub) => (
-                    <th key={sub.subject_id} className="py-3 px-2 text-center whitespace-nowrap min-w-[90px]">
-                      <div>{sub.subject_name}</div>
+                    <th
+                      key={sub.subject_id}
+                      className="py-3.5 px-3 text-center whitespace-nowrap min-w-[100px] border-l border-emerald-800/40"
+                    >
+                      <div className="font-bold text-white text-xs">{sub.subject_name}</div>
                       <div className="text-[10px] font-normal text-emerald-200">
-                        Max: {sub.max_marks} • Pass: {sub.passing_marks}
+                        Max: {sub.max_marks || 100} • Pass: {sub.passing_marks || 35}
                       </div>
                     </th>
                   ))}
-                  <th className="py-3 px-3 text-center bg-[#033c2d]">Total</th>
-                  <th className="py-3 px-3 text-center bg-[#033c2d]">%</th>
-                  <th className="py-3 px-3 text-center bg-[#033c2d]">Grade</th>
+
+                  {/* Summary Columns */}
+                  <th className="py-3.5 px-3.5 text-center bg-[#033c2d] min-w-[85px] border-l border-emerald-800/60">
+                    Total
+                  </th>
+                  <th className="py-3.5 px-3.5 text-center bg-[#033c2d] min-w-[80px]">
+                    %
+                  </th>
+                  <th className="py-3.5 px-3.5 text-center bg-[#033c2d] min-w-[85px]">
+                    Grade
+                  </th>
                 </tr>
               </thead>
+
               <tbody className="divide-y divide-slate-100 font-medium">
-                {students.map((student, sIdx) => {
-                  const total = computeTotal(student);
-                  const maxMarks = computeMaxMarks(student);
-                  const pct = maxMarks > 0 ? (total / maxMarks) * 100 : 0;
-                  const grade = getGrade(pct);
+                {students.map((student) => {
+                  const metrics = metricByStudentId[student.student_id] || {
+                    totalObtained: 0,
+                    totalMax: 0,
+                    percentage: 0,
+                    grade: 'F',
+                  };
+
+                  const isFailing = metrics.percentage < 40;
 
                   return (
-                    <tr key={student.enrollment_id} className="hover:bg-slate-50 transition">
-                      <td className="py-2.5 px-3 text-center font-mono font-bold text-[#044D3A] sticky left-0 bg-white z-10">
+                    <tr
+                      key={student.student_id}
+                      className="hover:bg-emerald-50/20 transition group"
+                    >
+                      {/* Sticky Roll No */}
+                      <td className="py-2.5 px-3 text-center font-mono font-bold text-[#044D3A] sticky left-0 bg-white group-hover:bg-slate-50 z-10 border-r border-slate-100">
                         #{student.roll_no}
                       </td>
-                      <td className="py-2.5 px-4 font-bold text-[#1E293B] sticky left-12 bg-white z-10 whitespace-nowrap">
-                        {student.student_name}
-                        <div className="text-[10px] font-mono text-slate-400 font-normal">GR: {student.gr_no}</div>
+
+                      {/* Sticky Student Name & GR */}
+                      <td className="py-2.5 px-4 font-bold text-[#1E293B] sticky left-14 bg-white group-hover:bg-slate-50 z-10 whitespace-nowrap border-r border-slate-100">
+                        <div className="truncate">{student.student_name}</div>
+                        <div className="text-[10px] font-mono text-slate-400 font-normal">
+                          GR: {student.gr_no}
+                        </div>
                       </td>
 
-                      {/* Dynamic Subject Inputs */}
-                      {student.subjects.map((sub, subIdx) => (
-                        <td key={sub.subject_id} className="py-2 px-1 text-center">
-                          <div className="flex flex-col items-center gap-1">
+                      {/* Editable Subject Score Inputs */}
+                      {subjects.map((sub) => {
+                        const key = `${student.student_id}_${sub.subject_id}`;
+                        const currentVal = marksMap[key] !== undefined ? marksMap[key] : '';
+                        const numericVal = currentVal === '' ? 0 : Number(currentVal);
+                        const isSubBelowPass = numericVal < (sub.passing_marks || 35);
+
+                        return (
+                          <td
+                            key={sub.subject_id}
+                            className="py-2 px-2 text-center border-l border-slate-100"
+                          >
                             <input
                               type="number"
                               min="0"
-                              max={sub.max_marks}
-                              value={sub.is_absent ? '' : sub.marks_obtained}
-                              disabled={Boolean(sub.is_absent)}
-                              onChange={(e) => handleMarkChange(sIdx, subIdx, e.target.value)}
-                              className={`w-16 text-center border rounded-lg px-1.5 py-1 text-xs font-mono font-bold focus:outline-none transition ${
-                                sub.is_absent
-                                  ? 'bg-slate-100 text-slate-400 border-slate-200'
-                                  : sub.marks_obtained < sub.passing_marks
-                                  ? 'border-red-300 bg-red-50 text-red-700'
-                                  : 'border-emerald-300 bg-[#EAF8F4] text-[#044D3A]'
+                              max="100"
+                              step="any"
+                              value={currentVal}
+                              onFocus={(e) => e.target.select()}
+                              onChange={(e) =>
+                                handleScoreChange(student.student_id, sub.subject_id, e.target.value)
+                              }
+                              className={`w-18 text-center rounded-xl px-2 py-1.5 text-xs font-mono font-bold border transition focus:outline-none focus:ring-2 focus:ring-[#044D3A]/30 ${
+                                isSubBelowPass
+                                  ? 'border-red-300 bg-red-50/70 text-red-700'
+                                  : 'border-slate-200 bg-white text-slate-800 hover:border-emerald-300 focus:border-[#044D3A]'
                               }`}
+                              placeholder="0"
                             />
-                            <label className="flex items-center gap-1 text-[10px] font-semibold text-slate-400 cursor-pointer select-none">
-                              <input
-                                type="checkbox"
-                                checked={Boolean(sub.is_absent)}
-                                onChange={() => handleAbsentToggle(sIdx, subIdx)}
-                                className="w-3 h-3 text-[#044D3A] rounded border-slate-300 cursor-pointer"
-                              />
-                              AB
-                            </label>
-                          </div>
-                        </td>
-                      ))}
+                          </td>
+                        );
+                      })}
 
-                      {/* Total */}
-                      <td className="py-2.5 px-3 text-center font-mono font-extrabold text-[#1E293B] bg-slate-50/50">
-                        {total}
-                        <span className="text-[10px] text-slate-400 block font-normal">/{maxMarks}</span>
+                      {/* Total Obtained */}
+                      <td className="py-2.5 px-3.5 text-center font-mono font-extrabold text-[#1E293B] bg-slate-50/40 border-l border-slate-200/80">
+                        <span>{metrics.totalObtained}</span>
+                        <span className="text-[10px] text-slate-400 block font-normal">
+                          /{metrics.totalMax}
+                        </span>
                       </td>
 
-                      {/* Percentage */}
+                      {/* Percentage (%) with Red text highlighting for percentages below 40% */}
                       <td
-                        className={`py-2.5 px-3 text-center font-mono font-extrabold bg-slate-50/50 ${
-                          pct >= 35 ? 'text-[#044D3A]' : 'text-red-600'
+                        className={`py-2.5 px-3.5 text-center font-mono font-extrabold bg-slate-50/40 ${
+                          isFailing ? 'text-red-600 font-black' : 'text-emerald-700 font-bold'
                         }`}
                       >
-                        {pct.toFixed(1)}%
+                        {metrics.percentage.toFixed(1)}%
                       </td>
 
-                      {/* Grade */}
-                      <td className="py-2.5 px-3 text-center bg-slate-50/50">
-                        <span
-                          className={`inline-block px-2.5 py-0.5 rounded-md text-xs font-extrabold ${
-                            grade === 'F'
-                              ? 'bg-red-100 text-red-700'
-                              : 'bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20'
-                          }`}
-                        >
-                          {grade}
-                        </span>
+                      {/* Grade Pill Badges with red pill badges for failing grade F */}
+                      <td className="py-2.5 px-3.5 text-center bg-slate-50/40">
+                        {metrics.grade === 'F' ? (
+                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-black bg-red-100 text-red-700 border border-red-200 shadow-2xs">
+                            F
+                          </span>
+                        ) : metrics.grade === 'A+' ? (
+                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            A+
+                          </span>
+                        ) : metrics.grade === 'A' ? (
+                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800 border border-teal-200">
+                            A
+                          </span>
+                        ) : metrics.grade === 'B' ? (
+                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                            B
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                            C
+                          </span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -477,23 +717,38 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
             </table>
           </div>
 
-          <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+          {/* Table Footer with Summary Notice and Save Button */}
+          <div className="p-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <span className="text-xs text-slate-500 font-medium">
-              Don't forget to save changes after editing mark entries.
+              Scores are validated between 0 and 100 with real-time percentage and grade calculations.
+              Click "Save All Marks" to commit changes.
             </span>
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className="flex items-center gap-2 px-6 py-2.5 bg-[#044D3A] text-white font-bold text-xs sm:text-sm rounded-xl hover:bg-[#06634c] transition shadow-xs disabled:opacity-60 cursor-pointer"
-            >
-              {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-              {saving ? 'Saving Scores...' : 'Save All Marks'}
-            </button>
+
+            <div className="flex items-center gap-2">
+              {hasUnsavedChanges && (
+                <button
+                  type="button"
+                  onClick={handleResetMarks}
+                  className="px-4 py-2 bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl hover:bg-slate-300 transition cursor-pointer"
+                >
+                  Discard Changes
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleSaveMarks}
+                disabled={saving}
+                className="flex items-center gap-2 px-6 py-2.5 bg-[#044D3A] text-white font-bold text-xs sm:text-sm rounded-xl hover:bg-[#06634c] transition shadow-xs disabled:opacity-60 cursor-pointer"
+              >
+                {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+                {saving ? 'Saving Marks...' : 'Save All Marks'}
+              </button>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Modal: Add Exam */}
+      {/* Add Examination Modal */}
       {showAddExamModal && (
         <AddExamModal
           defaultStd={filters.std}

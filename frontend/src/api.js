@@ -24,6 +24,8 @@ export const getSubjects = (params) => api.get('/subjects', { params }).then(r =
 // ── Marks ───────────────────────────────────────────────────────────────────
 export const getMarks = (params) => api.get('/marks', { params }).then(r => r.data);
 export const saveMarks = (data) => api.post('/marks/batch', data).then(r => r.data);
+export const getMarksGrid = (params) => api.get('/marks-grid', { params }).then(r => r.data);
+export const saveMarksGrid = (data) => api.post('/save-marks', data).then(r => r.data);
 
 // ── Exports (blob downloads) ────────────────────────────────────────────────
 export const downloadIdCards = async (params) => {

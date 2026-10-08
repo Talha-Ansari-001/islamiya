@@ -271,4 +271,200 @@ router.post('/marks/batch', async (req, res, next) => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// GET /api/marks-grid — Interactive marks grid endpoint
+// Accepts query params: std (e.g. "1st"), div (e.g. "Division A" or "A"), exam_id
+// Returns { subjects, students, marks }
+// ---------------------------------------------------------------------------
+router.get('/marks-grid', async (req, res, next) => {
+  try {
+    const { std, div, exam_id } = req.query;
+
+    if (!std) {
+      return res.status(400).json({ error: 'Standard (std) is required' });
+    }
+
+    // 1. Fetch subjects for the specified standard
+    const [subjects] = await pool.query(
+      `SELECT subject_id, subject_code, subject_name, std, max_marks, passing_marks
+       FROM subjects
+       WHERE std = ?
+       ORDER BY subject_id ASC`,
+      [std]
+    );
+
+    // 2. Fetch students for the specified standard and division
+    let studentSql = `
+      SELECT
+        s.student_id,
+        s.gr_no,
+        CONCAT(s.first_name, ' ', COALESCE(s.middle_name, ''), ' ', s.last_name) AS student_name,
+        s.first_name,
+        s.last_name,
+        ae.enrollment_id,
+        ae.roll_no,
+        ae.std,
+        ae.division
+      FROM students s
+      JOIN academic_enrollments ae ON s.student_id = ae.student_id
+      WHERE ae.std = ? AND ae.status = 'Active'
+    `;
+    const studentParams = [std];
+
+    if (div && div !== 'All') {
+      const cleanDiv = div.replace(/^Division\s+/i, '').trim();
+      studentSql += ' AND (ae.division = ? OR ae.division = ?)';
+      studentParams.push(cleanDiv, div);
+    }
+    studentSql += ' ORDER BY ae.roll_no ASC, s.student_id ASC';
+
+    const [students] = await pool.query(studentSql, studentParams);
+
+    // 3. Fetch existing marks from the student_marks table for the specified exam
+    let marks = [];
+    if (exam_id) {
+      const [marksRows] = await pool.query(
+        `SELECT mark_id, student_id, exam_id, subject_id, marks_obtained
+         FROM student_marks
+         WHERE exam_id = ?`,
+        [exam_id]
+      );
+      marks = marksRows.map((m) => ({
+        mark_id: m.mark_id,
+        student_id: m.student_id,
+        exam_id: m.exam_id,
+        subject_id: m.subject_id,
+        marks_obtained: Number(m.marks_obtained),
+      }));
+    }
+
+    res.json({
+      subjects,
+      students,
+      marks,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/save-marks — Batch save marks with UPSERT
+// Accepts: { exam_id, marksData: [{ student_id, subject_id, marks_obtained }] }
+// ---------------------------------------------------------------------------
+router.post('/save-marks', async (req, res, next) => {
+  const conn = await pool.getConnection();
+  try {
+    const { exam_id, marksData } = req.body;
+
+    if (!exam_id) {
+      return res.status(400).json({ error: 'exam_id is required' });
+    }
+    if (!Array.isArray(marksData) || marksData.length === 0) {
+      return res.status(400).json({ error: 'marksData array is required and cannot be empty' });
+    }
+
+    await conn.beginTransaction();
+
+    // 1. UPSERT into student_marks for each student/subject pair
+    for (const item of marksData) {
+      const marksVal = Math.max(0, Math.min(100, parseFloat(item.marks_obtained) || 0));
+      await conn.execute(
+        `INSERT INTO student_marks (student_id, exam_id, subject_id, marks_obtained)
+         VALUES (?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           marks_obtained = VALUES(marks_obtained),
+           updated_at = CURRENT_TIMESTAMP`,
+        [item.student_id, exam_id, item.subject_id, marksVal]
+      );
+    }
+
+    // 2. Also keep exam_marks & report_card_summaries in sync for report cards/export
+    const studentIds = [...new Set(marksData.map((m) => m.student_id))];
+    if (studentIds.length > 0) {
+      // Lookup enrollment_ids for these students
+      const [enrollments] = await conn.query(
+        `SELECT enrollment_id, student_id
+         FROM academic_enrollments
+         WHERE student_id IN (?) AND status = 'Active'`,
+        [studentIds]
+      );
+      const studentToEnrollment = new Map();
+      for (const e of enrollments) {
+        studentToEnrollment.set(e.student_id, e.enrollment_id);
+      }
+
+      // Upsert into exam_marks
+      for (const item of marksData) {
+        const enrollmentId = studentToEnrollment.get(item.student_id);
+        if (enrollmentId) {
+          const marksVal = Math.max(0, Math.min(100, parseFloat(item.marks_obtained) || 0));
+          await conn.execute(
+            `INSERT INTO exam_marks (enrollment_id, exam_id, subject_id, marks_obtained, is_absent)
+             VALUES (?, ?, ?, ?, 0)
+             ON DUPLICATE KEY UPDATE
+               marks_obtained = VALUES(marks_obtained),
+               is_absent = 0,
+               updated_at = CURRENT_TIMESTAMP`,
+            [enrollmentId, exam_id, item.subject_id, marksVal]
+          );
+        }
+      }
+
+      // Recalculate report_card_summaries for each affected enrollment
+      const affectedEnrollmentIds = [...new Set([...studentToEnrollment.values()])];
+      for (const enrollmentId of affectedEnrollmentIds) {
+        const [studentMarks] = await conn.query(
+          `SELECT em.marks_obtained, em.is_absent, sub.max_marks, sub.passing_marks
+           FROM exam_marks em
+           JOIN subjects sub ON sub.subject_id = em.subject_id
+           WHERE em.enrollment_id = ? AND em.exam_id = ?`,
+          [enrollmentId, exam_id]
+        );
+
+        if (studentMarks.length > 0) {
+          const totalObtained = studentMarks.reduce(
+            (sum, m) => sum + (m.is_absent ? 0 : Number(m.marks_obtained)),
+            0
+          );
+          const totalMax = studentMarks.reduce((sum, m) => sum + m.max_marks, 0);
+          const percentage = totalMax > 0 ? (totalObtained / totalMax) * 100 : 0;
+          const grade = getGrade(percentage);
+          const hasFail = studentMarks.some(
+            (m) => !m.is_absent && Number(m.marks_obtained) < m.passing_marks
+          );
+          const resultStatus = hasFail ? 'FAIL' : 'PASS';
+
+          await conn.execute(
+            `INSERT INTO report_card_summaries
+               (enrollment_id, exam_id, total_obtained, total_max, percentage, grade, result_status)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+               total_obtained = VALUES(total_obtained),
+               total_max = VALUES(total_max),
+               percentage = VALUES(percentage),
+               grade = VALUES(grade),
+               result_status = VALUES(result_status),
+               updated_at = CURRENT_TIMESTAMP`,
+            [enrollmentId, exam_id, totalObtained, totalMax, percentage.toFixed(2), grade, resultStatus]
+          );
+        }
+      }
+    }
+
+    await conn.commit();
+    res.json({
+      success: true,
+      message: 'Marks successfully saved and updated',
+      updatedCount: marksData.length,
+    });
+  } catch (err) {
+    await conn.rollback();
+    next(err);
+  } finally {
+    conn.release();
+  }
+});
+
 export default router;
+

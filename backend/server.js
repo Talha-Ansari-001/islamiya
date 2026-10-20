@@ -1,21 +1,44 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import studentRoutes from './routes/studentRoutes.js';
-import exportRoutes from './routes/exportRoutes.js';
-import marksRoutes from './routes/marksRoutes.js';
+import exportRoutes  from './routes/exportRoutes.js';
+import marksRoutes   from './routes/marksRoutes.js';
+import uploadRoutes  from './routes/uploadRoutes.js';
+import feeRoutes     from './routes/feeRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+// Resolve __dirname in ES module context
+const __filename = fileURLToPath(import.meta.url);
+const __dirname  = path.dirname(__filename);
+
+// ── Middleware ──────────────────────────────────────────────────────────────
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
-// Routes
+// Serve uploaded student photos as static files
+// e.g. GET /uploads/student_photos/IES-2026-009.jpg
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, 'public/uploads'), {
+    maxAge: 0,
+    etag: true,
+    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+  })
+);
+
+// ── API Routes ──────────────────────────────────────────────────────────────
+// NOTE: uploadRoutes must be registered BEFORE studentRoutes so that
+// POST /api/students/upload-photo is not swallowed by POST /api/students/:id
+app.use('/api', uploadRoutes);
 app.use('/api', studentRoutes);
 app.use('/api', exportRoutes);
 app.use('/api', marksRoutes);
+app.use('/api/fees', feeRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) => {
@@ -30,4 +53,5 @@ app.use((err, _req, res, _next) => {
 
 app.listen(PORT, () => {
   console.log(`🚀 Islamiya School API running on http://localhost:${PORT}`);
+  console.log(`📂 Student photos served at /uploads/student_photos/`);
 });

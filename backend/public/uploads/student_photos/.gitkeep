@@ -1,0 +1,2 @@
+# This file ensures the student_photos directory is tracked by git.
+# Actual uploaded student photo files are excluded via .gitignore.

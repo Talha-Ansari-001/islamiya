@@ -152,3 +152,84 @@ CREATE TABLE IF NOT EXISTS report_card_summaries (
     FOREIGN KEY (exam_id) REFERENCES examinations(exam_id) ON DELETE CASCADE,
     UNIQUE KEY uq_summary_enrollment_exam (enrollment_id, exam_id)
 ) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 7. CLASS FEE STRUCTURES TABLE
+-- Defines default installment amounts and base fees per Standard and Academic Year.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS class_fee_structures (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    std ENUM(
+        'Jr. KG', 'Sr. KG', 
+        '1st', '2nd', '3rd', '4th', '5th', 
+        '6th', '7th', '8th', '9th', '10th'
+    ) NOT NULL,
+    academic_year VARCHAR(10) NOT NULL DEFAULT '2026-2027',
+    june_july DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    august DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    september DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    october_november DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    december DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    january_activity DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    february DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    march_april DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    may DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    total_base_fee DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    UNIQUE KEY uq_std_academic_year (std, academic_year)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 8. STUDENT FEE LEDGERS TABLE
+-- Tracks individual student installment values, compensation, paid, and balance.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS student_fee_ledgers (
+    ledger_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    academic_year VARCHAR(10) NOT NULL DEFAULT '2026-2027',
+    june_july DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    august DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    september DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    october_november DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    december DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    january_activity DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    february DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    march_april DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    may DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    total_fee DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    compensation DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    net_payable DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    paid_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    balance_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    remarks TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+    UNIQUE KEY uq_student_year_ledger (student_id, academic_year),
+    INDEX idx_fee_student_year (student_id, academic_year)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 9. FEE RECEIPTS TABLE
+-- Tracks payment receipts, installment months covered, amounts, and balances.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS fee_receipts (
+    receipt_id INT AUTO_INCREMENT PRIMARY KEY,
+    receipt_no VARCHAR(50) NOT NULL UNIQUE,
+    student_id INT NOT NULL,
+    payment_date DATE NOT NULL,
+    months_paid LONGTEXT NOT NULL CHECK (json_valid(months_paid)),
+    amount_paid DECIMAL(10, 2) NOT NULL,
+    previous_balance DECIMAL(10, 2) NOT NULL,
+    remaining_balance DECIMAL(10, 2) NOT NULL,
+    payment_mode ENUM('Cash', 'UPI / Online', 'Cheque', 'Bank Transfer') DEFAULT 'Cash',
+    remarks VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+    INDEX idx_receipt_student (student_id),
+    INDEX idx_receipt_date (payment_date)
+) ENGINE=InnoDB;

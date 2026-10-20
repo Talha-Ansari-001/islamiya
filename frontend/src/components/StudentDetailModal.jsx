@@ -46,6 +46,12 @@ export default function StudentDetailModal({ student, onClose }) {
                 <p className="text-sm font-bold text-[#1E293B] font-mono mt-0.5">
                   Aadhaar: {student.aadhaar_masked || '•••• •••• ••••'}
                 </p>
+                <p className="text-sm font-bold text-[#1E293B] font-mono mt-0.5">
+                  Father's Aadhaar: {student.father_aadhaar_masked || 'Unset'}
+                </p>
+                <p className="text-sm font-bold text-[#1E293B] font-mono mt-0.5">
+                  Mother's Aadhaar: {student.mother_aadhaar_masked || 'Unset'}
+                </p>
               </div>
             </div>
             <span className="text-[11px] font-bold text-[#044D3A] bg-white px-3 py-1 rounded-full border border-[#044D3A]/20">

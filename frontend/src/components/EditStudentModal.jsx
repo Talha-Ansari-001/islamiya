@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Loader2, Edit, ShieldCheck } from 'lucide-react';
+import { X, Loader2, Edit, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { updateStudent } from '../api';
 
 const STANDARDS = [
@@ -18,7 +18,7 @@ export default function EditStudentModal({ student, onClose, onSuccess }) {
     gender: student.gender || 'Male',
     dob: student.dob ? new Date(student.dob).toISOString().split('T')[0] : '',
     blood_group: student.blood_group || '',
-    aadhaar: '', // Keep blank unless updating
+    aadhaar: '', father_aadhaar: '', mother_aadhaar: '', // Keep blank unless updating
     address_line: student.address_line || '',
     city: student.city || 'Bhiwandi',
     state: student.state || 'Maharashtra',
@@ -34,7 +34,18 @@ export default function EditStudentModal({ student, onClose, onSuccess }) {
     status: student.status || 'Active',
   });
   const [saving, setSaving] = useState(false);
+  const [showAadhaar, setShowAadhaar] = useState(false);
+  const [showFatherAadhaar, setShowFatherAadhaar] = useState(false);
+  const [showMotherAadhaar, setShowMotherAadhaar] = useState(false);
   const [error, setError] = useState('');
+
+  
+  const handleAadhaarChange = (e) => {
+    let val = e.target.value.replace(/[^0-9]/g, '');
+    let formatted = val.match(/.{1,4}/g)?.join(' ') || val;
+    if (formatted.length > 14) formatted = formatted.substring(0, 14);
+    setForm((prev) => ({ ...prev, [e.target.name]: formatted }));
+  };
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -194,14 +205,66 @@ export default function EditStudentModal({ student, onClose, onSuccess }) {
               </label>
               <span className="text-[11px] text-slate-400 font-mono">Current: {student.aadhaar_masked}</span>
             </div>
-            <input
-              name="aadhaar"
-              value={form.aadhaar}
-              onChange={handleChange}
-              placeholder="Leave blank to preserve existing encrypted Aadhaar"
-              className={inputClass}
-            />
+            
+            <div className="relative mt-2">
+              <input
+                type={showAadhaar ? "text" : "password"}
+                name="aadhaar"
+                value={form.aadhaar}
+                onChange={handleAadhaarChange}
+                placeholder="Leave blank to preserve existing encrypted Aadhaar"
+                className={inputClass + ' pr-10'}
+                maxLength={14}
+              />
+              <button type="button" onClick={() => setShowAadhaar(!showAadhaar)} className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+                {showAadhaar ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}
+              </button>
+            </div>
           </div>
+
+          
+          {/* Parent Aadhaar Edit Grid */}
+          <fieldset>
+            <legend className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+              Parent Identity (Encrypted)
+            </legend>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex flex-col relative">
+                <div className="flex items-center justify-between">
+                  <label className={labelClass}>Father's Aadhaar</label>
+                  <span className="text-[11px] text-slate-400 font-mono">Current: {student.father_aadhaar_masked || 'Unset'}</span>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showFatherAadhaar ? "text" : "password"}
+                    name="father_aadhaar" value={form.father_aadhaar} onChange={handleAadhaarChange}
+                    placeholder="Leave blank to preserve existing"
+                    maxLength={14} className={inputClass + ' pr-10'}
+                  />
+                  <button type="button" onClick={() => setShowFatherAadhaar(!showFatherAadhaar)} className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+                    {showFatherAadhaar ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-col relative">
+                <div className="flex items-center justify-between">
+                  <label className={labelClass}>Mother's Aadhaar</label>
+                  <span className="text-[11px] text-slate-400 font-mono">Current: {student.mother_aadhaar_masked || 'Unset'}</span>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showMotherAadhaar ? "text" : "password"}
+                    name="mother_aadhaar" value={form.mother_aadhaar} onChange={handleAadhaarChange}
+                    placeholder="Leave blank to preserve existing"
+                    maxLength={14} className={inputClass + ' pr-10'}
+                  />
+                  <button type="button" onClick={() => setShowMotherAadhaar(!showMotherAadhaar)} className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+                    {showMotherAadhaar ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </fieldset>
 
           {/* Contact & Address */}
           <fieldset>

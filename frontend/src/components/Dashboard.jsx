@@ -12,6 +12,7 @@ import {
   Sparkles,
   CheckCircle2,
   Calendar,
+  Wallet,
 } from 'lucide-react';
 import { getStudentStats, getRecentStudents, downloadIdCards, downloadResults, getExams } from '../api';
 
@@ -118,8 +119,14 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
 
         <div className="flex flex-wrap gap-2.5">
           <button
-            onClick={() => onNavigate('students')}
+            onClick={() => onNavigate('fees')}
             className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#044D3A] font-bold text-xs sm:text-sm rounded-xl hover:bg-emerald-50 transition shadow-sm cursor-pointer"
+          >
+            <Wallet className="w-4 h-4" /> Fees & Collections
+          </button>
+          <button
+            onClick={() => onNavigate('students')}
+            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm rounded-xl transition border border-white/20 cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Admission
           </button>

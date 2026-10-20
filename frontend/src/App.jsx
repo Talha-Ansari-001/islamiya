@@ -10,15 +10,18 @@ import {
   ChevronDown,
   Menu,
   X,
+  Wallet,
 } from 'lucide-react';
 import Dashboard from './components/Dashboard';
 import StudentDirectory from './components/StudentDirectory';
 import ExportHub from './components/ExportHub';
 import MarksEntry from './components/MarksEntry';
+import FeesManagement from './components/FeesManagement';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: Building2, desc: 'School overview & metrics' },
   { id: 'students', label: 'Student Directory', icon: Users, desc: 'Master records & admission' },
+  { id: 'fees', label: 'Fees & Collections', icon: Wallet, desc: 'Ledgers, installments & receipts' },
   { id: 'exports', label: 'ID Cards & Exports', icon: CreditCard, desc: 'Direct Excel downloads' },
   { id: 'marks', label: 'Marks Entry Grid', icon: GraduationCap, desc: 'Grading & subject results' },
 ];
@@ -216,6 +219,9 @@ export default function App() {
           )}
           {activeTab === 'students' && (
             <StudentDirectory academicYear={academicYear} />
+          )}
+          {activeTab === 'fees' && (
+            <FeesManagement academicYear={academicYear} />
           )}
           {activeTab === 'exports' && (
             <ExportHub academicYear={academicYear} />

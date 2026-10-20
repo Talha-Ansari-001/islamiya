@@ -64,6 +64,7 @@ router.get('/students', async (req, res, next) => {
         s.contact_no, s.emergency_contact_no, s.guardian_email,
         s.address_line, s.city, s.state, s.pincode,
         s.photo_filename, s.aadhaar_encrypted,
+        s.father_aadhaar_encrypted, s.mother_aadhaar_encrypted,
         s.created_at,
         ae.enrollment_id, ae.std, ae.division, ae.roll_no,
         ae.status, ae.academic_year
@@ -95,13 +96,29 @@ router.get('/students', async (req, res, next) => {
     const mapped = rows.map((r) => {
       const decrypted = decryptAadhaar(r.aadhaar_encrypted);
       const masked = maskAadhaar(decrypted);
-      return {
+      const father_decrypted = decryptAadhaar(r.father_aadhaar_encrypted);
+      const mother_decrypted = decryptAadhaar(r.mother_aadhaar_encrypted);
+      
+      const resData = {
         ...r,
         aadhaar_encrypted: undefined, // Never expose raw binary ciphertext
+        father_aadhaar_encrypted: undefined,
+        mother_aadhaar_encrypted: undefined,
         aadhaar_masked: masked || 'Encrypted (AES-256)',
+        father_aadhaar_masked: maskAadhaar(father_decrypted),
+        mother_aadhaar_masked: maskAadhaar(mother_decrypted),
         has_aadhaar: Boolean(r.aadhaar_encrypted),
         identity_status: r.aadhaar_encrypted ? 'Encrypted (AES-256)' : 'Unset',
       };
+
+      // Expose full values to explicitly authorized high-level admin roles
+      if (req.user && req.user.role === 'admin') {
+        resData.father_aadhaar = father_decrypted;
+        resData.mother_aadhaar = mother_decrypted;
+        resData.aadhaar = decrypted;
+      }
+
+      return resData;
     });
 
     res.json(mapped);
@@ -196,7 +213,7 @@ router.post('/students', async (req, res, next) => {
       gr_no, first_name, middle_name, last_name, gender, dob,
       blood_group, address_line, city, state, pincode,
       contact_no, emergency_contact_no, guardian_email,
-      aadhaar, photo_filename,
+      aadhaar, father_aadhaar, mother_aadhaar, photo_filename,
       // Enrollment fields
       academic_year = '2026-2027', std, division, roll_no,
     } = req.body;
@@ -206,15 +223,17 @@ router.post('/students', async (req, res, next) => {
     }
 
     // Encrypt aadhaar with AES-256-CBC
-    const aadhaarEncrypted = encryptAadhaar(aadhaar);
+    const aadhaarEncrypted = aadhaar && !aadhaar.includes('•') ? encryptAadhaar(aadhaar) : null;
+    const fatherAadhaarEncrypted = father_aadhaar && !father_aadhaar.includes('•') ? encryptAadhaar(father_aadhaar) : null;
+    const motherAadhaarEncrypted = mother_aadhaar && !mother_aadhaar.includes('•') ? encryptAadhaar(mother_aadhaar) : null;
 
     const [studentResult] = await conn.execute(
       `INSERT INTO students
         (gr_no, first_name, middle_name, last_name, gender, dob,
          blood_group, address_line, city, state, pincode,
          contact_no, emergency_contact_no, guardian_email,
-         aadhaar_encrypted, photo_filename)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         aadhaar_encrypted, father_aadhaar_encrypted, mother_aadhaar_encrypted, photo_filename)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         gr_no.trim(),
         first_name.trim(),
@@ -230,7 +249,9 @@ router.post('/students', async (req, res, next) => {
         contact_no.trim(),
         emergency_contact_no ? emergency_contact_no.trim() : null,
         guardian_email ? guardian_email.trim() : null,
-        aadhaarEncrypted,
+        aadhaarEncrypted || null,
+        fatherAadhaarEncrypted || null,
+        motherAadhaarEncrypted || null,
         photo_filename ? photo_filename.trim() : null,
       ]
     );
@@ -275,50 +296,50 @@ router.put('/students/:id', async (req, res, next) => {
       first_name, middle_name, last_name, gender, dob,
       blood_group, address_line, city, state, pincode,
       contact_no, emergency_contact_no, guardian_email,
-      aadhaar, photo_filename,
+      aadhaar, father_aadhaar, mother_aadhaar, photo_filename,
       // Enrollment fields
       academic_year = '2026-2027', std, division, roll_no, status,
     } = req.body;
 
-    // Build update for student
-    let aadhaarEncrypted = undefined;
-    if (aadhaar !== undefined && aadhaar !== '') {
-      aadhaarEncrypted = encryptAadhaar(aadhaar);
+    const fieldsToUpdate = [];
+    const paramsToUpdate = [];
+
+    if (aadhaar !== undefined && aadhaar !== '' && !aadhaar.includes('•')) {
+      fieldsToUpdate.push('aadhaar_encrypted = ?');
+      paramsToUpdate.push(encryptAadhaar(aadhaar));
+    }
+    if (father_aadhaar !== undefined && father_aadhaar !== '' && !father_aadhaar.includes('•')) {
+      fieldsToUpdate.push('father_aadhaar_encrypted = ?');
+      paramsToUpdate.push(encryptAadhaar(father_aadhaar));
+    }
+    if (mother_aadhaar !== undefined && mother_aadhaar !== '' && !mother_aadhaar.includes('•')) {
+      fieldsToUpdate.push('mother_aadhaar_encrypted = ?');
+      paramsToUpdate.push(encryptAadhaar(mother_aadhaar));
     }
 
-    if (aadhaarEncrypted !== undefined) {
-      await conn.execute(
-        `UPDATE students SET
-          first_name = ?, middle_name = ?, last_name = ?, gender = ?, dob = ?,
-          blood_group = ?, address_line = ?, city = ?, state = ?, pincode = ?,
-          contact_no = ?, emergency_contact_no = ?, guardian_email = ?,
-          aadhaar_encrypted = ?, photo_filename = ?
-         WHERE student_id = ?`,
-        [
-          first_name, middle_name || null, last_name, gender, dob,
-          blood_group || null, address_line, city || 'Bhiwandi', state || 'Maharashtra', pincode || null,
-          contact_no, emergency_contact_no || null, guardian_email || null,
-          aadhaarEncrypted, photo_filename || null,
-          studentId,
-        ]
-      );
-    } else {
-      await conn.execute(
-        `UPDATE students SET
-          first_name = ?, middle_name = ?, last_name = ?, gender = ?, dob = ?,
-          blood_group = ?, address_line = ?, city = ?, state = ?, pincode = ?,
-          contact_no = ?, emergency_contact_no = ?, guardian_email = ?,
-          photo_filename = ?
-         WHERE student_id = ?`,
-        [
-          first_name, middle_name || null, last_name, gender, dob,
-          blood_group || null, address_line, city || 'Bhiwandi', state || 'Maharashtra', pincode || null,
-          contact_no, emergency_contact_no || null, guardian_email || null,
-          photo_filename || null,
-          studentId,
-        ]
-      );
+    let updateSql = `UPDATE students SET
+      first_name = ?, middle_name = ?, last_name = ?, gender = ?, dob = ?,
+      blood_group = ?, address_line = ?, city = ?, state = ?, pincode = ?,
+      contact_no = ?, emergency_contact_no = ?, guardian_email = ?,
+      photo_filename = ?`;
+      
+    let baseParams = [
+      first_name, middle_name || null, last_name, gender, dob,
+      blood_group || null, address_line, city || 'Bhiwandi', state || 'Maharashtra', pincode || null,
+      contact_no, emergency_contact_no || null, guardian_email || null,
+      photo_filename || null,
+    ];
+    
+    if (fieldsToUpdate.length > 0) {
+      updateSql += ', ' + fieldsToUpdate.join(', ');
+      baseParams = baseParams.concat(paramsToUpdate);
     }
+    
+    updateSql += ' WHERE student_id = ?';
+    baseParams.push(studentId);
+    
+    await conn.execute(updateSql, baseParams);
+
 
     if (std && division && roll_no) {
       await conn.execute(

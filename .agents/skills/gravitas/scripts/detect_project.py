@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "plugins" / "gravitas-antigravity" / "scripts"))
 
 try:
-    from gravitas_verify import discover_validators
+    from gravitas_verify import discover_validators  # type: ignore[import]
     _DISCOVERY = True
 except ModuleNotFoundError:
     _DISCOVERY = False

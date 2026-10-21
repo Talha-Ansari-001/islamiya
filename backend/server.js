@@ -25,9 +25,9 @@ app.use(express.json({ limit: '10mb' }));
 app.use(
   '/uploads',
   express.static(path.join(__dirname, 'public/uploads'), {
-    maxAge: 0,
+    maxAge: '7d',            // Cache aggressively — filenames are immutable (GR No based)
+    immutable: true,
     etag: true,
-    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
   })
 );
 
@@ -51,7 +51,7 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Internal server error', message: err.message });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`🚀 Islamiya School API running on http://localhost:${PORT}`);
   console.log(`📂 Student photos served at /uploads/student_photos/`);
 });

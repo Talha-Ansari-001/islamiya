@@ -51,7 +51,7 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Internal server error', message: err.message });
 });
 
-app.listen(PORT, "0.0.0.0", () => {
+app.listen(PORT, () => {
   console.log(`🚀 Islamiya School API running on http://localhost:${PORT}`);
   console.log(`📂 Student photos served at /uploads/student_photos/`);
 });

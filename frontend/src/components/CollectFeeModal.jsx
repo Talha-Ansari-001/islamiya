@@ -29,6 +29,7 @@ import {
   getNextReceiptNumber,
 } from '../api';
 import FeeReceipt from './FeeReceipt';
+import FeeReceiptPrint from './FeeReceiptPrint';
 import StudentFeeLedger, { MONTH_DEFINITIONS } from './StudentFeeLedger';
 
 const STANDARDS = [
@@ -455,8 +456,8 @@ export default function CollectFeeModal({
   }, [waterfallPreview]);
 
   // ── 6. Form Submission ────────────────────────────────────────────────────
-  const handleSubmitPayment = async (e) => {
-    e.preventDefault();
+  // withPrint=true → Save & Generate Receipt; false → Save only (no print dialog)
+  const submitPayment = async (withPrint) => {
     setFormError('');
 
     if (!selectedStudentId) {
@@ -499,7 +500,13 @@ export default function CollectFeeModal({
         onSuccess(receiptData);
       }
 
-      setActiveView('receipt');
+      if (withPrint) {
+        // Show receipt view first, then print after paint
+        setActiveView('receipt');
+        setTimeout(() => window.print(), 150);
+      } else {
+        onClose();
+      }
     } catch (err) {
       console.error('Failed to submit fee payment:', err);
       const errMsg =
@@ -510,6 +517,12 @@ export default function CollectFeeModal({
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // handleSubmitPayment kept as form onSubmit → defaults to Save (no print)
+  const handleSubmitPayment = (e) => {
+    e.preventDefault();
+    submitPayment(false);
   };
 
   // ── 7. Print Handler ──────────────────────────────────────────────────────
@@ -535,30 +548,22 @@ export default function CollectFeeModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
       <style>{`
         @media print {
-          body * {
-            visibility: hidden !important;
-          }
-          #printable-receipt-modal,
-          #printable-receipt-modal * {
-            visibility: visible !important;
-          }
-          #printable-receipt-modal {
+          /* Hide everything except the slip */
+          body > * { display: none !important; }
+          #fee-receipt-slip { display: block !important; }
+          #fee-receipt-slip {
             position: fixed !important;
-            left: 0 !important;
-            top: 0 !important;
-            width: 100% !important;
-            height: 100% !important;
+            inset: 0 !important;
             margin: 0 !important;
-            padding: 24px !important;
+            padding: 18pt !important;
             background: white !important;
-            box-shadow: none !important;
-            border: none !important;
-            z-index: 999999 !important;
+            font-size: 10pt !important;
+            color: #000 !important;
           }
-          .no-print {
-            display: none !important;
-          }
+          .no-print { display: none !important; }
+          @page { margin: 12mm; size: A5; }
         }
+        #fee-receipt-slip { display: none; }
       `}</style>
 
       <div className="relative w-11/12 max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-150">
@@ -1270,6 +1275,7 @@ export default function CollectFeeModal({
               </div>
 
               <div className="flex items-center gap-3">
+                {/* Cancel — closes without saving */}
                 <button
                   type="button"
                   onClick={onClose}
@@ -1279,25 +1285,47 @@ export default function CollectFeeModal({
                   Cancel
                 </button>
 
+                {/* Save — submits API, closes modal, no print dialog */}
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={() => submitPayment(false)}
                   disabled={
                     submitting ||
                     !selectedStudentId ||
                     (paymentInputMode === 'month-select' && selectedMonths.length === 0) ||
                     !amountPayingNow || parseFloat(amountPayingNow) <= 0
                   }
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#044D3A] text-[#044D3A] bg-white text-xs font-bold hover:bg-[#EAF8F4] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {submitting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4" />
+                  )}
+                  Save
+                </button>
+
+                {/* Save & Generate Receipt — submits API then triggers window.print() */}
+                <button
+                  type="button"
+                  onClick={() => submitPayment(true)}
+                  disabled={
+                    submitting ||
+                    !selectedStudentId ||
+                    (paymentInputMode === 'month-select' && selectedMonths.length === 0) ||
+                    !amountPayingNow || parseFloat(amountPayingNow) <= 0
+                  }
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Collecting Payment...
+                      Collecting...
                     </>
                   ) : (
                     <>
-                      <IndianRupee className="w-4 h-4" />
-                      Collect Fee & Generate Receipt
+                      <Printer className="w-4 h-4" />
+                      Save &amp; Generate Receipt
                     </>
                   )}
                 </button>
@@ -1337,9 +1365,12 @@ export default function CollectFeeModal({
               </div>
             </div>
 
+            {/* Print Slip Component (Visible during print, formatted to exact spec) */}
+            <FeeReceiptPrint receipt={generatedReceipt} />
+
             <div
               id="printable-receipt-modal"
-              className="bg-white border-2 border-slate-800 rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto text-slate-900 shadow-sm space-y-6"
+              className="bg-white border-2 border-slate-800 rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto text-slate-900 shadow-sm space-y-6 no-print"
             >
               <div className="text-center border-b-2 border-slate-800 pb-5 space-y-1">
                 <div className="flex items-center justify-center gap-2 mb-1">

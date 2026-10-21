@@ -5,7 +5,6 @@ import {
   Building2,
   CreditCard,
   ShieldCheck,
-  ClipboardList,
   Sparkles,
   ChevronDown,
   Menu,
@@ -31,55 +30,115 @@ export default function App() {
   const [academicYear, setAcademicYear] = useState('2026-2027');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const closeDrawer = () => setMobileMenuOpen(false);
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col antialiased w-full max-w-full overflow-x-hidden">
-      {/* ─────────────────────────────────────────────────────────────
-          TOP HEADER
-      ─────────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-xs backdrop-blur-md">
-        <div className="w-full px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
-          {/* Mobile menu trigger & School brand */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer"
-              aria-label="Toggle Navigation"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
 
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-[#044D3A] flex items-center justify-center text-white shadow-md shadow-[#044D3A]/20">
-                <GraduationCap className="w-6 h-6 text-white" />
+      {/* ── Mobile-only top bar ──────────────────────────────────────
+          Hidden on md and above; desktop uses the sidebar header instead.
+      ──────────────────────────────────────────────────────────────── */}
+      <header className="md:hidden sticky top-0 z-30 bg-white border-b border-slate-200/80 shadow-xs">
+        <div className="flex items-center justify-between gap-3 px-4 h-14">
+          {/* Hamburger */}
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            aria-label="Open navigation"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          {/* App title + academic year badge */}
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-[#044D3A] flex items-center justify-center shrink-0">
+              <GraduationCap className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-sm font-bold tracking-tight text-[#1E293B] truncate">
+              Islamiya English School
+            </span>
+            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20">
+              {academicYear}
+            </span>
+          </div>
+
+          {/* Admin pill */}
+          <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 rounded-full px-2.5 py-1.5 shadow-2xs shrink-0">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
+            </span>
+            <span className="text-xs font-bold text-[#1E293B]">Admin</span>
+          </div>
+        </div>
+      </header>
+
+      {/* ── Body: sidebar + main ─────────────────────────────────────── */}
+      <div className="flex-1 flex w-full max-w-[1700px] mx-auto">
+
+        {/* ── Dark backdrop (mobile only) ──────────────────────────── */}
+        {mobileMenuOpen && (
+          <div
+            onClick={closeDrawer}
+            className="fixed inset-0 bg-black/50 z-40 md:hidden"
+            aria-hidden="true"
+          />
+        )}
+
+        {/* ── Sidebar / slide-over drawer ──────────────────────────────
+            Mobile: fixed slide-over (z-50, transform-based open/close).
+            Desktop (md+): static in flow, always visible, no transform.
+        ──────────────────────────────────────────────────────────────── */}
+        <aside
+          className={`
+            fixed top-0 left-0 bottom-0 z-50 w-72
+            bg-white border-r border-slate-200
+            flex flex-col justify-between
+            transition-transform duration-300 ease-in-out
+            ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
+            md:static md:translate-x-0 md:h-auto md:z-auto
+          `}
+        >
+          {/* ── Drawer header (mobile: title + close button) ── */}
+          <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-[#044D3A] flex items-center justify-center">
+                <GraduationCap className="w-4 h-4 text-white" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#1E293B]">
-                    Islamiya English School
-                  </h1>
-                  <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20">
-                    Jr. KG – 10th
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 font-medium hidden sm:block">
-                  Recognized by Govt. of Maharashtra • Bhiwandi Division
-                </p>
-              </div>
+              <span className="text-sm font-bold text-[#1E293B]">Islamiya School</span>
+            </div>
+            <button
+              onClick={closeDrawer}
+              className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer"
+              aria-label="Close navigation"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* ── Desktop sidebar brand ── */}
+          <div className="hidden md:flex items-center gap-3 px-4 py-5 border-b border-slate-100">
+            <div className="w-10 h-10 rounded-xl bg-[#044D3A] flex items-center justify-center text-white shadow-md shadow-[#044D3A]/20 shrink-0">
+              <GraduationCap className="w-5 h-5 text-white" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-[#1E293B] truncate">Islamiya English School</div>
+              <div className="text-[11px] text-slate-500 font-medium truncate">Bhiwandi • Govt. Recognised</div>
             </div>
           </div>
 
-          {/* Right Header Controls: Academic Year Selector & Admin Pill */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Academic Year Selector */}
-            <div className="flex items-center gap-1 sm:gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2 sm:px-3 py-1.5 shadow-2xs">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 hidden md:inline">
-                Academic Year:
+          {/* ── Academic year + nav ── */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-5">
+            {/* Academic year selector (sidebar, desktop) */}
+            <div className="hidden md:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 shadow-2xs">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 shrink-0">
+                Year:
               </span>
-              <div className="relative">
+              <div className="relative flex-1">
                 <select
                   value={academicYear}
                   onChange={(e) => setAcademicYear(e.target.value)}
-                  className="bg-transparent text-xs font-bold text-[#044D3A] pr-5 pl-1 py-0.5 focus:outline-none cursor-pointer appearance-none"
+                  className="w-full bg-transparent text-xs font-bold text-[#044D3A] pr-5 focus:outline-none cursor-pointer appearance-none"
                 >
                   <option value="2025-2026">2025–26</option>
                   <option value="2026-2027">2026–27</option>
@@ -87,36 +146,17 @@ export default function App() {
                 </select>
                 <ChevronDown className="w-3 h-3 text-[#044D3A] absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
+              {/* Admin pill (desktop, inside sidebar) */}
+              <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 rounded-full px-2 py-1 shadow-2xs shrink-0">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
+                </span>
+                <span className="text-[11px] font-bold text-[#1E293B]">Admin</span>
+              </div>
             </div>
 
-            {/* Admin Pill – hide Staff badge on xs to save space */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 bg-white border border-slate-200/90 rounded-full pl-2 pr-2 sm:pr-3.5 py-1.5 shadow-2xs">
-              <span className="relative flex h-2.5 w-2.5 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600"></span>
-              </span>
-              <span className="text-xs font-bold text-[#1E293B] whitespace-nowrap">Admin</span>
-              <span className="hidden sm:inline text-[10px] uppercase font-bold tracking-wider px-1.5 rounded bg-slate-100 text-slate-600">
-                Staff
-              </span>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* ─────────────────────────────────────────────────────────────
-          BODY: LEFT SIDEBAR + MAIN CONTENT
-      ─────────────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex w-full max-w-[1700px] mx-auto">
-        {/* Left Sidebar */}
-        <aside
-          className={`
-            fixed lg:sticky top-18 left-0 z-30 h-[calc(100vh-4.5rem)] w-72 bg-white border-r border-slate-200 flex flex-col justify-between p-4 transition-transform duration-200 ease-in-out
-            ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-          `}
-        >
-          {/* Navigation Links */}
-          <div className="space-y-6">
+            {/* Navigation */}
             <div className="space-y-1">
               <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 School Modules
@@ -129,14 +169,13 @@ export default function App() {
                       key={id}
                       onClick={() => {
                         setActiveTab(id);
-                        setMobileMenuOpen(false);
+                        closeDrawer();
                       }}
                       className={`
                         w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-left transition-all cursor-pointer font-medium text-sm
-                        ${
-                          isActive
-                            ? 'bg-[#EAF8F4] text-[#044D3A] font-semibold shadow-2xs'
-                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        ${isActive
+                          ? 'bg-[#EAF8F4] text-[#044D3A] font-semibold shadow-2xs'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         }
                       `}
                     >
@@ -144,7 +183,7 @@ export default function App() {
                         className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
                           isActive
                             ? 'bg-[#044D3A] text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-600 group-hover:text-slate-900'
+                            : 'bg-slate-100 text-slate-600'
                         }`}
                       >
                         <Icon className="w-5 h-5" />
@@ -163,8 +202,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Dedicated Aadhaar Security Compliance Notice Card */}
-          <div className="mt-auto pt-4">
+          {/* ── Aadhaar compliance card ── */}
+          <div className="p-4 pt-0">
             <div className="bg-gradient-to-br from-[#EAF8F4] to-emerald-50/70 border border-[#044D3A]/20 rounded-2xl p-4 shadow-2xs relative overflow-hidden">
               <div className="absolute top-0 right-0 -mt-2 -mr-2 w-16 h-16 bg-[#044D3A]/5 rounded-full pointer-events-none" />
               <div className="flex items-start gap-3">
@@ -172,16 +211,11 @@ export default function App() {
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-1.5">
-                    <h4 className="text-xs font-bold text-[#044D3A] uppercase tracking-wide">
-                      Aadhaar Compliance
-                    </h4>
-                    <span className="flex h-2 w-2 relative">
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#044D3A]"></span>
-                    </span>
-                  </div>
+                  <h4 className="text-xs font-bold text-[#044D3A] uppercase tracking-wide">
+                    Aadhaar Compliance
+                  </h4>
                   <p className="text-[11px] text-slate-600 font-medium mt-1 leading-snug">
-                    All student identity records are stored as AES-256 binary ciphertexts. Identity values are masked on presentation per UIDAI & DPDP standards.
+                    Student identity records are AES-256 encrypted per UIDAI & DPDP standards.
                   </p>
                 </div>
               </div>
@@ -197,15 +231,7 @@ export default function App() {
           </div>
         </aside>
 
-        {/* Mobile backdrop */}
-        {mobileMenuOpen && (
-          <div
-            onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-black/30 backdrop-blur-2xs z-20 lg:hidden"
-          />
-        )}
-
-        {/* Main Content Area */}
+        {/* ── Main content ──────────────────────────────────────────── */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 max-w-full">
           {activeTab === 'dashboard' && (
             <Dashboard

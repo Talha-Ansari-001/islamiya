@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+// 1. Resolve API Base URL from Vercel environment variable or fallback to localhost
+const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+const CLEAN_BASE_URL = RAW_BASE_URL.replace(/\/+$/, ''); // Remove trailing slashes
+
+// Centralized Axios Instance configured for Render / local development
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: `${CLEAN_BASE_URL}/api`,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -16,21 +21,15 @@ export const updateStudent = (id, data) => api.put(`/students/${id}`, data).then
 export const deleteStudent = (id) => api.delete(`/students/${id}`).then(r => r.data);
 
 // ── Photo Upload ─────────────────────────────────────────────────────────────
-/**
- * Upload a student photo file.
- * @param {File}   file   - The image File object from input/drop
- * @param {string} grNo   - GR No used to rename the file on the server (e.g. "IES-2026-009")
- * @param {Function} [onProgress] - optional (0-100) progress callback
- * @returns {{ filename: string, url: string, message: string }}
- */
 export const uploadStudentPhoto = (file, grNo, onProgress) => {
   const formData = new FormData();
   formData.append('photo', file);
 
-  return axios
-    .post(`/api/students/upload-photo`, formData, {
-      params  : { gr_no: grNo },
-      headers : { 'Content-Type': 'multipart/form-data' },
+  // Use the centralized 'api' instance so VITE_API_BASE_URL is respected
+  return api
+    .post('/students/upload-photo', formData, {
+      params: { gr_no: grNo },
+      headers: { 'Content-Type': 'multipart/form-data' },
       onUploadProgress: onProgress
         ? (e) => onProgress(Math.round((e.loaded * 100) / (e.total || 1)))
         : undefined,
@@ -38,15 +37,11 @@ export const uploadStudentPhoto = (file, grNo, onProgress) => {
     .then((r) => r.data);
 };
 
-/**
- * Remove a previously uploaded photo from the server (e.g. form reset / change).
- * @param {string} filename - e.g. "IES-2026-009.jpg"
- */
 export const removeStudentPhoto = (filename) =>
-  axios
-    .delete(`/api/students/upload-photo`, { params: { filename } })
+  api
+    .delete('/students/upload-photo', { params: { filename } })
     .then((r) => r.data)
-    .catch(() => null); // Silent — don't block UX on cleanup failure
+    .catch(() => null);
 
 // ── Exams & Subjects ────────────────────────────────────────────────────────
 export const getExaminations = (params) => api.get('/examinations', { params }).then(r => r.data);

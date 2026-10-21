@@ -108,9 +108,9 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
   return (
     <div className="space-y-6">
       {/* View Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#1E293B] tracking-tight flex items-center gap-2.5">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E293B] tracking-tight flex items-center gap-2.5">
             <Users className="w-6 h-6 text-[#044D3A]" /> Student Master Directory
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -118,7 +118,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             onClick={handleExportClassIdCards}
             disabled={downloadingId}
@@ -188,7 +188,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
         </div>
 
         {/* Real-time Search Input */}
-        <div className="flex flex-col flex-1 min-w-[240px]">
+        <div className="flex flex-col w-full sm:flex-1 sm:min-w-[200px]">
           <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
             Search Student
           </label>

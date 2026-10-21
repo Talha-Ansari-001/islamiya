@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+/* Prevent horizontal body scroll globally on all viewports */
+html, body, #root {
+  max-width: 100%;
+  overflow-x: hidden;
+}

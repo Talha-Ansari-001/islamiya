@@ -573,7 +573,7 @@ export default function CollectFeeModal({
         }
       `}</style>
 
-      <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-11/12 max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="px-6 py-5 bg-gradient-to-r from-[#044D3A] to-[#06634b] text-white flex items-center justify-between no-print">
           <div className="flex items-center gap-3.5">

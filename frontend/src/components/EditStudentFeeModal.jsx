@@ -134,8 +134,8 @@ export default function EditStudentFeeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
+      <div className="relative w-11/12 max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
         {/* Top Header */}
         <div className="px-6 py-5 bg-gradient-to-r from-[#044D3A] to-[#06634b] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -165,7 +165,7 @@ export default function EditStudentFeeModal({
         </div>
 
         {/* Student Context Bar */}
-        <div className="bg-slate-50 border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <span className="text-slate-400 font-semibold uppercase text-[10px] tracking-wider">

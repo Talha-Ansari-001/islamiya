@@ -314,17 +314,17 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
   return (
     <div className="space-y-6">
       {/* View Header with Save All Marks Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#1E293B] tracking-tight flex items-center gap-2.5">
-            <GraduationCap className="w-6 h-6 text-[#044D3A]" /> Marks Entry Grid & Grading
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E293B] tracking-tight flex items-center gap-2.5">
+            <GraduationCap className="w-6 h-6 text-[#044D3A]" /> Marks Entry Grid &amp; Grading
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Interactive spreadsheet editor for subject scores with real-time percentage, grade, and pass/fail calculation.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {hasUnsavedChanges && (
             <button
               type="button"
@@ -357,7 +357,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
               } disabled:opacity-60`}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              {saving ? 'Saving Marks...' : 'Save All Marks'}
+              {saving ? 'Saving...' : 'Save All Marks'}
             </button>
           )}
         </div>
@@ -402,7 +402,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
         </div>
 
         {/* Examination Selector */}
-        <div className="flex flex-col flex-1 min-w-[280px]">
+        <div className="flex flex-col w-full sm:flex-1 sm:min-w-[200px]">
           <div className="flex items-center justify-between mb-1">
             <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Examination

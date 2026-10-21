@@ -32,7 +32,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col antialiased">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col antialiased w-full max-w-full overflow-x-hidden">
       {/* ─────────────────────────────────────────────────────────────
           TOP HEADER
       ─────────────────────────────────────────────────────────────── */}
@@ -69,9 +69,9 @@ export default function App() {
           </div>
 
           {/* Right Header Controls: Academic Year Selector & Admin Pill */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Academic Year Selector */}
-            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 shadow-2xs">
+            <div className="flex items-center gap-1 sm:gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2 sm:px-3 py-1.5 shadow-2xs">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 hidden md:inline">
                 Academic Year:
               </span>
@@ -79,30 +79,26 @@ export default function App() {
                 <select
                   value={academicYear}
                   onChange={(e) => setAcademicYear(e.target.value)}
-                  className="bg-transparent text-xs sm:text-sm font-bold text-[#044D3A] pr-6 pl-1 py-0.5 focus:outline-none cursor-pointer appearance-none"
+                  className="bg-transparent text-xs font-bold text-[#044D3A] pr-5 pl-1 py-0.5 focus:outline-none cursor-pointer appearance-none"
                 >
-                  <option value="2025-2026">2025–2026</option>
-                  <option value="2026-2027">2026–2027 (Current)</option>
-                  <option value="2027-2028">2027–2028</option>
+                  <option value="2025-2026">2025–26</option>
+                  <option value="2026-2027">2026–27</option>
+                  <option value="2027-2028">2027–28</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-[#044D3A] absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3 h-3 text-[#044D3A] absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
-            {/* Admin Pill */}
-            <div className="flex items-center gap-2.5 bg-white border border-slate-200/90 rounded-full pl-2 pr-3.5 py-1.5 shadow-2xs">
-              <span className="relative flex h-2.5 w-2.5">
+            {/* Admin Pill – hide Staff badge on xs to save space */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 bg-white border border-slate-200/90 rounded-full pl-2 pr-2 sm:pr-3.5 py-1.5 shadow-2xs">
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600"></span>
               </span>
-              <div className="text-left">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-[#1E293B]">Admin Portal</span>
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
-                    Staff
-                  </span>
-                </div>
-              </div>
+              <span className="text-xs font-bold text-[#1E293B] whitespace-nowrap">Admin</span>
+              <span className="hidden sm:inline text-[10px] uppercase font-bold tracking-wider px-1.5 rounded bg-slate-100 text-slate-600">
+                Staff
+              </span>
             </div>
           </div>
         </div>
@@ -115,7 +111,7 @@ export default function App() {
         {/* Left Sidebar */}
         <aside
           className={`
-            fixed lg:sticky top-18 z-30 h-[calc(100vh-4.5rem)] w-72 bg-white border-r border-slate-200 flex flex-col justify-between p-4 transition-transform duration-200 ease-in-out
+            fixed lg:sticky top-18 left-0 z-30 h-[calc(100vh-4.5rem)] w-72 bg-white border-r border-slate-200 flex flex-col justify-between p-4 transition-transform duration-200 ease-in-out
             ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
           `}
         >

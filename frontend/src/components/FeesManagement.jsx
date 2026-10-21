@@ -243,7 +243,7 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
                 setCollectFeeInitialStudent(null);
                 setIsCollectFeeModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#044D3A] to-[#06634b] hover:from-[#033c2d] hover:to-[#044D3A] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#044D3A]/25 hover:shadow-lg transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#044D3A] to-[#06634b] hover:from-[#033c2d] hover:to-[#044D3A] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#044D3A]/25 hover:shadow-lg transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>+ Collect Fee</span>
@@ -253,25 +253,27 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
             <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
               <button
                 onClick={() => setActiveTab('ledgers')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                   activeTab === 'ledgers'
                     ? 'bg-white text-[#044D3A] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Users className="w-4 h-4" />
-                Student Fee Ledgers
+                <span className="hidden xs:inline sm:inline">Student Fee Ledgers</span>
+                <span className="xs:hidden sm:hidden">Ledgers</span>
               </button>
               <button
                 onClick={() => setActiveTab('matrix')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                   activeTab === 'matrix'
                     ? 'bg-white text-[#044D3A] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Table className="w-4 h-4" />
-                Class Default Matrix
+                <span className="hidden xs:inline sm:inline">Class Default Matrix</span>
+                <span className="xs:hidden sm:hidden">Matrix</span>
               </button>
             </div>
           </div>

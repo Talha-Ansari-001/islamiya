@@ -575,16 +575,16 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
           </fieldset>
 
           {/* ── Form Actions ─────────────────────────────────────────────────── */}
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-3 border-t border-slate-100">
             <button
               type="button" onClick={onClose}
-              className="px-5 py-2.5 border border-slate-300 text-slate-700 font-bold rounded-xl hover:bg-slate-50 transition cursor-pointer text-xs sm:text-sm"
+              className="w-full sm:w-auto px-5 py-2.5 border border-slate-300 text-slate-700 font-bold rounded-xl hover:bg-slate-50 transition cursor-pointer text-xs sm:text-sm"
             >
               Cancel
             </button>
             <button
               type="submit" disabled={saving || photo.uploading}
-              className="flex items-center gap-2 px-6 py-2.5 bg-[#044D3A] text-white font-bold rounded-xl hover:bg-[#06634c] transition shadow-xs disabled:opacity-60 cursor-pointer text-xs sm:text-sm"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-[#044D3A] text-white font-bold rounded-xl hover:bg-[#06634c] transition shadow-xs disabled:opacity-60 cursor-pointer text-xs sm:text-sm"
             >
               {(saving || photo.uploading) && <Loader2 className="w-4 h-4 animate-spin" />}
               {photo.uploading

@@ -28,6 +28,8 @@ import {
   collectFeePayment,
   getNextReceiptNumber,
 } from '../api';
+import FeeReceipt from './FeeReceipt';
+import StudentFeeLedger, { MONTH_DEFINITIONS } from './StudentFeeLedger';
 
 const STANDARDS = [
   'Jr. KG', 'Sr. KG',
@@ -35,25 +37,18 @@ const STANDARDS = [
   '6th', '7th', '8th', '9th', '10th',
 ];
 
-// Issue 2 Fix: Add Division C and Division D to match FeesManagement
 const DIVISIONS = ['Division A', 'Division B', 'Division C', 'Division D'];
 
-export const FEE_SLOTS = [
-  { key: 'june_july', name: 'June / July', sub: 'Term 1 Admission' },
-  { key: 'august', name: 'August', sub: 'Monthly Installment' },
-  { key: 'september', name: 'September', sub: 'Monthly Installment' },
-  { key: 'october_november', name: 'October / November', sub: 'Term 2 & Diwali' },
-  { key: 'december', name: 'December', sub: 'Monthly Installment' },
-  { key: 'january_activity', name: 'January + Activity', sub: 'Sports & Annual Activity' },
-  { key: 'february', name: 'February', sub: 'Monthly Installment' },
-  { key: 'march_april', name: 'March / April', sub: 'Final Exam & Evaluation' },
-  { key: 'may', name: 'May', sub: 'Session End' },
-];
+export const FEE_SLOTS = MONTH_DEFINITIONS.map((m) => ({
+  key: m.key,
+  name: m.name,
+  sub: `${m.name} Monthly Fee`,
+}));
 
 const PAYMENT_MODES = ['Cash', 'UPI / Online', 'Cheque', 'Bank Transfer'];
 
 /**
- * Format covered months into payment period (e.g. June/July to December (Partially Covered))
+ * Format covered months into payment period
  */
 export const formatPaymentPeriod = (monthsPaidArr) => {
   if (!Array.isArray(monthsPaidArr) || monthsPaidArr.length === 0) {
@@ -85,13 +80,7 @@ export const formatPaymentPeriod = (monthsPaidArr) => {
 };
 
 /**
- * Compute real-time waterfall allocation preview for fee slots.
- * Mirrors the backend calculateWaterfallAllocation logic using ledger.paid_amount & compensation.
- *
- * @param {Object} opts
- * @param {Object} opts.ledger        - studentLedger object with installment rates, compensation & paid_amount
- * @param {number} opts.amountPaying  - positive numeric amount being paid now
- * @returns {Array} slotResults — one entry per FEE_SLOTS slot
+ * Compute real-time waterfall allocation preview across 12 individual months.
  */
 export function computeWaterfallPreview({ ledger, amountPaying = 0 }) {
   const parsedAmount = Math.max(0, parseFloat(amountPaying) || 0);
@@ -100,9 +89,8 @@ export function computeWaterfallPreview({ ledger, amountPaying = 0 }) {
   let paymentLeft = parsedAmount;
 
   return FEE_SLOTS.map((slot) => {
-    const slotCost = parseFloat(ledger?.installments?.[slot.key] ?? ledger?.[slot.key]) || 0;
+    const slotCost = parseFloat(ledger?.months?.[slot.key] ?? ledger?.[slot.key]) || 0;
 
-    // How much of this slot was already paid prior to this transaction?
     const alreadyPaidForSlot = Math.min(slotCost, Math.max(0, cumulativePaidSoFar));
     cumulativePaidSoFar = Math.max(0, Math.round((cumulativePaidSoFar - slotCost) * 100) / 100);
 

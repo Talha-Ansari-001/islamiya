@@ -1,7 +1,39 @@
 import pool from '../config/db.js';
 
-// The 9 standard installment field names
-export const INSTALLMENT_FIELDS = [
+// The 12 individual month fields in academic order
+export const MONTH_FIELDS = [
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+];
+
+// Display names and keys for the 12 individual months
+export const SLOT_DEFINITIONS = [
+  { key: 'june', name: 'June' },
+  { key: 'july', name: 'July' },
+  { key: 'august', name: 'August' },
+  { key: 'september', name: 'September' },
+  { key: 'october', name: 'October' },
+  { key: 'november', name: 'November' },
+  { key: 'december', name: 'December' },
+  { key: 'january', name: 'January' },
+  { key: 'february', name: 'February' },
+  { key: 'march', name: 'March' },
+  { key: 'april', name: 'April' },
+  { key: 'may', name: 'May' },
+];
+
+// Backward-compatibility field mappings between 9 legacy slots and 12 months
+export const LEGACY_SLOT_FIELDS = [
   'june_july',
   'august',
   'september',
@@ -21,7 +53,7 @@ export const STANDARDS = [
 ];
 
 /**
- * Standard default installment template for school classes
+ * Standard default 9-installment template for school classes
  */
 export const DEFAULT_FEE_RATES = {
   'Jr. KG': { june_july: 1800, august: 1000, september: 1000, october_november: 1800, december: 1000, january_activity: 1400, february: 1000, march_april: 1800, may: 1000 },
@@ -47,7 +79,7 @@ export const roundToTwo = (num) => {
 };
 
 /**
- * Utility: Calculate total_fee, net_payable, and balance_amount
+ * Utility: Calculate total_fee, net_payable, and balance_amount from 12 individual months
  */
 export const calculateFeeTotals = ({
   installments = {},
@@ -57,7 +89,7 @@ export const calculateFeeTotals = ({
   const comp = Math.max(0, roundToTwo(compensation));
   const paid = Math.max(0, roundToTwo(paid_amount));
 
-  const total_fee = INSTALLMENT_FIELDS.reduce((acc, field) => {
+  const total_fee = MONTH_FIELDS.reduce((acc, field) => {
     return roundToTwo(acc + Math.max(0, roundToTwo(installments[field] || 0)));
   }, 0);
 
@@ -74,25 +106,37 @@ export const calculateFeeTotals = ({
 };
 
 /**
+ * Utility: Converts a class fee structure (9 installments) into 12 individual months
+ */
+export const convertStructureTo12Months = (structure = {}) => {
+  const jj = roundToTwo(structure.june_july || 0);
+  const on = roundToTwo(structure.october_november || 0);
+  const ma = roundToTwo(structure.march_april || 0);
+
+  return {
+    june: roundToTwo(jj / 2),
+    july: roundToTwo(jj / 2),
+    august: roundToTwo(structure.august || 0),
+    september: roundToTwo(structure.september || 0),
+    october: roundToTwo(on / 2),
+    november: roundToTwo(on / 2),
+    december: roundToTwo(structure.december || 0),
+    january: roundToTwo(structure.january_activity ?? structure.january ?? 0),
+    february: roundToTwo(structure.february || 0),
+    march: roundToTwo(ma / 2),
+    april: roundToTwo(ma / 2),
+    may: roundToTwo(structure.may || 0),
+  };
+};
+
+/**
  * Utility: Calculate total_base_fee for a class structure
  */
 export const calculateTotalBaseFee = (installments = {}) => {
-  return INSTALLMENT_FIELDS.reduce((acc, field) => {
+  return LEGACY_SLOT_FIELDS.reduce((acc, field) => {
     return roundToTwo(acc + Math.max(0, roundToTwo(installments[field] || 0)));
   }, 0);
 };
-
-export const SLOT_DEFINITIONS = [
-  { key: 'june_july', name: 'June / July' },
-  { key: 'august', name: 'August' },
-  { key: 'september', name: 'September' },
-  { key: 'october_november', name: 'October / November' },
-  { key: 'december', name: 'December' },
-  { key: 'january_activity', name: 'January + Activity' },
-  { key: 'february', name: 'February' },
-  { key: 'march_april', name: 'March / April' },
-  { key: 'may', name: 'May' },
-];
 
 /**
  * Utility: Format covered months into payment period
@@ -127,9 +171,8 @@ export const formatPaymentPeriod = (monthsPaidArr) => {
 };
 
 /**
- * Utility: Chronological waterfall allocation across 9 academic fee slots
- * Issue 3 Fix: Takes compensation into account so that (previous_paid + compensation)
- * clears installments correctly without overcharging or leaving false balances.
+ * Utility: Chronological waterfall allocation across the 12 individual months (June through May).
+ * Settles payments against specific individual months.
  */
 export const calculateWaterfallAllocation = ({
   installments = {},
@@ -137,7 +180,6 @@ export const calculateWaterfallAllocation = ({
   amount_paid = 0,
   compensation = 0,
 }) => {
-  // Concession acts as pre-credited payment coverage towards installments
   let cumulativePaidSoFar = roundToTwo(previous_paid + Math.max(0, compensation));
   let paymentLeftToAllocate = roundToTwo(amount_paid);
 
@@ -147,7 +189,7 @@ export const calculateWaterfallAllocation = ({
   for (const slot of SLOT_DEFINITIONS) {
     const slotCost = roundToTwo(installments[slot.key] || 0);
 
-    // How much of this slot was already paid or covered by compensation prior to this payment?
+    // How much of this month was already paid or covered by compensation
     const alreadyPaidForSlot = Math.min(slotCost, Math.max(0, cumulativePaidSoFar));
     cumulativePaidSoFar = Math.max(0, roundToTwo(cumulativePaidSoFar - slotCost));
 
@@ -181,7 +223,7 @@ export const calculateWaterfallAllocation = ({
       continue;
     }
 
-    // Allocate payment into this slot
+    // Allocate payment into this month
     const allocateToThisSlot = Math.min(paymentLeftToAllocate, slotRemainingNeeded);
     paymentLeftToAllocate = roundToTwo(paymentLeftToAllocate - allocateToThisSlot);
     const newPaidForSlot = roundToTwo(alreadyPaidForSlot + allocateToThisSlot);
@@ -213,7 +255,7 @@ export const calculateWaterfallAllocation = ({
     }
   }
 
-  // If there's surplus payment left after all 9 months are 100% covered:
+  // If there's surplus payment left after all 12 months are covered
   if (paymentLeftToAllocate > 0 && monthsCovered.length === 0) {
     monthsCovered.push('Advance Payment');
   }
@@ -226,7 +268,7 @@ export const calculateWaterfallAllocation = ({
 };
 
 /**
- * Helper to ensure fee tables exist in MySQL database and seed default structures
+ * Helper to ensure student_fee_schedules, class_fee_structures, and fee_receipts exist
  */
 let tablesEnsured = false;
 export async function ensureFeeTablesExist(targetYear = '2026-2027') {
@@ -255,31 +297,34 @@ export async function ensureFeeTablesExist(targetYear = '2026-2027') {
     ) ENGINE=InnoDB;
   `;
 
-  const createStudentLedgersSql = `
-    CREATE TABLE IF NOT EXISTS student_fee_ledgers (
-      ledger_id INT AUTO_INCREMENT PRIMARY KEY,
+  const createStudentFeeSchedulesSql = `
+    CREATE TABLE IF NOT EXISTS student_fee_schedules (
+      id INT AUTO_INCREMENT PRIMARY KEY,
       student_id INT NOT NULL,
-      academic_year VARCHAR(10) NOT NULL DEFAULT '2026-2027',
-      june_july DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      august DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      september DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      october_november DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      december DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      january_activity DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      february DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      march_april DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      may DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      total_fee DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      compensation DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      net_payable DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      paid_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      balance_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-      remarks TEXT,
+      academic_year VARCHAR(20) DEFAULT '2026-2027',
+      june DECIMAL(10, 2) DEFAULT 0.00,
+      july DECIMAL(10, 2) DEFAULT 0.00,
+      august DECIMAL(10, 2) DEFAULT 0.00,
+      september DECIMAL(10, 2) DEFAULT 0.00,
+      october DECIMAL(10, 2) DEFAULT 0.00,
+      november DECIMAL(10, 2) DEFAULT 0.00,
+      december DECIMAL(10, 2) DEFAULT 0.00,
+      january DECIMAL(10, 2) DEFAULT 0.00,
+      february DECIMAL(10, 2) DEFAULT 0.00,
+      march DECIMAL(10, 2) DEFAULT 0.00,
+      april DECIMAL(10, 2) DEFAULT 0.00,
+      may DECIMAL(10, 2) DEFAULT 0.00,
+      fine_flags JSON DEFAULT NULL,
+      total_fee DECIMAL(10, 2) DEFAULT 0.00,
+      compensation DECIMAL(10, 2) DEFAULT 0.00,
+      net_payable DECIMAL(10, 2) DEFAULT 0.00,
+      paid_amount DECIMAL(10, 2) DEFAULT 0.00,
+      balance_amount DECIMAL(10, 2) DEFAULT 0.00,
+      remarks VARCHAR(255) DEFAULT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
-      UNIQUE KEY uq_student_year_ledger (student_id, academic_year),
-      INDEX idx_fee_student_year (student_id, academic_year)
+      UNIQUE KEY uq_student_year_schedule (student_id, academic_year),
+      CONSTRAINT fk_sfs_student FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE
     ) ENGINE=InnoDB;
   `;
 
@@ -304,10 +349,10 @@ export async function ensureFeeTablesExist(targetYear = '2026-2027') {
 
   try {
     await pool.query(createClassStructuresSql);
-    await pool.query(createStudentLedgersSql);
+    await pool.query(createStudentFeeSchedulesSql);
     await pool.query(createFeeReceiptsSql);
 
-    // Issue 4 Fix: Seed default class structures for requested academic year on demand
+    // Seed default class structures for requested academic year on demand
     const [existing] = await pool.query(
       'SELECT COUNT(*) as cnt FROM class_fee_structures WHERE academic_year = ?',
       [targetYear]
@@ -356,15 +401,22 @@ export const getClassFeeStructures = async (req, res, next) => {
       SELECT
         id,
         std,
-        june_july,
+        june,
+        july,
         august,
         september,
-        october_november,
+        october,
+        november,
         december,
-        january_activity,
+        january,
         february,
-        march_april,
+        march,
+        april,
         may,
+        june_july,
+        october_november,
+        january_activity,
+        march_april,
         total_base_fee,
         academic_year
       FROM class_fee_structures
@@ -380,9 +432,23 @@ export const getClassFeeStructures = async (req, res, next) => {
         std: r.std,
         academic_year: r.academic_year,
       };
-      INSTALLMENT_FIELDS.forEach((f) => {
-        obj[f] = roundToTwo(r[f]);
+
+      // 12 individual months
+      MONTH_FIELDS.forEach((m) => {
+        obj[m] = roundToTwo(r[m] || 0);
       });
+
+      // Legacy fields
+      obj.june_july = roundToTwo(r.june_july || (obj.june + obj.july));
+      obj.august = obj.august;
+      obj.september = obj.september;
+      obj.october_november = roundToTwo(r.october_november || (obj.october + obj.november));
+      obj.december = obj.december;
+      obj.january_activity = roundToTwo(r.january_activity || obj.january);
+      obj.february = obj.february;
+      obj.march_april = roundToTwo(r.march_april || (obj.march + obj.april));
+      obj.may = obj.may;
+
       obj.total_base_fee = roundToTwo(r.total_base_fee);
       return obj;
     });
@@ -415,51 +481,78 @@ export const updateClassFeeStructure = async (req, res, next) => {
     }
 
     const current = existingRows[0];
-    const updatedValues = {};
+    const updatedMonths = {};
 
-    for (const field of INSTALLMENT_FIELDS) {
-      if (req.body[field] !== undefined) {
-        const val = parseFloat(req.body[field]);
-        if (Number.isNaN(val) || val < 0) {
-          return res.status(400).json({
-            error: `Invalid value for installment field '${field}'. Must be a non-negative number.`,
-          });
+    // Check if individual 12 months provided in body
+    const hasIndividualMonths = MONTH_FIELDS.some((m) => req.body[m] !== undefined);
+
+    if (hasIndividualMonths) {
+      for (const m of MONTH_FIELDS) {
+        if (req.body[m] !== undefined) {
+          const val = parseFloat(req.body[m]);
+          if (Number.isNaN(val) || val < 0) {
+            return res.status(400).json({
+              error: `Invalid value for month '${m}'. Must be a non-negative number.`,
+            });
+          }
+          updatedMonths[m] = roundToTwo(val);
+        } else {
+          updatedMonths[m] = roundToTwo(current[m] || 0);
         }
-        updatedValues[field] = roundToTwo(val);
-      } else {
-        updatedValues[field] = roundToTwo(current[field]);
       }
+    } else {
+      // Legacy 9-slot inputs fallback
+      const legacyVals = {};
+      for (const field of LEGACY_SLOT_FIELDS) {
+        legacyVals[field] = req.body[field] !== undefined ? roundToTwo(parseFloat(req.body[field]) || 0) : roundToTwo(current[field] || 0);
+      }
+      const converted = convertStructureTo12Months(legacyVals);
+      Object.assign(updatedMonths, converted);
     }
 
-    const total_base_fee = calculateTotalBaseFee(updatedValues);
+    const total_base_fee = MONTH_FIELDS.reduce((acc, m) => acc + (updatedMonths[m] || 0), 0);
 
     const updateSql = `
       UPDATE class_fee_structures
       SET
-        june_july = ?,
+        june = ?,
+        july = ?,
         august = ?,
         september = ?,
-        october_november = ?,
+        october = ?,
+        november = ?,
         december = ?,
-        january_activity = ?,
+        january = ?,
         february = ?,
-        march_april = ?,
+        march = ?,
+        april = ?,
         may = ?,
+        june_july = ?,
+        october_november = ?,
+        january_activity = ?,
+        march_april = ?,
         total_base_fee = ?
       WHERE id = ?
     `;
 
     const updateParams = [
-      updatedValues.june_july,
-      updatedValues.august,
-      updatedValues.september,
-      updatedValues.october_november,
-      updatedValues.december,
-      updatedValues.january_activity,
-      updatedValues.february,
-      updatedValues.march_april,
-      updatedValues.may,
-      total_base_fee,
+      updatedMonths.june,
+      updatedMonths.july,
+      updatedMonths.august,
+      updatedMonths.september,
+      updatedMonths.october,
+      updatedMonths.november,
+      updatedMonths.december,
+      updatedMonths.january,
+      updatedMonths.february,
+      updatedMonths.march,
+      updatedMonths.april,
+      updatedMonths.may,
+      roundToTwo(updatedMonths.june + updatedMonths.july),
+      roundToTwo(updatedMonths.october + updatedMonths.november),
+      updatedMonths.january,
+      roundToTwo(updatedMonths.march + updatedMonths.april),
+      roundToTwo(total_base_fee),
       structureId,
     ];
 
@@ -469,8 +562,12 @@ export const updateClassFeeStructure = async (req, res, next) => {
       id: structureId,
       std: current.std,
       academic_year: current.academic_year,
-      ...updatedValues,
-      total_base_fee,
+      ...updatedMonths,
+      june_july: roundToTwo(updatedMonths.june + updatedMonths.july),
+      october_november: roundToTwo(updatedMonths.october + updatedMonths.november),
+      january_activity: updatedMonths.january,
+      march_april: roundToTwo(updatedMonths.march + updatedMonths.april),
+      total_base_fee: roundToTwo(total_base_fee),
     };
 
     res.json({
@@ -484,6 +581,7 @@ export const updateClassFeeStructure = async (req, res, next) => {
 
 /**
  * GET /api/fees/students?std=1st&div_name=Division A&academic_year=2026-2027
+ * Returns student fee schedules using the 12 individual months schema
  */
 export const getStudentFeeLedgers = async (req, res, next) => {
   const conn = await pool.getConnection();
@@ -506,7 +604,7 @@ export const getStudentFeeLedgers = async (req, res, next) => {
     const rawDiv = (div_name || division || '').trim();
     const cleanDiv = rawDiv.replace(/^Division\s+/i, '').trim();
 
-    // 1. Fetch matching default class fee structure (Issue 4 Fix: Fallback to DEFAULT_FEE_RATES)
+    // 1. Fetch matching default class fee structure
     const [structureRows] = await conn.query(
       'SELECT * FROM class_fee_structures WHERE std = ? AND academic_year = ?',
       [targetStd, year]
@@ -517,6 +615,9 @@ export const getStudentFeeLedgers = async (req, res, next) => {
       december: 0, january_activity: 0, february: 0, march_april: 0, may: 0,
       total_base_fee: 0,
     };
+
+    // Convert standard 9-slot structure into 12 individual months
+    const default12Months = convertStructureTo12Months(defaultStructure);
 
     // 2. Fetch all active students in the selected class and division
     let studentSql = `
@@ -548,62 +649,61 @@ export const getStudentFeeLedgers = async (req, res, next) => {
 
     const studentIds = students.map((s) => s.student_id);
 
-    // 3. Fetch existing ledger records for these students
-    const [existingLedgers] = await conn.query(
-      `SELECT * FROM student_fee_ledgers WHERE academic_year = ? AND student_id IN (?)`,
+    // 3. Fetch existing records from student_fee_schedules for these students
+    const [existingSchedules] = await conn.query(
+      `SELECT * FROM student_fee_schedules WHERE academic_year = ? AND student_id IN (?)`,
       [year, studentIds]
     );
 
-    const ledgerMap = new Map();
-    for (const ledger of existingLedgers) {
-      ledgerMap.set(ledger.student_id, ledger);
+    const scheduleMap = new Map();
+    for (const sch of existingSchedules) {
+      scheduleMap.set(sch.student_id, sch);
     }
 
-    // 4. Automatically initialize missing ledger entries using class_fee_structures defaults
-    const missingStudents = students.filter((s) => !ledgerMap.has(s.student_id));
+    // 4. Automatically initialize missing schedule entries using the 12-month default
+    const missingStudents = students.filter((s) => !scheduleMap.has(s.student_id));
 
     if (missingStudents.length > 0) {
       await conn.beginTransaction();
 
-      const defInstallments = {};
-      INSTALLMENT_FIELDS.forEach((f) => {
-        defInstallments[f] = roundToTwo(defaultStructure[f] || 0);
-      });
-
       const { total_fee, net_payable, balance_amount } = calculateFeeTotals({
-        installments: defInstallments,
+        installments: default12Months,
         compensation: 0,
         paid_amount: 0,
       });
 
       for (const st of missingStudents) {
         await conn.execute(
-          `INSERT INTO student_fee_ledgers
-            (student_id, academic_year, june_july, august, september, october_november, december, january_activity, february, march_april, may, total_fee, compensation, net_payable, paid_amount, balance_amount, remarks)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, ?, 0.00, ?, NULL)
+          `INSERT INTO student_fee_schedules
+            (student_id, academic_year, june, july, august, september, october, november, december, january, february, march, april, may, fine_flags, total_fee, compensation, net_payable, paid_amount, balance_amount, remarks)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, 0.00, ?, 0.00, ?, NULL)
            ON DUPLICATE KEY UPDATE student_id = student_id`,
           [
             st.student_id,
             year,
-            defInstallments.june_july,
-            defInstallments.august,
-            defInstallments.september,
-            defInstallments.october_november,
-            defInstallments.december,
-            defInstallments.january_activity,
-            defInstallments.february,
-            defInstallments.march_april,
-            defInstallments.may,
+            default12Months.june,
+            default12Months.july,
+            default12Months.august,
+            default12Months.september,
+            default12Months.october,
+            default12Months.november,
+            default12Months.december,
+            default12Months.january,
+            default12Months.february,
+            default12Months.march,
+            default12Months.april,
+            default12Months.may,
             total_fee,
             net_payable,
             balance_amount,
           ]
         );
 
-        ledgerMap.set(st.student_id, {
+        scheduleMap.set(st.student_id, {
           student_id: st.student_id,
           academic_year: year,
-          ...defInstallments,
+          ...default12Months,
+          fine_flags: null,
           total_fee,
           compensation: 0,
           net_payable,
@@ -616,12 +716,21 @@ export const getStudentFeeLedgers = async (req, res, next) => {
       await conn.commit();
     }
 
-    // 5. Construct response list
+    // 5. Construct response list with 12 months & backward-compatible combined fields
     const responseList = students.map((st) => {
-      const ledger = ledgerMap.get(st.student_id) || {};
+      const sch = scheduleMap.get(st.student_id) || {};
       const divFormatted = st.division?.startsWith('Division')
         ? st.division
         : `Division ${st.division || 'A'}`;
+
+      let parsedFineFlags = null;
+      if (sch.fine_flags) {
+        try {
+          parsedFineFlags = typeof sch.fine_flags === 'string' ? JSON.parse(sch.fine_flags) : sch.fine_flags;
+        } catch (_) {
+          parsedFineFlags = null;
+        }
+      }
 
       const row = {
         student_id: st.student_id,
@@ -631,16 +740,29 @@ export const getStudentFeeLedgers = async (req, res, next) => {
         div_name: divFormatted,
       };
 
-      INSTALLMENT_FIELDS.forEach((f) => {
-        row[f] = roundToTwo(ledger[f] || 0);
+      // 12 individual months
+      MONTH_FIELDS.forEach((m) => {
+        row[m] = roundToTwo(sch[m] || 0);
       });
 
-      row.total_fee = roundToTwo(ledger.total_fee || 0);
-      row.compensation = roundToTwo(ledger.compensation || 0);
-      row.net_payable = roundToTwo(ledger.net_payable || 0);
-      row.paid_amount = roundToTwo(ledger.paid_amount || 0);
-      row.balance_amount = roundToTwo(ledger.balance_amount || 0);
-      row.remarks = ledger.remarks || null;
+      // Backward compatibility for legacy UI components expecting 9-slot fields
+      row.june_july = roundToTwo((sch.june || 0) + (sch.july || 0));
+      row.august = roundToTwo(sch.august || 0);
+      row.september = roundToTwo(sch.september || 0);
+      row.october_november = roundToTwo((sch.october || 0) + (sch.november || 0));
+      row.december = roundToTwo(sch.december || 0);
+      row.january_activity = roundToTwo(sch.january || 0);
+      row.february = roundToTwo(sch.february || 0);
+      row.march_april = roundToTwo((sch.march || 0) + (sch.april || 0));
+      row.may = roundToTwo(sch.may || 0);
+
+      row.fine_flags = parsedFineFlags;
+      row.total_fee = roundToTwo(sch.total_fee || 0);
+      row.compensation = roundToTwo(sch.compensation || 0);
+      row.net_payable = roundToTwo(sch.net_payable || 0);
+      row.paid_amount = roundToTwo(sch.paid_amount || 0);
+      row.balance_amount = roundToTwo(sch.balance_amount || 0);
+      row.remarks = sch.remarks || null;
 
       return row;
     });
@@ -658,7 +780,7 @@ export const getStudentFeeLedgers = async (req, res, next) => {
 
 /**
  * PUT /api/fees/student/:student_id
- * Issue 1 Fix: Stop overwriting paid_amount. Reads existing row under FOR UPDATE lock.
+ * Updates individual 12 month columns, compensation, recalculates totals dynamically.
  */
 export const upsertStudentFeeLedger = async (req, res, next) => {
   const conn = await pool.getConnection();
@@ -692,31 +814,51 @@ export const upsertStudentFeeLedger = async (req, res, next) => {
       return res.status(404).json({ error: `Student with ID ${studentId} does not exist` });
     }
 
-    // Read existing ledger using SELECT ... FOR UPDATE inside transaction
-    const [existingLedgers] = await conn.query(
-      'SELECT * FROM student_fee_ledgers WHERE student_id = ? AND academic_year = ? FOR UPDATE',
+    // Read existing schedule under lock
+    const [existingSchedules] = await conn.query(
+      'SELECT * FROM student_fee_schedules WHERE student_id = ? AND academic_year = ? FOR UPDATE',
       [studentId, year]
     );
 
-    const currentLedger = existingLedgers[0] || {};
+    const currentSchedule = existingSchedules[0] || {};
 
-    // Validate & parse installment inputs
+    // Parse month inputs (handles both 12 individual months and 9 legacy fields seamlessly)
     const installments = {};
-    for (const field of INSTALLMENT_FIELDS) {
-      if (req.body[field] !== undefined && req.body[field] !== null && req.body[field] !== '') {
-        const parsed = parseFloat(req.body[field]);
+    for (const m of MONTH_FIELDS) {
+      if (req.body[m] !== undefined && req.body[m] !== null && req.body[m] !== '') {
+        const parsed = parseFloat(req.body[m]);
         if (Number.isNaN(parsed) || parsed < 0) {
           await conn.rollback();
           return res.status(400).json({
-            error: `Invalid value for installment field '${field}'. Must be a non-negative number.`,
+            error: `Invalid value for month '${m}'. Must be a non-negative number.`,
           });
         }
-        installments[field] = roundToTwo(parsed);
-      } else if (currentLedger[field] !== undefined) {
-        installments[field] = roundToTwo(currentLedger[field]);
+        installments[m] = roundToTwo(parsed);
+      } else if (currentSchedule[m] !== undefined && currentSchedule[m] !== null) {
+        installments[m] = roundToTwo(currentSchedule[m]);
       } else {
-        installments[field] = 0;
+        installments[m] = 0;
       }
+    }
+
+    // If caller provided legacy combined slots (e.g., june_july) and didn't provide individual june/july:
+    if (req.body.june_july !== undefined && req.body.june === undefined && req.body.july === undefined) {
+      const val = roundToTwo(parseFloat(req.body.june_july) || 0);
+      installments.june = roundToTwo(val / 2);
+      installments.july = roundToTwo(val / 2);
+    }
+    if (req.body.october_november !== undefined && req.body.october === undefined && req.body.november === undefined) {
+      const val = roundToTwo(parseFloat(req.body.october_november) || 0);
+      installments.october = roundToTwo(val / 2);
+      installments.november = roundToTwo(val / 2);
+    }
+    if (req.body.march_april !== undefined && req.body.march === undefined && req.body.april === undefined) {
+      const val = roundToTwo(parseFloat(req.body.march_april) || 0);
+      installments.march = roundToTwo(val / 2);
+      installments.april = roundToTwo(val / 2);
+    }
+    if (req.body.january_activity !== undefined && req.body.january === undefined) {
+      installments.january = roundToTwo(parseFloat(req.body.january_activity) || 0);
     }
 
     // Preserve existing compensation when request omits it
@@ -729,50 +871,58 @@ export const upsertStudentFeeLedger = async (req, res, next) => {
       }
       parsedCompensation = roundToTwo(parsed);
     } else {
-      parsedCompensation = roundToTwo(currentLedger.compensation || 0);
+      parsedCompensation = roundToTwo(currentSchedule.compensation || 0);
     }
 
-    // Issue 1 Fix: paid_amount is strictly owned by /collect. Read from database lock.
-    const parsedPaidAmount = roundToTwo(currentLedger.paid_amount || 0);
+    // paid_amount is strictly owned by payment collection
+    const parsedPaidAmount = roundToTwo(currentSchedule.paid_amount || 0);
 
-    // Server-side calculation of total_fee, net_payable, and balance_amount
+    // Dynamic recalculation of total_fee, net_payable, and balance_amount based on all 12 months
     const totals = calculateFeeTotals({
       installments,
       compensation: parsedCompensation,
       paid_amount: parsedPaidAmount,
     });
 
-    const finalRemarks = remarks !== undefined ? (remarks ? String(remarks).trim() : null) : (currentLedger.remarks || null);
+    const finalRemarks = remarks !== undefined ? (remarks ? String(remarks).trim() : null) : (currentSchedule.remarks || null);
+    const fineFlags = currentSchedule.fine_flags || null;
 
     const upsertSql = `
-      INSERT INTO student_fee_ledgers (
+      INSERT INTO student_fee_schedules (
         student_id,
         academic_year,
-        june_july,
+        june,
+        july,
         august,
         september,
-        october_november,
+        october,
+        november,
         december,
-        january_activity,
+        january,
         february,
-        march_april,
+        march,
+        april,
         may,
+        fine_flags,
         total_fee,
         compensation,
         net_payable,
         paid_amount,
         balance_amount,
         remarks
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE
-        june_july = VALUES(june_july),
+        june = VALUES(june),
+        july = VALUES(july),
         august = VALUES(august),
         september = VALUES(september),
-        october_november = VALUES(october_november),
+        october = VALUES(october),
+        november = VALUES(november),
         december = VALUES(december),
-        january_activity = VALUES(january_activity),
+        january = VALUES(january),
         february = VALUES(february),
-        march_april = VALUES(march_april),
+        march = VALUES(march),
+        april = VALUES(april),
         may = VALUES(may),
         total_fee = VALUES(total_fee),
         compensation = VALUES(compensation),
@@ -786,15 +936,19 @@ export const upsertStudentFeeLedger = async (req, res, next) => {
     const upsertParams = [
       studentId,
       year,
-      installments.june_july,
+      installments.june,
+      installments.july,
       installments.august,
       installments.september,
-      installments.october_november,
+      installments.october,
+      installments.november,
       installments.december,
-      installments.january_activity,
+      installments.january,
       installments.february,
-      installments.march_april,
+      installments.march,
+      installments.april,
       installments.may,
+      fineFlags ? JSON.stringify(fineFlags) : null,
       totals.total_fee,
       totals.compensation,
       totals.net_payable,
@@ -806,10 +960,15 @@ export const upsertStudentFeeLedger = async (req, res, next) => {
     await conn.execute(upsertSql, upsertParams);
     await conn.commit();
 
-    const savedLedger = {
+    const savedSchedule = {
       student_id: studentId,
       academic_year: year,
       ...installments,
+      // Compatibility fields for legacy UI
+      june_july: roundToTwo(installments.june + installments.july),
+      october_november: roundToTwo(installments.october + installments.november),
+      january_activity: installments.january,
+      march_april: roundToTwo(installments.march + installments.april),
       total_fee: totals.total_fee,
       compensation: totals.compensation,
       net_payable: totals.net_payable,
@@ -819,8 +978,9 @@ export const upsertStudentFeeLedger = async (req, res, next) => {
     };
 
     res.json({
-      message: 'Student fee ledger saved successfully',
-      ledger: savedLedger,
+      message: 'Student fee schedule saved successfully',
+      ledger: savedSchedule,
+      schedule: savedSchedule,
     });
   } catch (err) {
     if (conn) {
@@ -904,6 +1064,7 @@ export const getStudentsByClass = async (req, res, next) => {
 
 /**
  * GET /api/fees/student-ledger/:student_id
+ * Returns the student's 12-month schedule record from student_fee_schedules
  */
 export const getStudentFeeLedger = async (req, res, next) => {
   const conn = await pool.getConnection();
@@ -940,18 +1101,18 @@ export const getStudentFeeLedger = async (req, res, next) => {
     const student = students[0];
     const studentStd = student.std || '1st';
 
-    // 2. Check if a ledger record already exists
-    const [ledgers] = await conn.query(
-      `SELECT * FROM student_fee_ledgers WHERE student_id = ? AND academic_year = ? LIMIT 1`,
+    // 2. Check if a schedule record exists in student_fee_schedules
+    const [schedules] = await conn.query(
+      `SELECT * FROM student_fee_schedules WHERE student_id = ? AND academic_year = ? LIMIT 1`,
       [studentId, academic_year]
     );
 
-    let ledgerRecord;
+    let scheduleRecord;
 
-    if (ledgers.length > 0) {
-      ledgerRecord = ledgers[0];
+    if (schedules.length > 0) {
+      scheduleRecord = schedules[0];
     } else {
-      // 3. Auto-initialize using class_fee_structures (Issue 4 Fix: Fallback to DEFAULT_FEE_RATES)
+      // 3. Auto-initialize using class_fee_structures
       await conn.beginTransaction();
 
       const [structures] = await conn.query(
@@ -964,34 +1125,34 @@ export const getStudentFeeLedger = async (req, res, next) => {
         december: 0, january_activity: 0, february: 0, march_april: 0, may: 0,
       };
 
-      const defInstallments = {};
-      INSTALLMENT_FIELDS.forEach((f) => {
-        defInstallments[f] = roundToTwo(defaultStructure[f] || 0);
-      });
+      const default12Months = convertStructureTo12Months(defaultStructure);
 
       const { total_fee, net_payable, balance_amount } = calculateFeeTotals({
-        installments: defInstallments,
+        installments: default12Months,
         compensation: 0,
         paid_amount: 0,
       });
 
       await conn.execute(
-        `INSERT INTO student_fee_ledgers
-          (student_id, academic_year, june_july, august, september, october_november, december, january_activity, february, march_april, may, total_fee, compensation, net_payable, paid_amount, balance_amount, remarks)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, ?, 0.00, ?, NULL)
+        `INSERT INTO student_fee_schedules
+          (student_id, academic_year, june, july, august, september, october, november, december, january, february, march, april, may, fine_flags, total_fee, compensation, net_payable, paid_amount, balance_amount, remarks)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, 0.00, ?, 0.00, ?, NULL)
          ON DUPLICATE KEY UPDATE student_id = student_id`,
         [
           studentId,
           academic_year,
-          defInstallments.june_july,
-          defInstallments.august,
-          defInstallments.september,
-          defInstallments.october_november,
-          defInstallments.december,
-          defInstallments.january_activity,
-          defInstallments.february,
-          defInstallments.march_april,
-          defInstallments.may,
+          default12Months.june,
+          default12Months.july,
+          default12Months.august,
+          default12Months.september,
+          default12Months.october,
+          default12Months.november,
+          default12Months.december,
+          default12Months.january,
+          default12Months.february,
+          default12Months.march,
+          default12Months.april,
+          default12Months.may,
           total_fee,
           net_payable,
           balance_amount,
@@ -1000,15 +1161,16 @@ export const getStudentFeeLedger = async (req, res, next) => {
 
       await conn.commit();
 
-      const [newLedgerRows] = await conn.query(
-        `SELECT * FROM student_fee_ledgers WHERE student_id = ? AND academic_year = ? LIMIT 1`,
+      const [newScheduleRows] = await conn.query(
+        `SELECT * FROM student_fee_schedules WHERE student_id = ? AND academic_year = ? LIMIT 1`,
         [studentId, academic_year]
       );
 
-      ledgerRecord = newLedgerRows[0] || {
+      scheduleRecord = newScheduleRows[0] || {
         student_id: studentId,
         academic_year,
-        ...defInstallments,
+        ...default12Months,
+        fine_flags: null,
         total_fee,
         compensation: 0,
         net_payable,
@@ -1022,13 +1184,25 @@ export const getStudentFeeLedger = async (req, res, next) => {
       ? (student.division.startsWith('Division') ? student.division : `Division ${student.division}`)
       : 'Division A';
 
-    const installmentBreakdown = {};
-    INSTALLMENT_FIELDS.forEach((f) => {
-      installmentBreakdown[f] = roundToTwo(ledgerRecord[f] || 0);
+    const monthBreakdown = {};
+    MONTH_FIELDS.forEach((m) => {
+      monthBreakdown[m] = roundToTwo(scheduleRecord[m] || 0);
     });
 
+    let parsedFineFlags = null;
+    if (scheduleRecord.fine_flags) {
+      try {
+        parsedFineFlags = typeof scheduleRecord.fine_flags === 'string'
+          ? JSON.parse(scheduleRecord.fine_flags)
+          : scheduleRecord.fine_flags;
+      } catch (_) {
+        parsedFineFlags = null;
+      }
+    }
+
     const responseData = {
-      ledger_id: ledgerRecord.ledger_id || null,
+      ledger_id: scheduleRecord.id || null,
+      id: scheduleRecord.id || null,
       student_id: student.student_id,
       gr_no: student.gr_no,
       full_name: student.full_name,
@@ -1036,14 +1210,28 @@ export const getStudentFeeLedger = async (req, res, next) => {
       div_name: divName,
       roll_no: student.roll_no || null,
       academic_year,
-      installments: installmentBreakdown,
-      ...installmentBreakdown,
-      total_fee: roundToTwo(ledgerRecord.total_fee || 0),
-      compensation: roundToTwo(ledgerRecord.compensation || 0),
-      net_payable: roundToTwo(ledgerRecord.net_payable || 0),
-      paid_amount: roundToTwo(ledgerRecord.paid_amount || 0),
-      balance_amount: roundToTwo(ledgerRecord.balance_amount || 0),
-      remarks: ledgerRecord.remarks || null,
+      // 12-month breakdowns
+      months: monthBreakdown,
+      ...monthBreakdown,
+      // Legacy compatibility properties
+      installments: {
+        ...monthBreakdown,
+        june_july: roundToTwo((scheduleRecord.june || 0) + (scheduleRecord.july || 0)),
+        october_november: roundToTwo((scheduleRecord.october || 0) + (scheduleRecord.november || 0)),
+        january_activity: roundToTwo(scheduleRecord.january || 0),
+        march_april: roundToTwo((scheduleRecord.march || 0) + (scheduleRecord.april || 0)),
+      },
+      june_july: roundToTwo((scheduleRecord.june || 0) + (scheduleRecord.july || 0)),
+      october_november: roundToTwo((scheduleRecord.october || 0) + (scheduleRecord.november || 0)),
+      january_activity: roundToTwo(scheduleRecord.january || 0),
+      march_april: roundToTwo((scheduleRecord.march || 0) + (scheduleRecord.april || 0)),
+      fine_flags: parsedFineFlags,
+      total_fee: roundToTwo(scheduleRecord.total_fee || 0),
+      compensation: roundToTwo(scheduleRecord.compensation || 0),
+      net_payable: roundToTwo(scheduleRecord.net_payable || 0),
+      paid_amount: roundToTwo(scheduleRecord.paid_amount || 0),
+      balance_amount: roundToTwo(scheduleRecord.balance_amount || 0),
+      remarks: scheduleRecord.remarks || null,
     };
 
     res.json(responseData);
@@ -1059,8 +1247,8 @@ export const getStudentFeeLedger = async (req, res, next) => {
 
 /**
  * POST /api/fees/collect
- * Issue 2 Fix: Strictly auto-generates receipt_no on server side under a row lock.
- * Issue 3 Fix: Passes compensation into calculateWaterfallAllocation.
+ * Settle payments against specific individual months in student_fee_schedules.
+ * Recalculates total_fee, paid_amount, and balance_amount dynamically based on all 12 months.
  */
 export const collectFeePayment = async (req, res, next) => {
   const conn = await pool.getConnection();
@@ -1143,14 +1331,14 @@ export const collectFeePayment = async (req, res, next) => {
     const student = students[0];
     const studentStd = student.std || '1st';
 
-    let [ledgerRows] = await conn.query(
-      `SELECT * FROM student_fee_ledgers
+    let [scheduleRows] = await conn.query(
+      `SELECT * FROM student_fee_schedules
        WHERE student_id = ? AND academic_year = ?
        FOR UPDATE`,
       [studentId, year]
     );
 
-    if (ledgerRows.length === 0) {
+    if (scheduleRows.length === 0) {
       const [structures] = await conn.query(
         `SELECT * FROM class_fee_structures WHERE std = ? AND academic_year = ? LIMIT 1`,
         [studentStd, year]
@@ -1161,68 +1349,74 @@ export const collectFeePayment = async (req, res, next) => {
         december: 0, january_activity: 0, february: 0, march_april: 0, may: 0,
       };
 
-      const defInstallments = {};
-      INSTALLMENT_FIELDS.forEach((f) => {
-        defInstallments[f] = roundToTwo(defaultStructure[f] || 0);
-      });
+      const default12Months = convertStructureTo12Months(defaultStructure);
 
       const totals = calculateFeeTotals({
-        installments: defInstallments,
+        installments: default12Months,
         compensation: 0,
         paid_amount: 0,
       });
 
       await conn.execute(
-        `INSERT INTO student_fee_ledgers
-          (student_id, academic_year, june_july, august, september, october_november, december, january_activity, february, march_april, may, total_fee, compensation, net_payable, paid_amount, balance_amount, remarks)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, ?, 0.00, ?, NULL)`,
+        `INSERT INTO student_fee_schedules
+          (student_id, academic_year, june, july, august, september, october, november, december, january, february, march, april, may, fine_flags, total_fee, compensation, net_payable, paid_amount, balance_amount, remarks)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, 0.00, ?, 0.00, ?, NULL)`,
         [
           studentId,
           year,
-          defInstallments.june_july,
-          defInstallments.august,
-          defInstallments.september,
-          defInstallments.october_november,
-          defInstallments.december,
-          defInstallments.january_activity,
-          defInstallments.february,
-          defInstallments.march_april,
-          defInstallments.may,
+          default12Months.june,
+          default12Months.july,
+          default12Months.august,
+          default12Months.september,
+          default12Months.october,
+          default12Months.november,
+          default12Months.december,
+          default12Months.january,
+          default12Months.february,
+          default12Months.march,
+          default12Months.april,
+          default12Months.may,
           totals.total_fee,
           totals.net_payable,
           totals.balance_amount,
         ]
       );
 
-      [ledgerRows] = await conn.query(
-        `SELECT * FROM student_fee_ledgers
+      [scheduleRows] = await conn.query(
+        `SELECT * FROM student_fee_schedules
          WHERE student_id = ? AND academic_year = ?
          FOR UPDATE`,
         [studentId, year]
       );
     }
 
-    const currentLedger = ledgerRows[0];
-    const previous_paid = roundToTwo(currentLedger.paid_amount || 0);
-    const compensation = roundToTwo(currentLedger.compensation || 0);
-    const net_payable = roundToTwo(currentLedger.net_payable || 0);
+    const currentSchedule = scheduleRows[0];
+    const previous_paid = roundToTwo(currentSchedule.paid_amount || 0);
+    const compensation = roundToTwo(currentSchedule.compensation || 0);
+
+    // Calculate total fee dynamically from the 12 month columns
+    const dynamicTotalFee = MONTH_FIELDS.reduce((sum, m) => {
+      return roundToTwo(sum + Math.max(0, roundToTwo(currentSchedule[m] || 0)));
+    }, 0);
+
+    const net_payable = roundToTwo(Math.max(0, dynamicTotalFee - compensation));
     const previous_balance = roundToTwo(
-      currentLedger.balance_amount !== undefined && currentLedger.balance_amount !== null
-        ? currentLedger.balance_amount
+      currentSchedule.balance_amount !== undefined && currentSchedule.balance_amount !== null
+        ? currentSchedule.balance_amount
         : (net_payable - previous_paid)
     );
 
     const new_paid_amount = roundToTwo(previous_paid + parsedAmountPaid);
     const new_balance_amount = roundToTwo(net_payable - new_paid_amount);
 
-    const installmentRates = {};
-    INSTALLMENT_FIELDS.forEach((f) => {
-      installmentRates[f] = roundToTwo(currentLedger[f] || 0);
+    const monthRates = {};
+    MONTH_FIELDS.forEach((m) => {
+      monthRates[m] = roundToTwo(currentSchedule[m] || 0);
     });
 
-    // Issue 3 Fix: Pass compensation to waterfall allocation
+    // Settle payment against the 12 individual months chronologically
     const waterfall = calculateWaterfallAllocation({
-      installments: installmentRates,
+      installments: monthRates,
       previous_paid,
       amount_paid: parsedAmountPaid,
       compensation,
@@ -1234,7 +1428,7 @@ export const collectFeePayment = async (req, res, next) => {
 
     const paymentPeriod = formatPaymentPeriod(computedMonthsPaid);
 
-    // Issue 2 Fix: Generate receipt_no on server exclusively inside the transaction lock
+    // Generate receipt_no under row lock
     const [lastReceipts] = await conn.query(
       `SELECT receipt_no FROM fee_receipts
        WHERE receipt_no LIKE ? OR receipt_no LIKE ?
@@ -1273,11 +1467,12 @@ export const collectFeePayment = async (req, res, next) => {
       ]
     );
 
+    // Update student_fee_schedules with new settled amounts
     await conn.execute(
-      `UPDATE student_fee_ledgers
-       SET paid_amount = ?, balance_amount = ?, updated_at = CURRENT_TIMESTAMP
+      `UPDATE student_fee_schedules
+       SET total_fee = ?, net_payable = ?, paid_amount = ?, balance_amount = ?, updated_at = CURRENT_TIMESTAMP
        WHERE student_id = ? AND academic_year = ?`,
-      [new_paid_amount, new_balance_amount, studentId, year]
+      [dynamicTotalFee, net_payable, new_paid_amount, new_balance_amount, studentId, year]
     );
 
     await conn.commit();
@@ -1303,8 +1498,8 @@ export const collectFeePayment = async (req, res, next) => {
       amount_paid: parsedAmountPaid,
       previous_balance,
       remaining_balance: new_balance_amount,
-      total_fee: roundToTwo(currentLedger.total_fee),
-      net_payable: roundToTwo(currentLedger.net_payable),
+      total_fee: dynamicTotalFee,
+      net_payable,
       total_paid: new_paid_amount,
       payment_mode: normalizedMode,
       remarks: remarks ? String(remarks).trim() : null,
@@ -1355,15 +1550,15 @@ export const getFeeReceiptById = async (req, res, next) => {
         ae.division,
         ae.roll_no,
         ae.academic_year,
-        sfl.total_fee,
-        sfl.net_payable,
-        sfl.paid_amount AS total_paid
+        sfs.total_fee,
+        sfs.net_payable,
+        sfs.paid_amount AS total_paid
       FROM fee_receipts fr
       JOIN students s ON fr.student_id = s.student_id
       LEFT JOIN academic_enrollments ae
         ON s.student_id = ae.student_id AND ae.status = 'Active'
-      LEFT JOIN student_fee_ledgers sfl
-        ON s.student_id = sfl.student_id AND sfl.academic_year = ae.academic_year
+      LEFT JOIN student_fee_schedules sfs
+        ON s.student_id = sfs.student_id AND sfs.academic_year = ae.academic_year
       WHERE ${isNumeric ? 'fr.receipt_id = ? OR fr.receipt_no = ?' : 'fr.receipt_no = ?'}
       LIMIT 1
     `;

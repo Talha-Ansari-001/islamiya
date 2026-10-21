@@ -8,6 +8,7 @@ import exportRoutes  from './routes/exportRoutes.js';
 import marksRoutes   from './routes/marksRoutes.js';
 import uploadRoutes  from './routes/uploadRoutes.js';
 import feeRoutes     from './routes/feeRoutes.js';
+import { initLateFeeCron } from './services/cronService.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -54,4 +55,5 @@ app.use((err, _req, res, _next) => {
 app.listen(PORT, () => {
   console.log(`🚀 Islamiya School API running on http://localhost:${PORT}`);
   console.log(`📂 Student photos served at /uploads/student_photos/`);
+  initLateFeeCron();
 });

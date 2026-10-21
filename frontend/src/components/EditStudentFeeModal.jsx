@@ -17,15 +17,18 @@ import {
 import { updateStudentFeeLedger } from '../api';
 
 const INSTALLMENT_CONFIG = [
-  { key: 'june_july', label: 'June / July', subtext: 'Term 1 Admission' },
-  { key: 'august', label: 'August', subtext: 'Monthly installment' },
-  { key: 'september', label: 'September', subtext: 'Monthly installment' },
-  { key: 'october_november', label: 'October / November', subtext: 'Term 1 Exam & Diwali' },
-  { key: 'december', label: 'December', subtext: 'Monthly installment' },
-  { key: 'january_activity', label: 'January + Activity', subtext: 'Annual Sports & Activity' },
-  { key: 'february', label: 'February', subtext: 'Monthly installment' },
-  { key: 'march_april', label: 'March / April', subtext: 'Final Exam & Evaluation' },
-  { key: 'may', label: 'May', subtext: 'Term End Session' },
+  { key: 'june',      label: 'June',      subtext: 'M1 – Academic year start' },
+  { key: 'july',      label: 'July',      subtext: 'M2 – Monthly installment' },
+  { key: 'august',    label: 'August',    subtext: 'M3 – Monthly installment' },
+  { key: 'september', label: 'September', subtext: 'M4 – Monthly installment' },
+  { key: 'october',   label: 'October',   subtext: 'M5 – Monthly installment' },
+  { key: 'november',  label: 'November',  subtext: 'M6 – Monthly installment' },
+  { key: 'december',  label: 'December',  subtext: 'M7 – Monthly installment' },
+  { key: 'january',   label: 'January',   subtext: 'M8 – Monthly installment' },
+  { key: 'february',  label: 'February',  subtext: 'M9 – Monthly installment' },
+  { key: 'march',     label: 'March',     subtext: 'M10 – Monthly installment' },
+  { key: 'april',     label: 'April',     subtext: 'M11 – Monthly installment' },
+  { key: 'may',       label: 'May',       subtext: 'M12 – Term end session' },
 ];
 
 export default function EditStudentFeeModal({
@@ -36,15 +39,18 @@ export default function EditStudentFeeModal({
   onSuccess,
 }) {
   const [installments, setInstallments] = useState({
-    june_july: student?.june_july ?? 0,
-    august: student?.august ?? 0,
+    june:      student?.june      ?? 0,
+    july:      student?.july      ?? 0,
+    august:    student?.august    ?? 0,
     september: student?.september ?? 0,
-    october_november: student?.october_november ?? 0,
-    december: student?.december ?? 0,
-    january_activity: student?.january_activity ?? 0,
-    february: student?.february ?? 0,
-    march_april: student?.march_april ?? 0,
-    may: student?.may ?? 0,
+    october:   student?.october   ?? 0,
+    november:  student?.november  ?? 0,
+    december:  student?.december  ?? 0,
+    january:   student?.january   ?? 0,
+    february:  student?.february  ?? 0,
+    march:     student?.march     ?? 0,
+    april:     student?.april     ?? 0,
+    may:       student?.may       ?? 0,
   });
 
   const [compensation, setCompensation] = useState(student?.compensation ?? 0);
@@ -239,10 +245,10 @@ export default function EditStudentFeeModal({
               <div>
                 <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-[#044D3A]" />
-                  Nine-Month Installment Schedule
+                  12-Month Installment Schedule
                 </h4>
                 <p className="text-xs text-slate-500">
-                  Custom amounts per term or month. Base standard fee sum: ₹{liveTotals.total_fee.toLocaleString('en-IN')}
+                  Custom amounts per individual month. Base standard fee sum: ₹{liveTotals.total_fee.toLocaleString('en-IN')}
                 </p>
               </div>
 
@@ -375,7 +381,7 @@ export default function EditStudentFeeModal({
               {/* Quick Summary Breakdown Box */}
               <div className="bg-white rounded-xl p-3 border border-emerald-200/80 shadow-2xs space-y-2 text-xs">
                 <div className="flex items-center justify-between text-slate-600">
-                  <span>Gross 9-Month Installments:</span>
+                  <span>Gross 12-Month Installments:</span>
                   <span className="font-semibold text-slate-800">
                     ₹{liveTotals.total_fee.toLocaleString('en-IN')}
                   </span>

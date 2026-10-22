@@ -28,8 +28,6 @@ import {
   collectFeePayment,
   getNextReceiptNumber,
 } from '../api';
-import FeeReceipt from './FeeReceipt';
-import FeeReceiptPrint from './FeeReceiptPrint';
 import StudentFeeLedger, { MONTH_DEFINITIONS } from './StudentFeeLedger';
 
 const STANDARDS = [
@@ -172,6 +170,329 @@ export function convertNumberToWords(amount) {
   }
 
   return `${inWords(num).trim()} Rupees Only`;
+}
+
+/**
+ * Trigger receipt printing via isolated hidden iframe
+ */
+export function triggerReceiptPrint(receiptData) {
+  if (!receiptData) return;
+
+  const escapeHtml = (str) => {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  };
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '-';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return String(dateStr);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
+  };
+
+  // Dynamically create an offscreen hidden iframe
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  iframe.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(iframe);
+
+  const printWindow = iframe;
+  const printDoc = printWindow.contentWindow?.document || printWindow.contentDocument;
+  if (!printDoc) {
+    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    return;
+  }
+
+  const studentName = receiptData.full_name || receiptData.student_name || 'N/A';
+  const division = receiptData.div_name || receiptData.division || 'N/A';
+  const academicYear = receiptData.academic_year || '2026-2027';
+  const formattedDate = formatDate(receiptData.payment_date);
+  const amountPaidNum = parseFloat(receiptData.amount_paid) || 0;
+  const previousBalanceNum = parseFloat(receiptData.previous_balance) || 0;
+  const remainingBalanceNum = parseFloat(receiptData.remaining_balance ?? receiptData.balance_amount) || 0;
+
+  // Build itemized table rows
+  let itemRows = '';
+  const activeSlots = Array.isArray(receiptData.slot_allocations)
+    ? receiptData.slot_allocations.filter((s) => (s.allocatedInThisPayment ?? s.allocatedNow ?? 0) > 0)
+    : [];
+
+  if (activeSlots.length > 0) {
+    itemRows = activeSlots
+      .map(
+        (s) => `<tr>
+          <td>${escapeHtml(s.name || s.month || 'Tuition Fee Slot')}</td>
+          <td style="text-align: center;">${escapeHtml(receiptData.payment_mode || 'Cash')}</td>
+          <td style="text-align: right;">₹${(parseFloat(s.allocatedInThisPayment ?? s.allocatedNow) || 0).toLocaleString('en-IN')}</td>
+        </tr>`
+      )
+      .join('');
+  } else if (Array.isArray(receiptData.months_paid) && receiptData.months_paid.length > 0) {
+    const totalPaid = amountPaidNum;
+    const splitAmount = Math.round((totalPaid / receiptData.months_paid.length) * 100) / 100;
+    itemRows = receiptData.months_paid
+      .map((m, idx) => {
+        const rowAmt = idx === receiptData.months_paid.length - 1
+          ? totalPaid - splitAmount * (receiptData.months_paid.length - 1)
+          : splitAmount;
+        return `<tr>
+          <td>${escapeHtml(String(m))}</td>
+          <td style="text-align: center;">${escapeHtml(receiptData.payment_mode || 'Cash')}</td>
+          <td style="text-align: right;">₹${rowAmt.toLocaleString('en-IN')}</td>
+        </tr>`;
+      })
+      .join('');
+  } else {
+    itemRows = `<tr>
+      <td>${escapeHtml(receiptData.payment_period || 'Tuition Fee Payment')}</td>
+      <td style="text-align: center;">${escapeHtml(receiptData.payment_mode || 'Cash')}</td>
+      <td style="text-align: right;">₹${amountPaidNum.toLocaleString('en-IN')}</td>
+    </tr>`;
+  }
+
+  const receiptHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Receipt - ${escapeHtml(receiptData.receipt_no || '')}</title>
+  <style>
+    @page {
+      size: auto;
+      margin: 10mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #111827;
+      background: #ffffff;
+      padding: 16px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .receipt-container {
+      max-width: 650px;
+      margin: 0 auto;
+      border: 1px solid #1f2937;
+      padding: 24px;
+      border-radius: 8px;
+    }
+    .header {
+      text-align: center;
+      border-bottom: 2px solid #044D3A;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .school-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #044D3A;
+    }
+    .receipt-subtitle {
+      font-size: 11px;
+      font-weight: 600;
+      color: #4b5563;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+    .meta-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+      margin-bottom: 16px;
+      font-size: 11px;
+    }
+    .meta-item {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed #e5e7eb;
+      padding-bottom: 3px;
+    }
+    .meta-item strong {
+      color: #4b5563;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 11px;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 7px 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #f3f4f6;
+      font-weight: 700;
+      color: #374151;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+    }
+    .summary-section {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      font-size: 11px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+    }
+    .summary-remaining {
+      border-top: 1px solid #d1d5db;
+      margin-top: 4px;
+      padding-top: 4px;
+      font-weight: 800;
+      font-size: 12px;
+      color: #044D3A;
+    }
+    .signatures-section {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 40px;
+      padding-top: 8px;
+    }
+    .signature-block {
+      text-align: center;
+      width: 40%;
+    }
+    .signature-line {
+      border-top: 1px solid #374151;
+      margin-bottom: 6px;
+    }
+    .signature-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #374151;
+    }
+    .receipt-note {
+      text-align: center;
+      font-size: 9px;
+      color: #9ca3af;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt-container">
+    <div class="header">
+      <h1 class="school-title">ISLAMIYA ENGLISH SCHOOL</h1>
+      <div class="receipt-subtitle">Fee Payment Receipt</div>
+    </div>
+
+    <div class="meta-section">
+      <div class="meta-item"><strong>Receipt No:</strong> <span>${escapeHtml(receiptData.receipt_no || '-')}</span></div>
+      <div class="meta-item"><strong>Payment Date:</strong> <span>${escapeHtml(formattedDate)}</span></div>
+      <div class="meta-item"><strong>Student Name:</strong> <span>${escapeHtml(studentName)}</span></div>
+      <div class="meta-item"><strong>GR No:</strong> <span>${escapeHtml(receiptData.gr_no || '-')}</span></div>
+      <div class="meta-item"><strong>Standard:</strong> <span>${escapeHtml(receiptData.std || '-')}</span></div>
+      <div class="meta-item"><strong>Division:</strong> <span>${escapeHtml(division)}</span></div>
+      <div class="meta-item"><strong>Academic Year:</strong> <span>${escapeHtml(academicYear)}</span></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>List of Cleared Months / Description</th>
+          <th style="text-align: center;">Payment Mode</th>
+          <th style="text-align: right;">Amount Paid</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${itemRows}
+      </tbody>
+      <tfoot>
+        <tr style="font-weight: bold; background: #f9fafb;">
+          <td colspan="2" style="text-align: right; padding: 7px 10px;">Total Amount Paid:</td>
+          <td style="text-align: right; padding: 7px 10px;">₹${amountPaidNum.toLocaleString('en-IN')}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="summary-section">
+      <div class="summary-row">
+        <span>Previous Balance:</span>
+        <span>₹${previousBalanceNum.toLocaleString('en-IN')}</span>
+      </div>
+      <div class="summary-row">
+        <span>Amount Paid:</span>
+        <span>₹${amountPaidNum.toLocaleString('en-IN')}</span>
+      </div>
+      <div class="summary-row summary-remaining">
+        <span>Remaining Balance:</span>
+        <span>₹${remainingBalanceNum.toLocaleString('en-IN')}${remainingBalanceNum < 0 ? ' (Adv)' : ''}</span>
+      </div>
+    </div>
+
+    <div class="signatures-section">
+      <div class="signature-block">
+        <div class="signature-line"></div>
+        <div class="signature-label">Parent / Guardian Signature</div>
+      </div>
+      <div class="signature-block">
+        <div class="signature-line"></div>
+        <div class="signature-label">Authorized Signatory</div>
+      </div>
+    </div>
+
+    <div class="receipt-note">
+      This is a computer-generated receipt issued by Islamiya English School.
+    </div>
+  </div>
+</body>
+</html>`;
+
+  printDoc.open();
+  printDoc.write(receiptHtml);
+  printDoc.close();
+
+  const cleanup = () => {
+    try {
+      if (iframe.parentNode) {
+        iframe.parentNode.removeChild(iframe);
+      }
+    } catch (_) {}
+  };
+
+  if (printWindow.contentWindow) {
+    printWindow.contentWindow.onafterprint = cleanup;
+    setTimeout(() => {
+      try {
+        printWindow.contentWindow.focus();
+        printWindow.contentWindow.print();
+      } catch (err) {
+        console.error('Print failed:', err);
+        cleanup();
+      }
+    }, 150);
+
+    // Fallback cleanup if onafterprint does not fire
+    setTimeout(cleanup, 60000);
+  }
 }
 
 export default function CollectFeeModal({
@@ -501,9 +822,8 @@ export default function CollectFeeModal({
       }
 
       if (withPrint) {
-        // Show receipt view first, then print after paint
         setActiveView('receipt');
-        setTimeout(() => window.print(), 150);
+        triggerReceiptPrint(receiptData);
       } else {
         onClose();
       }
@@ -527,7 +847,9 @@ export default function CollectFeeModal({
 
   // ── 7. Print Handler ──────────────────────────────────────────────────────
   const handlePrint = () => {
-    window.print();
+    if (generatedReceipt) {
+      triggerReceiptPrint(generatedReceipt);
+    }
   };
 
   const handleResetForAnother = () => {
@@ -546,26 +868,6 @@ export default function CollectFeeModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
-      <style>{`
-        @media print {
-          /* Hide everything except the slip */
-          body > * { display: none !important; }
-          #fee-receipt-slip { display: block !important; }
-          #fee-receipt-slip {
-            position: fixed !important;
-            inset: 0 !important;
-            margin: 0 !important;
-            padding: 18pt !important;
-            background: white !important;
-            font-size: 10pt !important;
-            color: #000 !important;
-          }
-          .no-print { display: none !important; }
-          @page { margin: 12mm; size: A5; }
-        }
-        #fee-receipt-slip { display: none; }
-      `}</style>
-
       <div className="relative w-11/12 max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="px-6 py-5 bg-gradient-to-r from-[#044D3A] to-[#06634b] text-white flex items-center justify-between no-print">
@@ -754,8 +1056,8 @@ export default function CollectFeeModal({
                       {loadingStudents
                         ? 'Loading active students...'
                         : studentList.length === 0
-                        ? 'No active students found'
-                        : '-- Select Pupil --'}
+                          ? 'No active students found'
+                          : '-- Select Pupil --'}
                     </option>
                     {studentList.map((st) => (
                       <option key={st.student_id} value={st.student_id}>
@@ -798,11 +1100,10 @@ export default function CollectFeeModal({
                     <div className="flex items-center gap-2 text-xs">
                       <span className="text-slate-500 font-medium">Current Balance:</span>
                       <span
-                        className={`font-black px-2.5 py-0.5 rounded-full ${
-                          parseFloat(studentLedger.balance_amount) <= 0
+                        className={`font-black px-2.5 py-0.5 rounded-full ${parseFloat(studentLedger.balance_amount) <= 0
                             ? 'bg-emerald-100 text-emerald-800'
                             : 'bg-red-100 text-red-800'
-                        }`}
+                          }`}
                       >
                         ₹{(parseFloat(studentLedger.balance_amount) || 0).toLocaleString('en-IN')}
                       </span>
@@ -836,11 +1137,10 @@ export default function CollectFeeModal({
                         setAmountPayingNow('');
                         setSelectedMonths([]);
                       }}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                        paymentInputMode === 'month-select'
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${paymentInputMode === 'month-select'
                           ? 'bg-white text-[#044D3A] shadow-xs border border-slate-200'
                           : 'text-slate-500 hover:text-slate-700'
-                      }`}
+                        }`}
                     >
                       Month Select
                     </button>
@@ -850,11 +1150,10 @@ export default function CollectFeeModal({
                         setPaymentInputMode('custom');
                         setSelectedMonths([]);
                       }}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                        paymentInputMode === 'custom'
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${paymentInputMode === 'custom'
                           ? 'bg-white text-emerald-800 shadow-xs border border-emerald-300'
                           : 'text-slate-500 hover:text-slate-700'
-                      }`}
+                        }`}
                     >
                       Custom Amount
                     </button>
@@ -930,29 +1229,27 @@ export default function CollectFeeModal({
                           key={key}
                           className={`
                             relative p-3 rounded-2xl border text-left flex items-start justify-between gap-3 transition-all
-                            ${
-                              isPrevPaid
-                                ? 'bg-slate-100/80 border-slate-200 opacity-70'
-                                : isFullyCovered
+                            ${isPrevPaid
+                              ? 'bg-slate-100/80 border-slate-200 opacity-70'
+                              : isFullyCovered
                                 ? 'bg-emerald-50 border-emerald-400 ring-1 ring-emerald-400'
                                 : isPartiallyCovered
-                                ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400 shadow-2xs'
-                                : 'bg-white border-slate-200 opacity-60'
+                                  ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400 shadow-2xs'
+                                  : 'bg-white border-slate-200 opacity-60'
                             }
                           `}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span
-                                className={`text-xs font-bold ${
-                                  isPrevPaid
+                                className={`text-xs font-bold ${isPrevPaid
                                     ? 'text-slate-500 line-through'
                                     : isFullyCovered
-                                    ? 'text-emerald-800'
-                                    : isPartiallyCovered
-                                    ? 'text-amber-800'
-                                    : 'text-slate-400'
-                                }`}
+                                      ? 'text-emerald-800'
+                                      : isPartiallyCovered
+                                        ? 'text-amber-800'
+                                        : 'text-slate-400'
+                                  }`}
                               >
                                 {name}
                               </span>
@@ -1001,14 +1298,13 @@ export default function CollectFeeModal({
                           <div
                             className={`
                               w-5 h-5 rounded-lg flex items-center justify-center shrink-0 border transition-all mt-0.5
-                              ${
-                                isPrevPaid
-                                  ? 'bg-emerald-100 border-emerald-300 text-emerald-600'
-                                  : isFullyCovered
+                              ${isPrevPaid
+                                ? 'bg-emerald-100 border-emerald-300 text-emerald-600'
+                                : isFullyCovered
                                   ? 'bg-emerald-500 border-emerald-600 text-white'
                                   : isPartiallyCovered
-                                  ? 'bg-amber-400 border-amber-500 text-white'
-                                  : 'bg-white border-slate-200'
+                                    ? 'bg-amber-400 border-amber-500 text-white'
+                                    : 'bg-white border-slate-200'
                               }
                             `}
                           >
@@ -1033,10 +1329,9 @@ export default function CollectFeeModal({
                         onClick={() => handleToggleMonth(name)}
                         className={`
                           relative p-3 rounded-2xl border text-left transition-all flex items-start justify-between gap-3
-                          ${
-                            isPaid
-                              ? 'bg-slate-100/80 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
-                              : isSelected
+                          ${isPaid
+                            ? 'bg-slate-100/80 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
+                            : isSelected
                               ? 'bg-[#EAF8F4] border-[#044D3A] shadow-xs cursor-pointer ring-1 ring-[#044D3A]'
                               : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 cursor-pointer shadow-2xs'
                           }
@@ -1045,13 +1340,12 @@ export default function CollectFeeModal({
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span
-                              className={`text-xs font-bold ${
-                                isPaid
+                              className={`text-xs font-bold ${isPaid
                                   ? 'text-slate-500 line-through'
                                   : isSelected
-                                  ? 'text-[#044D3A]'
-                                  : 'text-slate-800'
-                              }`}
+                                    ? 'text-[#044D3A]'
+                                    : 'text-slate-800'
+                                }`}
                             >
                               {name}
                             </span>
@@ -1084,10 +1378,9 @@ export default function CollectFeeModal({
                         <div
                           className={`
                             w-5 h-5 rounded-lg flex items-center justify-center shrink-0 border transition-all mt-0.5
-                            ${
-                              isPaid
-                                ? 'bg-slate-200 border-slate-300 text-slate-400'
-                                : isSelected
+                            ${isPaid
+                              ? 'bg-slate-200 border-slate-300 text-slate-400'
+                              : isSelected
                                 ? 'bg-[#044D3A] border-[#044D3A] text-white'
                                 : 'bg-white border-slate-300'
                             }
@@ -1233,25 +1526,23 @@ export default function CollectFeeModal({
                 </div>
 
                 <div
-                  className={`col-span-2 sm:col-span-1 rounded-xl p-3 border ${
-                    financialSummary.remainingBalance === 0
+                  className={`col-span-2 sm:col-span-1 rounded-xl p-3 border ${financialSummary.remainingBalance === 0
                       ? 'bg-emerald-900/60 border-emerald-500/60'
                       : financialSummary.remainingBalance < 0
-                      ? 'bg-blue-950/60 border-blue-500/60'
-                      : 'bg-red-950/60 border-red-500/60'
-                  }`}
+                        ? 'bg-blue-950/60 border-blue-500/60'
+                        : 'bg-red-950/60 border-red-500/60'
+                    }`}
                 >
                   <div className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
                     New Outstanding Balance
                   </div>
                   <div
-                    className={`mt-1 text-sm sm:text-base font-black ${
-                      financialSummary.remainingBalance === 0
+                    className={`mt-1 text-sm sm:text-base font-black ${financialSummary.remainingBalance === 0
                         ? 'text-emerald-300'
                         : financialSummary.remainingBalance < 0
-                        ? 'text-blue-300'
-                        : 'text-red-300'
-                    }`}
+                          ? 'text-blue-300'
+                          : 'text-red-300'
+                      }`}
                   >
                     ₹{Math.abs(financialSummary.remainingBalance).toLocaleString('en-IN')}
                     {financialSummary.remainingBalance < 0 ? ' (Adv)' : ''}
@@ -1260,8 +1551,8 @@ export default function CollectFeeModal({
                     {financialSummary.remainingBalance === 0
                       ? 'Cleared in Full 🎉'
                       : financialSummary.remainingBalance < 0
-                      ? 'Advance payment credit'
-                      : 'Post-payment pending'}
+                        ? 'Advance payment credit'
+                        : 'Post-payment pending'}
                   </div>
                 </div>
               </div>
@@ -1364,9 +1655,6 @@ export default function CollectFeeModal({
                 </button>
               </div>
             </div>
-
-            {/* Print Slip Component (Visible during print, formatted to exact spec) */}
-            <FeeReceiptPrint receipt={generatedReceipt} />
 
             <div
               id="printable-receipt-modal"
@@ -1495,11 +1783,10 @@ export default function CollectFeeModal({
                             return (
                               <span
                                 key={m}
-                                className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
-                                  isPartial
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${isPartial
                                     ? 'bg-amber-50 text-amber-800 border-amber-300'
                                     : 'bg-[#EAF8F4] text-[#044D3A] border-[#044D3A]/20'
-                                }`}
+                                  }`}
                               >
                                 {m}
                               </span>

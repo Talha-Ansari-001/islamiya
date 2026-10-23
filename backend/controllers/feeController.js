@@ -58,16 +58,16 @@ export const STANDARDS = [
 export const DEFAULT_FEE_RATES = {
   'Jr. KG': { june_july: 1800, august: 1000, september: 1000, october_november: 1800, december: 1000, january_activity: 1400, february: 1000, march_april: 1800, may: 1000 },
   'Sr. KG': { june_july: 1800, august: 1000, september: 1000, october_november: 1800, december: 1000, january_activity: 1400, february: 1000, march_april: 1800, may: 1000 },
-  '1st':    { june_july: 2000, august: 1200, september: 1200, october_november: 2000, december: 1200, january_activity: 1600, february: 1200, march_april: 2000, may: 1200 },
-  '2nd':    { june_july: 2000, august: 1200, september: 1200, october_november: 2000, december: 1200, january_activity: 1600, february: 1200, march_april: 2000, may: 1200 },
-  '3rd':    { june_july: 2200, august: 1300, september: 1300, october_november: 2200, december: 1300, january_activity: 1700, february: 1300, march_april: 2200, may: 1300 },
-  '4th':    { june_july: 2200, august: 1300, september: 1300, october_november: 2200, december: 1300, january_activity: 1700, february: 1300, march_april: 2200, may: 1300 },
-  '5th':    { june_july: 2400, august: 1400, september: 1400, october_november: 2400, december: 1400, january_activity: 1800, february: 1400, march_april: 2400, may: 1400 },
-  '6th':    { june_july: 2400, august: 1400, september: 1400, october_november: 2400, december: 1400, january_activity: 1800, february: 1400, march_april: 2400, may: 1400 },
-  '7th':    { june_july: 2500, august: 1500, september: 1500, october_november: 2500, december: 1500, january_activity: 1900, february: 1500, march_april: 2500, may: 1500 },
-  '8th':    { june_july: 2600, august: 1600, september: 1600, october_november: 2600, december: 1600, january_activity: 2000, february: 1600, march_april: 2600, may: 1600 },
-  '9th':    { june_july: 2800, august: 1800, september: 1800, october_november: 2800, december: 1800, january_activity: 2200, february: 1800, march_april: 2800, may: 1800 },
-  '10th':   { june_july: 3000, august: 2000, september: 2000, october_november: 3000, december: 2000, january_activity: 2400, february: 2000, march_april: 3000, may: 2000 },
+  '1st': { june_july: 2000, august: 1200, september: 1200, october_november: 2000, december: 1200, january_activity: 1600, february: 1200, march_april: 2000, may: 1200 },
+  '2nd': { june_july: 2000, august: 1200, september: 1200, october_november: 2000, december: 1200, january_activity: 1600, february: 1200, march_april: 2000, may: 1200 },
+  '3rd': { june_july: 2200, august: 1300, september: 1300, october_november: 2200, december: 1300, january_activity: 1700, february: 1300, march_april: 2200, may: 1300 },
+  '4th': { june_july: 2200, august: 1300, september: 1300, october_november: 2200, december: 1300, january_activity: 1700, february: 1300, march_april: 2200, may: 1300 },
+  '5th': { june_july: 2400, august: 1400, september: 1400, october_november: 2400, december: 1400, january_activity: 1800, february: 1400, march_april: 2400, may: 1400 },
+  '6th': { june_july: 2400, august: 1400, september: 1400, october_november: 2400, december: 1400, january_activity: 1800, february: 1400, march_april: 2400, may: 1400 },
+  '7th': { june_july: 2500, august: 1500, september: 1500, october_november: 2500, december: 1500, january_activity: 1900, february: 1500, march_april: 2500, may: 1500 },
+  '8th': { june_july: 2600, august: 1600, september: 1600, october_november: 2600, december: 1600, january_activity: 2000, february: 1600, march_april: 2600, may: 1600 },
+  '9th': { june_july: 2800, august: 1800, september: 1800, october_november: 2800, december: 1800, january_activity: 2200, february: 1800, march_april: 2800, may: 1800 },
+  '10th': { june_july: 3000, august: 2000, september: 2000, october_november: 3000, december: 2000, january_activity: 2400, february: 2000, march_april: 3000, may: 2000 },
 };
 
 /**
@@ -770,7 +770,7 @@ export const getStudentFeeLedgers = async (req, res, next) => {
     res.json(responseList);
   } catch (err) {
     if (conn) {
-      try { await conn.rollback(); } catch (_) {}
+      try { await conn.rollback(); } catch (_) { }
     }
     next(err);
   } finally {
@@ -984,7 +984,7 @@ export const upsertStudentFeeLedger = async (req, res, next) => {
     });
   } catch (err) {
     if (conn) {
-      try { await conn.rollback(); } catch (_) {}
+      try { await conn.rollback(); } catch (_) { }
     }
     next(err);
   } finally {
@@ -1237,7 +1237,7 @@ export const getStudentFeeLedger = async (req, res, next) => {
     res.json(responseData);
   } catch (err) {
     if (conn) {
-      try { await conn.rollback(); } catch (_) {}
+      try { await conn.rollback(); } catch (_) { }
     }
     next(err);
   } finally {
@@ -1514,7 +1514,7 @@ export const collectFeePayment = async (req, res, next) => {
     });
   } catch (err) {
     if (conn) {
-      try { await conn.rollback(); } catch (_) {}
+      try { await conn.rollback(); } catch (_) { }
     }
     next(err);
   } finally {
@@ -1690,5 +1690,168 @@ export const getNextReceiptNumber = async (req, res, next) => {
     res.json({ next_receipt_no });
   } catch (err) {
     next(err);
+  }
+};
+
+
+/**
+ * GET /api/fees/receipts/history
+ */
+export const getReceiptHistory = async (req, res, next) => {
+  try {
+    const academic_year = (req.query.academic_year || '2026-2027').trim();
+    await ensureFeeTablesExist(academic_year);
+
+    const {
+      preset,
+      start_date,
+      end_date,
+      payment_mode,
+      std,
+      div_name,
+      search,
+    } = req.query;
+
+    let query = `
+      SELECT 
+        r.receipt_id,
+        r.receipt_no,
+        DATE_FORMAT(r.created_at, '%Y-%m-%d %H:%i') AS payment_date,
+        r.student_id,
+        r.amount_paid,
+        r.previous_balance,
+        r.remaining_balance,
+        r.payment_mode,
+        r.months_paid,
+        r.remarks,
+        COALESCE(r.status, 'ACTIVE') AS status,
+        r.created_at,
+        TRIM(CONCAT(s.first_name, ' ', COALESCE(CONCAT(s.middle_name, ' '), ''), s.last_name)) AS full_name,
+        s.gr_no,
+        ae.roll_no,
+        ae.std,
+        ae.division AS div_name
+      FROM fee_receipts r
+      JOIN students s ON r.student_id = s.student_id
+      LEFT JOIN academic_enrollments ae ON s.student_id = ae.student_id AND ae.academic_year = ?
+      WHERE 1=1
+    `;
+
+    const params = [academic_year];
+
+    // Filter by Date Preset
+    if (preset === 'today') {
+      query += ` AND DATE(r.created_at) = CURDATE()`;
+    } else if (preset === 'yesterday') {
+      query += ` AND DATE(r.created_at) = CURDATE() - INTERVAL 1 DAY`;
+    } else if (preset === 'this_week') {
+      query += ` AND YEARWEEK(r.created_at, 1) = YEARWEEK(CURDATE(), 1)`;
+    } else if (preset === 'this_month') {
+      query += ` AND MONTH(r.created_at) = MONTH(CURDATE()) AND YEAR(r.created_at) = YEAR(CURDATE())`;
+    } else if (preset === 'custom' && start_date && end_date) {
+      query += ` AND DATE(r.created_at) BETWEEN ? AND ?`;
+      params.push(start_date, end_date);
+    }
+
+    // Payment Mode Filter
+    if (payment_mode && payment_mode !== 'All Modes') {
+      query += ` AND r.payment_mode = ?`;
+      params.push(payment_mode);
+    }
+
+    // Standard Filter
+    if (std && std !== 'All Standards') {
+      query += ` AND ae.std = ?`;
+      params.push(std);
+    }
+
+    // Division Filter
+    if (div_name && div_name !== 'All Divisions') {
+      const cleanDiv = div_name.replace(/^Division\s+/i, '').trim();
+      query += ` AND (ae.division = ? OR ae.division = ?)`;
+      params.push(cleanDiv, `Division ${cleanDiv}`);
+    }
+
+    // Search Query
+    if (search) {
+      query += ` AND (r.receipt_no LIKE ? OR CONCAT(s.first_name, ' ', s.last_name) LIKE ? OR s.gr_no LIKE ?)`;
+      const pattern = `%${search}%`;
+      params.push(pattern, pattern, pattern);
+    }
+
+    query += ` ORDER BY r.created_at DESC`;
+
+    const [rows] = await pool.query(query, params);
+
+    const formattedRows = rows.map((row) => ({
+      ...row,
+      div_name: row.div_name ? (row.div_name.startsWith('Division') ? row.div_name : `Division ${row.div_name}`) : 'Division A',
+      months_paid: typeof row.months_paid === 'string' ? JSON.parse(row.months_paid) : row.months_paid || [],
+    }));
+
+    res.json(formattedRows);
+  } catch (err) {
+    console.error('Error in getReceiptHistory:', err);
+    next(err);
+  }
+};
+
+/**
+ * POST /api/fees/receipts/:id/void
+ */
+export const voidReceiptEntry = async (req, res, next) => {
+  const connection = await pool.getConnection();
+  try {
+    const receiptId = parseInt(req.params.id, 10);
+    const { void_reason } = req.body;
+
+    if (!receiptId || Number.isNaN(receiptId)) {
+      return res.status(400).json({ error: 'Invalid receipt ID' });
+    }
+
+    if (!void_reason || !void_reason.trim()) {
+      return res.status(400).json({ error: 'A mandatory void reason is required' });
+    }
+
+    await connection.beginTransaction();
+
+    const [receipts] = await connection.query(
+      `SELECT * FROM fee_receipts WHERE receipt_id = ? FOR UPDATE`,
+      [receiptId]
+    );
+
+    if (receipts.length === 0) {
+      await connection.rollback();
+      return res.status(404).json({ error: 'Receipt not found' });
+    }
+
+    const receipt = receipts[0];
+    if (receipt.status === 'VOIDED') {
+      await connection.rollback();
+      return res.status(400).json({ error: 'Receipt has already been voided' });
+    }
+
+    // Mark receipt as VOIDED
+    await connection.query(
+      `UPDATE fee_receipts SET status = 'VOIDED', remarks = CONCAT(IFNULL(remarks, ''), ' [VOID REASON: ', ?, ']') WHERE receipt_id = ?`,
+      [void_reason.trim(), receiptId]
+    );
+
+    // Restore student fee schedule paid amount & balance
+    await connection.query(
+      `UPDATE student_fee_schedules 
+       SET paid_amount = GREATEST(0, paid_amount - ?), 
+           balance_amount = balance_amount + ? 
+       WHERE student_id = ?`,
+      [receipt.amount_paid, receipt.amount_paid, receipt.student_id]
+    );
+
+    await connection.commit();
+    res.json({ success: true, message: 'Receipt successfully voided and student ledger restored.' });
+  } catch (err) {
+    await connection.rollback();
+    next(err);
+  } finally {
+    connection.release();
   }
 };

@@ -22,7 +22,7 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
 // Serve uploaded student photos as static files
-// e.g. GET /uploads/student_photos/IES-2026-009.jpg
+// e.g. GET /uploads/student_photos/HMY-2026-009.jpg
 app.use(
   '/uploads',
   express.static(path.join(__dirname, 'public/uploads'), {
@@ -53,7 +53,7 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 Islamiya School API running on http://localhost:${PORT}`);
+  console.log(`🚀 H.M.Y. Matru English School API running on http://localhost:${PORT}`);
   console.log(`📂 Student photos served at /uploads/student_photos/`);
   initLateFeeCron();
 });

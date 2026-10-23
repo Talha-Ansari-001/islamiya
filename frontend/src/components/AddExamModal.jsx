@@ -80,7 +80,7 @@ export default function AddExamModal({
                 Create Examination
               </h3>
               <p className="text-xs text-slate-500">
-                Islamiya English School • Academic Session {form.academic_year}
+                H.M.Y. Matru English School • Academic Session {form.academic_year}
               </p>
             </div>
           </div>

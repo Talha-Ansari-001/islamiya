@@ -10,17 +10,20 @@ import {
   Menu,
   X,
   Wallet,
+  Receipt,
 } from 'lucide-react';
 import Dashboard from './components/Dashboard';
 import StudentDirectory from './components/StudentDirectory';
 import ExportHub from './components/ExportHub';
 import MarksEntry from './components/MarksEntry';
 import FeesManagement from './components/FeesManagement';
+import FeeCollectionsHistory from './components/FeeCollectionsHistory'; // <--- MAKE SURE THIS IS HERE
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: Building2, desc: 'School overview & metrics' },
   { id: 'students', label: 'Student Directory', icon: Users, desc: 'Master records & admission' },
   { id: 'fees', label: 'Fees & Collections', icon: Wallet, desc: 'Ledgers, installments & receipts' },
+  { id: 'history', label: 'Sales / Fee Register', icon: Receipt, desc: 'Audit log, re-print & void' }, // Added
   { id: 'exports', label: 'ID Cards & Exports', icon: CreditCard, desc: 'Direct Excel downloads' },
   { id: 'marks', label: 'Marks Entry Grid', icon: GraduationCap, desc: 'Grading & subject results' },
 ];
@@ -55,7 +58,7 @@ export default function App() {
               <GraduationCap className="w-4 h-4 text-white" />
             </div>
             <span className="text-sm font-bold tracking-tight text-[#1E293B] truncate">
-              Islamiya English School
+              H.M.Y. Matru English School
             </span>
             <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20">
               {academicYear}
@@ -105,7 +108,7 @@ export default function App() {
               <div className="w-7 h-7 rounded-lg bg-[#044D3A] flex items-center justify-center">
                 <GraduationCap className="w-4 h-4 text-white" />
               </div>
-              <span className="text-sm font-bold text-[#1E293B]">Islamiya School</span>
+              <span className="text-sm font-bold text-[#1E293B]">H.M.Y. Matru English School</span>
             </div>
             <button
               onClick={closeDrawer}
@@ -122,7 +125,7 @@ export default function App() {
               <GraduationCap className="w-5 h-5 text-white" />
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-bold text-[#1E293B] truncate">Islamiya English School</div>
+              <div className="text-sm font-bold text-[#1E293B] truncate">H.M.Y. Matru English School</div>
               <div className="text-[11px] text-slate-500 font-medium truncate">Bhiwandi • Govt. Recognised</div>
             </div>
           </div>
@@ -180,11 +183,10 @@ export default function App() {
                       `}
                     >
                       <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
-                          isActive
-                            ? 'bg-[#044D3A] text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${isActive
+                          ? 'bg-[#044D3A] text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-600'
+                          }`}
                       >
                         <Icon className="w-5 h-5" />
                       </div>
@@ -244,6 +246,9 @@ export default function App() {
           )}
           {activeTab === 'fees' && (
             <FeesManagement academicYear={academicYear} />
+          )}
+          {activeTab === 'history' && (
+            <FeeCollectionsHistory academicYear={academicYear} />
           )}
           {activeTab === 'exports' && (
             <ExportHub academicYear={academicYear} />

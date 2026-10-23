@@ -54,7 +54,7 @@ router.get('/exports/id-cards', async (req, res, next) => {
 
     // Build workbook
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'Islamiya English School';
+    workbook.creator = 'H.M.Y. Matru English School';
     workbook.created = new Date();
 
     const sheet = workbook.addWorksheet('ID Cards');
@@ -164,7 +164,7 @@ router.get('/exports/results', async (req, res, next) => {
 
     // Build workbook
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'Islamiya English School';
+    workbook.creator = 'H.M.Y. Matru English School';
     const sheet = workbook.addWorksheet('Results');
 
     // Build columns

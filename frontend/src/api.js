@@ -89,4 +89,45 @@ function triggerDownload(blob, filename) {
   window.URL.revokeObjectURL(url);
 }
 
+// Add these to your existing src/api.js file and make sure they are exported
+
+/**
+ * Fetch receipt history / sales log with filters
+ */
+export async function getReceiptHistory(params = {}) {
+  // Build query string from parameters (academic_year, preset, start_date, end_date, payment_mode, std, div_name, search)
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      query.append(key, value);
+    }
+  });
+
+  const response = await fetch(`/api/fees/receipts/history?${query.toString()}`);
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || 'Failed to fetch receipt history');
+  }
+  return response.json();
+}
+
+/**
+ * Void a receipt and restore student ledger
+ */
+export async function voidReceipt(receiptId, { void_reason }) {
+  const response = await fetch(`/api/fees/receipts/${receiptId}/void`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ void_reason }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || 'Failed to void receipt');
+  }
+  return response.json();
+}
+
 export default api;

@@ -1,6 +1,6 @@
-# Islamiya English School Management System (Jr. KG - 10th)
+# H.M.Y. Matru English School Management System (Jr. KG - 10th)
 
-A full-stack school management web application built for **Islamiya English School** based on MySQL 8.0+, Express.js, and React + Vite + Tailwind CSS.
+A full-stack school management web application built for **H.M.Y. Matru English School** based on MySQL 8.0+, Express.js, and React + Vite + Tailwind CSS.
 
 ---
 

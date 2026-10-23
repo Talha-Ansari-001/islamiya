@@ -110,7 +110,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
             <Sparkles className="w-3.5 h-3.5 text-emerald-300" /> Academic Session {academicYear}
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Islamiya English School Overview
+            H.M.Y. Matru English School Overview
           </h2>
           <p className="text-emerald-100/90 text-sm max-w-xl">
             Managing admissions, Aadhaar encrypted records, class divisions, and standardized examination grading from Jr. KG to 10th grade.

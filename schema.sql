@@ -1,5 +1,5 @@
 -- ============================================================================
--- ISLAMIYA ENGLISH SCHOOL - DATABASE SCHEMA (MySQL 8.0+)
+-- H.M.Y. MATRU ENGLISH SCHOOL - DATABASE SCHEMA (MySQL 8.0+)
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS islamiya_school_db

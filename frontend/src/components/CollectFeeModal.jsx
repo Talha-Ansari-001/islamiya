@@ -400,7 +400,7 @@ export function triggerReceiptPrint(receiptData) {
 <body>
   <div class="receipt-container">
     <div class="header">
-      <h1 class="school-title">ISLAMIYA ENGLISH SCHOOL</h1>
+      <h1 class="school-title">H.M.Y. MATRU ENGLISH SCHOOL</h1>
       <div class="receipt-subtitle">Fee Payment Receipt</div>
     </div>
 
@@ -460,7 +460,7 @@ export function triggerReceiptPrint(receiptData) {
     </div>
 
     <div class="receipt-note">
-      This is a computer-generated receipt issued by Islamiya English School.
+      This is a computer-generated receipt issued by H.M.Y. Matru English School.
     </div>
   </div>
 </body>
@@ -510,7 +510,7 @@ export default function CollectFeeModal({
     const d = new Date();
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   });
-  const [receiptNoPreview, setReceiptNoPreview] = useState('IES-RCP-2026-0001');
+  const [receiptNoPreview, setReceiptNoPreview] = useState('HMY-RCP-2026-0001');
   const [fetchingReceiptNo, setFetchingReceiptNo] = useState(false);
 
   // Class & Student Selection
@@ -553,11 +553,11 @@ export default function CollectFeeModal({
         setReceiptNoPreview(data.next_receipt_no);
       } else {
         const year = paymentDate.slice(0, 4) || '2026';
-        setReceiptNoPreview(`IES-RCP-${year}-0001`);
+        setReceiptNoPreview(`HMY-RCP-${year}-0001`);
       }
     } catch {
       const year = paymentDate.slice(0, 4) || '2026';
-      setReceiptNoPreview(`IES-RCP-${year}-0001`);
+      setReceiptNoPreview(`HMY-RCP-${year}-0001`);
     } finally {
       setFetchingReceiptNo(false);
     }
@@ -1664,7 +1664,7 @@ export default function CollectFeeModal({
                 <div className="flex items-center justify-center gap-2 mb-1">
                   <Building2 className="w-6 h-6 text-[#044D3A]" />
                   <h1 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#044D3A]">
-                    Islamiya English School
+                    H.M.Y. Matru English School
                   </h1>
                 </div>
                 <p className="text-xs font-semibold text-slate-700">
@@ -1876,7 +1876,7 @@ export default function CollectFeeModal({
               </div>
 
               <div className="text-center text-[10px] text-slate-400 pt-2 border-t border-slate-200">
-                This is a computer-generated fee receipt issued by Islamiya English School ERP System.
+                This is a computer-generated fee receipt issued by H.M.Y. Matru English School ERP System.
               </div>
             </div>
 

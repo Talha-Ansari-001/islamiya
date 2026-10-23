@@ -1448,7 +1448,7 @@ export const collectFeePayment = async (req, res, next) => {
       }
     }
 
-    const receipt_no = `IES-RCP-${yearPrefix}-${String(nextSeq).padStart(4, '0')}`;
+    const receipt_no = `HMY-RCP-${yearPrefix}-${String(nextSeq).padStart(4, '0')}`;
 
     const [receiptResult] = await conn.execute(
       `INSERT INTO fee_receipts
@@ -1686,7 +1686,7 @@ export const getNextReceiptNumber = async (req, res, next) => {
       }
     }
 
-    const next_receipt_no = `IES-RCP-${yearPrefix}-${String(nextSeq).padStart(4, '0')}`;
+    const next_receipt_no = `HMY-RCP-${yearPrefix}-${String(nextSeq).padStart(4, '0')}`;
     res.json({ next_receipt_no });
   } catch (err) {
     next(err);

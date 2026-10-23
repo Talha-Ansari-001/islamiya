@@ -76,7 +76,7 @@ export default function FeeReceipt({
         <div className="flex items-center justify-center gap-2 mb-1">
           <Building2 className="w-6 h-6 text-[#044D3A]" />
           <h1 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#044D3A]">
-            Islamiya English School
+            H.M.Y. Matru English School
           </h1>
         </div>
         <p className="text-xs font-semibold text-slate-700">

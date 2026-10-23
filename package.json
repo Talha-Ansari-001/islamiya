@@ -1,7 +1,7 @@
 {
   "name": "islamiya-english-school",
   "version": "1.0.0",
-  "description": "Islamiya English School Management System (Jr. KG - 10th)",
+  "description": "H.M.Y. Matru English School Management System (Jr. KG - 10th)",
   "private": true,
   "scripts": {
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",

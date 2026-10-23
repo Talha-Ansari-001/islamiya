@@ -70,9 +70,9 @@ export default function FeeReceiptPrint({ receipt }) {
         }
       `}</style>
 
-      {/* Header: ONLY ISLAMIYA ENGLISH SCHOOL */}
+      {/* Header: ONLY H.M.Y. MATRU ENGLISH SCHOOL */}
       <div className="text-center font-bold text-sm tracking-wide mb-2 uppercase">
-        ISLAMIYA ENGLISH SCHOOL
+        H.M.Y. MATRU ENGLISH SCHOOL
       </div>
       <div className="border-b border-dashed border-black mb-2" />
 

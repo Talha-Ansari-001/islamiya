@@ -44,7 +44,7 @@ const storage = multer.diskStorage({
       return cb(err);
     }
 
-    // GR No is sent as query param: POST /api/students/upload-photo?gr_no=IES-2026-009
+    // GR No is sent as query param: POST /api/students/upload-photo?gr_no=HMY-2026-009
     const rawGr = (req.query.gr_no || req.body?.gr_no || 'UNKNOWN').trim();
 
     // Sanitise: keep alphanumeric, hyphens, underscores only
@@ -79,7 +79,7 @@ const upload = multer({
 
 // ---------------------------------------------------------------------------
 // POST /api/students/upload-photo
-//   Query:  ?gr_no=IES-2026-009
+//   Query:  ?gr_no=HMY-2026-009
 //   Body:   multipart/form-data  { photo: <File> }
 //   Returns { filename, url, message }
 // ---------------------------------------------------------------------------
@@ -112,7 +112,7 @@ router.post('/students/upload-photo', (req, res, next) => {
 });
 
 // ---------------------------------------------------------------------------
-// DELETE /api/students/upload-photo?filename=IES-2026-009.jpg
+// DELETE /api/students/upload-photo?filename=HMY-2026-009.jpg
 //   Removes a previously uploaded photo from disk (e.g., on form reset)
 // ---------------------------------------------------------------------------
 router.delete('/students/upload-photo', (req, res) => {

@@ -34,7 +34,7 @@ const initialPhoto = {
   uploading : false,   // currently uploading to server?
   progress  : 0,       // 0-100 upload progress
   uploaded  : false,   // successfully uploaded to server?
-  filename  : null,    // server-side filename (e.g. "IES-2026-009.jpg")
+  filename  : null,    // server-side filename (e.g. "HMY-2026-009.jpg")
   serverUrl : null,    // relative URL returned by server
   error     : null,    // validation / upload error message
   isDragOver: false,   // drag-over state for drop zone styling
@@ -231,7 +231,7 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
                 New Student Admission &amp; Enrollment
               </h3>
               <p className="text-xs text-slate-500">
-                Islamiya English School • Academic Session {form.academic_year}
+                H.M.Y. Matru English School • Academic Session {form.academic_year}
               </p>
             </div>
           </div>
@@ -409,7 +409,7 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
                   <label className={labelClass}>General Register (GR) No *</label>
                   <input
                     name="gr_no" value={form.gr_no} onChange={handleChange}
-                    placeholder="e.g. IES-2026-009" className={inputClass}
+                    placeholder="e.g. HMY-2026-009" className={inputClass}
                   />
                 </div>
                 <div className="flex flex-col">

@@ -181,7 +181,7 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
               className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#044D3A] to-[#06634b] hover:from-[#033c2d] hover:to-[#044D3A] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#044D3A]/25 hover:shadow-lg transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>+ Collect Fee</span>
+              <span>Collect Fee</span>
             </button>
 
             {/* Tab Switcher */}

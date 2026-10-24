@@ -17,136 +17,11 @@ import {
   Check
 } from 'lucide-react';
 import { getReceiptHistory, voidReceipt } from '../api';
+import { printReceipt } from './utils/printReceipt';
 
 const PAYMENT_MODES = ['All Modes', 'Cash', 'UPI / Online', 'Cheque', 'Bank Transfer'];
 const STANDARDS = ['All Standards', 'Jr. KG', 'Sr. KG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
 const DIVISIONS = ['All Divisions', 'Division A', 'Division B', 'Division C', 'Division D'];
-
-/**
- * Isolated iframe print helper (zero blank-page issues)
- */
-const triggerReceiptPrint = (receipt) => {
-  if (!receipt) return;
-
-  const monthsList = Array.isArray(receipt.months_paid) ? receipt.months_paid : [];
-  const monthsHtml = monthsList
-    .map(
-      (m) =>
-        `<span style="display:inline-block; background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:bold; margin-right:4px; margin-bottom:4px;">${m}</span>`
-    )
-    .join('');
-
-  const printWindow = document.createElement('iframe');
-  printWindow.style.position = 'fixed';
-  printWindow.style.right = '0';
-  printWindow.style.bottom = '0';
-  printWindow.style.width = '0';
-  printWindow.style.height = '0';
-  printWindow.style.border = '0';
-
-  document.body.appendChild(printWindow);
-
-  const doc = printWindow.contentWindow.document;
-  doc.open();
-  doc.write(`
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <title>Receipt - ${receipt.receipt_no}</title>
-        <style>
-          @page { size: A5 portrait; margin: 10mm; }
-          body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 10px; }
-          .header { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; }
-          .title { font-size: 18px; font-weight: 900; letter-spacing: 1px; color: #044D3A; margin: 0; text-transform: uppercase; }
-          .sub { font-size: 11px; font-weight: 600; color: #475569; margin-top: 2px; }
-          .tag { display: inline-block; background: #0f172a; color: #fff; padding: 2px 12px; border-radius: 999px; font-size: 10px; font-weight: 800; text-transform: uppercase; margin-top: 6px; }
-          .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; margin-bottom: 12px; }
-          .field { font-size: 10px; color: #64748b; font-weight: bold; text-transform: uppercase; }
-          .val { font-size: 12px; font-weight: bold; color: #0f172a; }
-          .table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11px; }
-          .table th { background: #f1f5f9; text-align: left; padding: 6px 8px; border-bottom: 1px solid #cbd5e1; font-size: 10px; text-transform: uppercase; }
-          .table td { padding: 8px; border-bottom: 1px solid #e2e8f0; }
-          .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; text-align: center; background: #f1f5f9; padding: 8px; border-radius: 6px; font-size: 11px; margin-bottom: 20px; }
-          .footer { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: center; margin-top: 30px; font-size: 11px; }
-          .sig { border-top: 1px solid #94a3b8; padding-top: 4px; font-weight: bold; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1 class="title">H.M.Y. Matru English School</h1>
-          <div class="sub">Fee Collection & Sales Audit Log</div>
-          <div class="tag">Fee Payment Receipt</div>
-        </div>
-
-        <div class="grid">
-          <div>
-            <div class="field">Receipt No:</div>
-            <div class="val" style="font-family: monospace;">${receipt.receipt_no}</div>
-            <div class="field" style="margin-top: 6px;">Student Name:</div>
-            <div class="val">${receipt.full_name}</div>
-            <div class="field" style="margin-top: 6px;">Standard & Division:</div>
-            <div class="val">${receipt.std} • ${receipt.div_name || receipt.division}</div>
-          </div>
-          <div style="text-align: right;">
-            <div class="field">Payment Date:</div>
-            <div class="val">${receipt.payment_date}</div>
-            <div class="field" style="margin-top: 6px;">GR No / Roll No:</div>
-            <div class="val">GR: ${receipt.gr_no} | Roll: ${receipt.roll_no || 'N/A'}</div>
-          </div>
-        </div>
-
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Description / Cleared Months</th>
-              <th style="text-align: center;">Mode</th>
-              <th style="text-align: right;">Amount Paid</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <div style="font-weight: bold;">Tuition & Term Fees</div>
-                <div style="margin-top: 4px;">${monthsHtml}</div>
-              </td>
-              <td style="text-align: center; font-weight: bold;">${receipt.payment_mode || 'Cash'}</td>
-              <td style="text-align: right; font-weight: bold; font-size: 13px;">₹${(parseFloat(receipt.amount_paid) || 0).toLocaleString('en-IN')}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="summary">
-          <div>
-            <div class="field">Previous Balance</div>
-            <div style="font-weight: bold;">₹${(parseFloat(receipt.previous_balance) || 0).toLocaleString('en-IN')}</div>
-          </div>
-          <div>
-            <div class="field" style="color: #15803d;">Amount Paid</div>
-            <div style="font-weight: bold; color: #15803d;">₹${(parseFloat(receipt.amount_paid) || 0).toLocaleString('en-IN')}</div>
-          </div>
-          <div>
-            <div class="field">Remaining Balance</div>
-            <div style="font-weight: bold;">₹${(parseFloat(receipt.remaining_balance) || 0).toLocaleString('en-IN')}</div>
-          </div>
-        </div>
-
-        <div class="footer">
-          <div class="sig">Parent / Guardian Signature</div>
-          <div class="sig">Authorized Signatory</div>
-        </div>
-      </body>
-    </html>
-  `);
-  doc.close();
-
-  setTimeout(() => {
-    printWindow.contentWindow.focus();
-    printWindow.contentWindow.print();
-    setTimeout(() => {
-      document.body.removeChild(printWindow);
-    }, 1000);
-  }, 250);
-};
 
 export default function FeeCollectionsHistory({ academicYear = '2026-2027' }) {
   const [receipts, setReceipts] = useState([]);
@@ -444,7 +319,7 @@ export default function FeeCollectionsHistory({ academicYear = '2026-2027' }) {
 
                   return (
                     <tr key={r.receipt_id || r.id} className={`hover:bg-slate-50/80 transition ${isVoided ? 'bg-red-50/40 opacity-70' : ''}`}>
-                      <td className="py-3.5 px-4 font-mono font-bold text-slate-800">
+                      <td className="py-3.5 px-4 font-mono font-bold text-slate-800 whitespace-nowrap">
                         {r.receipt_no}
                       </td>
                       <td className="py-3.5 px-4 text-slate-600 font-medium whitespace-nowrap">
@@ -485,7 +360,7 @@ export default function FeeCollectionsHistory({ academicYear = '2026-2027' }) {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
-                            onClick={() => triggerReceiptPrint(r)}
+                            onClick={() => printReceipt(r, { academicYear })}
                             title="Re-Print Receipt"
                             className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                           >

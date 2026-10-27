@@ -49,7 +49,11 @@ app.get('/api/health', (_req, res) => {
 // Global error handler
 app.use((err, _req, res, _next) => {
   console.error('Unhandled error:', err);
-  res.status(500).json({ error: 'Internal server error', message: err.message });
+  const isProd = process.env.NODE_ENV === 'production';
+  res.status(500).json({
+    error: 'Internal server error',
+    message: isProd ? 'An unexpected error occurred' : err.message,
+  });
 });
 
 app.listen(PORT, () => {

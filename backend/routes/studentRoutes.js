@@ -342,12 +342,30 @@ router.put('/students/:id', async (req, res, next) => {
 
 
     if (std && division && roll_no) {
-      await conn.execute(
-        `UPDATE academic_enrollments SET
-          std = ?, division = ?, roll_no = ?, status = ?
-         WHERE student_id = ? AND academic_year = ?`,
-        [std, division, parseInt(roll_no, 10), status || 'Active', studentId, academic_year]
-      );
+      if (status) {
+        await conn.execute(
+          `INSERT INTO academic_enrollments
+            (student_id, academic_year, std, division, roll_no, status)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE
+            std = VALUES(std),
+            division = VALUES(division),
+            roll_no = VALUES(roll_no),
+            status = VALUES(status)`,
+          [studentId, academic_year, std, division, parseInt(roll_no, 10), status]
+        );
+      } else {
+        await conn.execute(
+          `INSERT INTO academic_enrollments
+            (student_id, academic_year, std, division, roll_no, status)
+           VALUES (?, ?, ?, ?, ?, 'Active')
+           ON DUPLICATE KEY UPDATE
+            std = VALUES(std),
+            division = VALUES(division),
+            roll_no = VALUES(roll_no)`,
+          [studentId, academic_year, std, division, parseInt(roll_no, 10)]
+        );
+      }
     }
 
     await conn.commit();

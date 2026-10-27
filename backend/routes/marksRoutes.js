@@ -139,7 +139,7 @@ router.get('/marks', async (req, res, next) => {
         CONCAT(s.first_name, ' ', COALESCE(s.middle_name, ''), ' ', s.last_name) AS student_name
       FROM academic_enrollments ae
       JOIN students s ON s.student_id = ae.student_id
-      WHERE ae.academic_year = ? AND ae.status = 'Active'
+      WHERE ae.academic_year = ? AND ae.status IN ('Active', 'Promoted')
     `;
     const studentParams = [academic_year];
 
@@ -278,7 +278,7 @@ router.post('/marks/batch', async (req, res, next) => {
 // ---------------------------------------------------------------------------
 router.get('/marks-grid', async (req, res, next) => {
   try {
-    const { std, div, exam_id } = req.query;
+    const { std, div, exam_id, academic_year = '2026-2027' } = req.query;
 
     if (!std) {
       return res.status(400).json({ error: 'Standard (std) is required' });
@@ -307,9 +307,9 @@ router.get('/marks-grid', async (req, res, next) => {
         ae.division
       FROM students s
       JOIN academic_enrollments ae ON s.student_id = ae.student_id
-      WHERE ae.std = ? AND ae.status = 'Active'
+      WHERE ae.std = ? AND ae.academic_year = ? AND ae.status IN ('Active', 'Promoted')
     `;
-    const studentParams = [std];
+    const studentParams = [std, academic_year];
 
     if (div && div !== 'All') {
       const cleanDiv = div.replace(/^Division\s+/i, '').trim();
@@ -355,7 +355,7 @@ router.get('/marks-grid', async (req, res, next) => {
 router.post('/save-marks', async (req, res, next) => {
   const conn = await pool.getConnection();
   try {
-    const { exam_id, marksData } = req.body;
+    const { exam_id, marksData, academic_year = '2026-2027' } = req.body;
 
     if (!exam_id) {
       return res.status(400).json({ error: 'exam_id is required' });
@@ -386,8 +386,8 @@ router.post('/save-marks', async (req, res, next) => {
       const [enrollments] = await conn.query(
         `SELECT enrollment_id, student_id
          FROM academic_enrollments
-         WHERE student_id IN (?) AND status = 'Active'`,
-        [studentIds]
+         WHERE student_id IN (?) AND academic_year = ? AND status IN ('Active', 'Promoted')`,
+        [studentIds, academic_year]
       );
       const studentToEnrollment = new Map();
       for (const e of enrollments) {

@@ -42,7 +42,7 @@ router.get('/exports/id-cards', async (req, res, next) => {
         s.photo_filename
       FROM students s
       JOIN academic_enrollments ae ON s.student_id = ae.student_id
-      WHERE ae.academic_year = ? AND ae.status = 'Active'
+      WHERE ae.academic_year = ? AND ae.status IN ('Active', 'Promoted')
     `;
     const params = [academic_year];
 
@@ -134,7 +134,7 @@ router.get('/exports/results', async (req, res, next) => {
       FROM students s
       JOIN academic_enrollments ae ON s.student_id = ae.student_id
       LEFT JOIN exam_marks em ON em.enrollment_id = ae.enrollment_id AND em.exam_id = ?
-      WHERE ae.academic_year = ? AND ae.status = 'Active'
+      WHERE ae.academic_year = ? AND ae.status IN ('Active', 'Promoted')
     `;
     const params = [exam_id, academic_year];
 

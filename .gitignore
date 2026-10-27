@@ -1,9 +1,17 @@
 # Dependencies
 node_modules/
 
-# # Environment variables
+# Environment variables
 .env
 .env.*
+!.env.example
+
+# Database dumps
+*.sql
+!schema.sql
+
+# Graph analysis output
+graphify-out/
 
 # Build output
 dist/

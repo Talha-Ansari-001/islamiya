@@ -85,6 +85,10 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
         }
       } catch (err) {
         console.error('Failed to load examinations:', err);
+        setStatusMessage({
+          type: 'error',
+          text: 'Failed to load examinations. Please check network connection.',
+        });
       } finally {
         setLoadingExams(false);
       }

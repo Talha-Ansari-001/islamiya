@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Sparkles,
   CheckCircle2,
+  AlertCircle,
   Calendar,
   Wallet,
 } from 'lucide-react';
@@ -28,10 +29,12 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
   const [downloadingId, setDownloadingId] = useState(false);
   const [downloadingResults, setDownloadingResults] = useState(false);
   const [downloadMessage, setDownloadMessage] = useState('');
+  const [fetchError, setFetchError] = useState('');
 
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
+    setFetchError('');
 
     Promise.all([
       getStudentStats(academicYear),
@@ -44,6 +47,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
       })
       .catch((err) => {
         console.error('Failed to load dashboard data:', err);
+        if (isMounted) setFetchError('Failed to load dashboard metrics. Please check network connection and retry.');
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -138,6 +142,13 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
           </button>
         </div>
       </div>
+
+      {fetchError && (
+        <div className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium bg-red-50 text-red-700 border border-red-200">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{fetchError}</span>
+        </div>
+      )}
 
       {downloadMessage && (
         <div

@@ -9,8 +9,11 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  // 👈 MUST ENABLE SSL FOR AIVEN IN PRODUCTION
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+  // SSL for production (e.g. Aiven): rejectUnauthorized defaults to true unless DB_SSL_REJECT_UNAUTHORIZED is explicitly false
+  ssl:
+    process.env.NODE_ENV === 'production'
+      ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' }
+      : false,
 });
 
 export default pool;

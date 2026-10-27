@@ -29,7 +29,7 @@ import {
   getNextReceiptNumber,
 } from '../api';
 import StudentFeeLedger, { MONTH_DEFINITIONS } from './StudentFeeLedger';
-import { printReceipt, convertNumberToWords, formatPaymentPeriod } from './utils/printReceipt';
+import { printReceipt, buildReceiptHtml, convertNumberToWords, formatPaymentPeriod } from './utils/printReceipt';
 
 // Re-exported so any other file importing these from CollectFeeModal keeps working
 export { printReceipt as triggerReceiptPrint, convertNumberToWords, formatPaymentPeriod };
@@ -154,6 +154,7 @@ export default function CollectFeeModal({
   // Selected Months for this payment
   const [selectedMonths, setSelectedMonths] = useState([]);
   const [amountPayingNow, setAmountPayingNow] = useState('');
+  const [prevDuesPaying, setPrevDuesPaying] = useState(''); // payment toward earlier years' unpaid fees
   const [paymentMode, setPaymentMode] = useState('Cash');
   const [remarks, setRemarks] = useState('');
   const [paymentInputMode, setPaymentInputMode] = useState('month-select');
@@ -258,6 +259,7 @@ export default function CollectFeeModal({
         if (!isMounted) return;
 
         setStudentLedger(ledgerData);
+        setPrevDuesPaying('');
 
         const paidSet = new Set();
         if (Array.isArray(receiptsData)) {
@@ -400,6 +402,23 @@ export default function CollectFeeModal({
     return list;
   }, [waterfallPreview]);
 
+  // ── Previous-year dues + submit rules ─────────────────────────────────────
+  const previousYearsPending = studentLedger
+    ? Math.round((parseFloat(studentLedger.previous_years_pending) || 0) * 100) / 100
+    : 0;
+  const previousBreakdown = Array.isArray(studentLedger?.previous_years_breakdown)
+    ? studentLedger.previous_years_breakdown
+    : [];
+  const prevPayingNum = Math.max(0, parseFloat(prevDuesPaying) || 0);
+  const currentPayingNum = Math.max(0, parseFloat(amountPayingNow) || 0);
+  const prevOverLimit = prevPayingNum > previousYearsPending;
+  const monthsOk = paymentInputMode !== 'month-select' || selectedMonths.length > 0;
+  const canSubmit =
+    !!selectedStudentId &&
+    !submitting &&
+    !prevOverLimit &&
+    (currentPayingNum > 0 ? monthsOk : prevPayingNum > 0);
+
   // ── 6. Form Submission ────────────────────────────────────────────────────
   // withPrint=true → Save & Generate Receipt; false → Save only (no print dialog)
   const submitPayment = async (withPrint) => {
@@ -410,14 +429,21 @@ export default function CollectFeeModal({
       return;
     }
 
-    if (paymentInputMode === 'month-select' && selectedMonths.length === 0) {
+    const payingVal = currentPayingNum; // current academic year
+    const prevVal = prevPayingNum; // earlier years' unpaid fees
+
+    if (payingVal <= 0 && prevVal <= 0) {
+      setFormError('Enter an amount for the current year or toward previous dues.');
+      return;
+    }
+
+    if (payingVal > 0 && paymentInputMode === 'month-select' && selectedMonths.length === 0) {
       setFormError('Please select at least one fee month slot.');
       return;
     }
 
-    const payingVal = parseFloat(amountPayingNow);
-    if (Number.isNaN(payingVal) || payingVal <= 0) {
-      setFormError('Amount Paying Now must be greater than ₹0.');
+    if (prevVal > previousYearsPending) {
+      setFormError(`Previous dues are only ₹${previousYearsPending.toLocaleString('en-IN')}.`);
       return;
     }
 
@@ -426,8 +452,9 @@ export default function CollectFeeModal({
       const payload = {
         student_id: Number(selectedStudentId),
         payment_date: paymentDate,
-        months_paid: paymentInputMode === 'custom' ? [] : selectedMonths,
+        months_paid: payingVal <= 0 ? [] : paymentInputMode === 'custom' ? [] : selectedMonths,
         amount_paid: Math.round(payingVal * 100) / 100,
+        previous_year_paid: Math.round(prevVal * 100) / 100,
         payment_mode: paymentMode,
         remarks: remarks.trim() || null,
         academic_year: academicYear,
@@ -438,7 +465,7 @@ export default function CollectFeeModal({
       const receiptData = res.receipt || res.data?.receipt || res;
       setGeneratedReceipt(receiptData);
       setSuccessToast(
-        `Payment of ₹${payingVal.toLocaleString('en-IN')} collected successfully!`
+        `Payment of ₹${(payingVal + prevVal).toLocaleString('en-IN')} collected successfully!`
       );
 
       if (onSuccess) {
@@ -481,6 +508,7 @@ export default function CollectFeeModal({
     setActiveView('form');
     setSelectedMonths([]);
     setAmountPayingNow('');
+    setPrevDuesPaying('');
     setRemarks('');
     setPaymentInputMode('month-select');
 
@@ -1020,6 +1048,69 @@ export default function CollectFeeModal({
               )}
             </div>
 
+            {/* Previous years' pending fees + optional payment toward them */}
+            {previousYearsPending > 0 && !loadingLedger && (
+              <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-2xs">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-amber-900">
+                      Previous years pending fees
+                    </div>
+                    <div className="text-2xl font-black text-amber-800 mt-0.5">
+                      ₹{previousYearsPending.toLocaleString('en-IN')}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {previousBreakdown.map((b) => (
+                        <span
+                          key={b.academic_year}
+                          className="px-2 py-0.5 rounded-md bg-white border border-amber-200 text-[11px] font-bold text-amber-900"
+                        >
+                          {b.academic_year}: ₹{(parseFloat(b.balance) || 0).toLocaleString('en-IN')}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="w-full sm:w-64">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider text-amber-900">
+                        Pay toward previous dues
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setPrevDuesPaying(String(previousYearsPending))}
+                        className="text-[10px] font-bold text-amber-800 underline cursor-pointer"
+                      >
+                        Pay full
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-800 font-black text-sm">
+                        ₹
+                      </span>
+                      <input
+                        type="number"
+                        min="0"
+                        max={previousYearsPending}
+                        step="any"
+                        value={prevDuesPaying}
+                        onChange={(e) => setPrevDuesPaying(e.target.value)}
+                        placeholder="0.00"
+                        className="w-full pl-8 pr-3.5 py-2.5 bg-white border border-amber-300 rounded-xl text-base font-black text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 shadow-2xs"
+                      />
+                    </div>
+                    <p className={`text-[10px] font-medium mt-1.5 ${prevOverLimit ? 'text-red-600' : 'text-amber-800'}`}>
+                      {prevOverLimit
+                        ? `Cannot exceed ₹${previousYearsPending.toLocaleString('en-IN')}`
+                        : prevPayingNum > 0
+                          ? `₹${(Math.round((previousYearsPending - prevPayingNum) * 100) / 100).toLocaleString('en-IN')} will remain pending (oldest year cleared first)`
+                          : 'Optional — the oldest year is cleared first'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Amount & Payment Mode Row */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
               <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 shadow-2xs">
@@ -1037,13 +1128,12 @@ export default function CollectFeeModal({
                   </span>
                   <input
                     type="number"
-                    min="1"
-                    step="50"
+                    min="0"
+                    step="any"
                     value={amountPayingNow}
                     onChange={handleAmountChange}
                     placeholder="0.00"
                     className="w-full pl-8 pr-3.5 py-2.5 bg-white border border-emerald-300 rounded-xl text-base font-black text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 shadow-2xs"
-                    required
                   />
                 </div>
                 <p className="text-[10px] text-emerald-700 font-medium mt-1.5">
@@ -1140,12 +1230,14 @@ export default function CollectFeeModal({
                     Amount Being Paid
                   </div>
                   <div className="mt-1 text-sm sm:text-base font-black text-emerald-200">
-                    ₹{financialSummary.amountPaying.toLocaleString('en-IN')}
+                    ₹{(financialSummary.amountPaying + prevPayingNum).toLocaleString('en-IN')}
                   </div>
                   <div className="text-[10px] text-emerald-400/80 mt-0.5">
-                    {paymentInputMode === 'custom'
-                      ? 'Custom payment amount'
-                      : `${selectedMonths.length} slot(s) selected`}
+                    {prevPayingNum > 0
+                      ? `₹${financialSummary.amountPaying.toLocaleString('en-IN')} this year + ₹${prevPayingNum.toLocaleString('en-IN')} old dues`
+                      : paymentInputMode === 'custom'
+                        ? 'Custom payment amount'
+                        : `${selectedMonths.length} slot(s) selected`}
                   </div>
                 </div>
 
@@ -1204,12 +1296,7 @@ export default function CollectFeeModal({
                 <button
                   type="button"
                   onClick={() => submitPayment(false)}
-                  disabled={
-                    submitting ||
-                    !selectedStudentId ||
-                    (paymentInputMode === 'month-select' && selectedMonths.length === 0) ||
-                    !amountPayingNow || parseFloat(amountPayingNow) <= 0
-                  }
+                  disabled={!canSubmit}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#044D3A] text-[#044D3A] bg-white text-xs font-bold hover:bg-[#EAF8F4] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting ? (
@@ -1224,12 +1311,7 @@ export default function CollectFeeModal({
                 <button
                   type="button"
                   onClick={() => submitPayment(true)}
-                  disabled={
-                    submitting ||
-                    !selectedStudentId ||
-                    (paymentInputMode === 'month-select' && selectedMonths.length === 0) ||
-                    !amountPayingNow || parseFloat(amountPayingNow) <= 0
-                  }
+                  disabled={!canSubmit}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting ? (
@@ -1280,229 +1362,11 @@ export default function CollectFeeModal({
               </div>
             </div>
 
-            <div
-              id="printable-receipt-modal"
-              className="bg-white border-2 border-slate-800 rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto text-slate-900 shadow-sm space-y-6 no-print"
-            >
-              <div className="text-center border-b-2 border-slate-800 pb-5 space-y-1">
-                <div className="flex items-center justify-center gap-2 mb-1">
-                  <Building2 className="w-6 h-6 text-[#044D3A]" />
-                  <h1 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#044D3A]">
-                    H.M.Y. Matru English School
-                  </h1>
-                </div>
-                <p className="text-xs font-semibold text-slate-700">
-                  Recognized by Govt. of Maharashtra (Reg No: MH/EDU/BHW-2004)
-                </p>
-                <p className="text-[11px] text-slate-500">
-                  Old Thane Road, Bhiwandi, Maharashtra – 421302 • Ph: +91 2522 234567
-                </p>
-                <div className="pt-2">
-                  <span className="inline-block px-4 py-1 rounded-full bg-slate-900 text-white text-xs font-black uppercase tracking-widest">
-                    Fee Payment Receipt
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 text-xs">
-                <div className="space-y-1.5">
-                  <div>
-                    <span className="font-semibold text-slate-500 uppercase text-[10px]">
-                      Receipt No:
-                    </span>
-                    <div className="font-mono font-black text-slate-900 text-sm">
-                      {generatedReceipt.receipt_no}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-500 uppercase text-[10px]">
-                      Student Name:
-                    </span>
-                    <div className="font-bold text-slate-900 text-sm">
-                      {generatedReceipt.full_name}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-500 uppercase text-[10px]">
-                      Standard & Division:
-                    </span>
-                    <div className="font-bold text-slate-800">
-                      {generatedReceipt.std} • {generatedReceipt.div_name || generatedReceipt.division}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 text-right">
-                  <div>
-                    <span className="font-semibold text-slate-500 uppercase text-[10px]">
-                      Payment Date:
-                    </span>
-                    <div className="font-bold text-slate-900">
-                      {generatedReceipt.payment_date}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-500 uppercase text-[10px]">
-                      GR No / Roll No:
-                    </span>
-                    <div className="font-mono font-bold text-slate-900">
-                      GR: {generatedReceipt.gr_no} | Roll: {generatedReceipt.roll_no || 'N/A'}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-slate-500 uppercase text-[10px]">
-                      Academic Year:
-                    </span>
-                    <div className="font-bold text-[#044D3A]">
-                      {generatedReceipt.academic_year || academicYear}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="col-span-2 pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-emerald-50/60 p-2.5 rounded-xl border border-emerald-200">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-[#044D3A]" />
-                    <span className="font-bold text-slate-700 uppercase text-[10px] tracking-wider">
-                      Adjusted Payment Period:
-                    </span>
-                    <span className="font-extrabold text-[#044D3A] text-xs sm:text-sm">
-                      {generatedReceipt.payment_period || formatPaymentPeriod(generatedReceipt.months_paid)}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="font-bold text-slate-600 uppercase text-[10px] tracking-wider mr-2">
-                      Amount Received:
-                    </span>
-                    <span className="font-black text-[#044D3A] text-xs sm:text-sm">
-                      ₹{(parseFloat(generatedReceipt.amount_paid) || 0).toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="border border-slate-300 rounded-xl overflow-hidden text-xs">
-                <table className="w-full text-left">
-                  <thead className="bg-slate-100 border-b border-slate-300 text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                    <tr>
-                      <th className="py-2.5 px-3">Description / Installment Slots</th>
-                      <th className="py-2.5 px-3 text-center">Payment Mode</th>
-                      <th className="py-2.5 px-3 text-right">Amount Paid</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    <tr>
-                      <td className="py-3 px-3">
-                        <div className="font-bold text-slate-800">
-                          Tuition & Academic Term Installments
-                        </div>
-                        <div className="text-[11px] font-semibold text-[#044D3A] mt-0.5">
-                          Period: {generatedReceipt.payment_period || formatPaymentPeriod(generatedReceipt.months_paid)}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5 mt-1.5">
-                          {(Array.isArray(generatedReceipt.months_paid)
-                            ? generatedReceipt.months_paid
-                            : []
-                          ).map((m) => {
-                            const isPartial = String(m).toLowerCase().includes('(partial)');
-                            return (
-                              <span
-                                key={m}
-                                className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${isPartial
-                                  ? 'bg-amber-50 text-amber-800 border-amber-300'
-                                  : 'bg-[#EAF8F4] text-[#044D3A] border-[#044D3A]/20'
-                                  }`}
-                              >
-                                {m}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </td>
-                      <td className="py-3 px-3 text-center font-bold text-slate-700">
-                        {generatedReceipt.payment_mode || 'Cash'}
-                      </td>
-                      <td className="py-3 px-3 text-right font-black text-slate-900 text-sm">
-                        ₹{(parseFloat(generatedReceipt.amount_paid) || 0).toLocaleString('en-IN')}
-                      </td>
-                    </tr>
-                  </tbody>
-                  <tfoot className="bg-slate-50 border-t-2 border-slate-300 font-bold">
-                    <tr>
-                      <td colSpan={2} className="py-2.5 px-3 text-right uppercase text-[11px] text-slate-600">
-                        Total Amount Received:
-                      </td>
-                      <td className="py-2.5 px-3 text-right text-base font-black text-[#044D3A]">
-                        ₹{(parseFloat(generatedReceipt.amount_paid) || 0).toLocaleString('en-IN')}
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1">
-                <span className="font-semibold text-slate-500 uppercase text-[10px] tracking-wider">
-                  Amount in Words:
-                </span>
-                <p className="font-bold text-slate-800 italic">
-                  {convertNumberToWords(generatedReceipt.amount_paid)}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 p-3 bg-slate-100/80 border border-slate-200 rounded-xl text-center text-xs">
-                <div>
-                  <div className="text-[10px] font-bold text-slate-500 uppercase">
-                    Previous Balance
-                  </div>
-                  <div className="font-bold text-slate-800 mt-0.5">
-                    ₹{(parseFloat(generatedReceipt.previous_balance) || 0).toLocaleString('en-IN')}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold text-emerald-800 uppercase">
-                    Total Amount Received
-                  </div>
-                  <div className="font-black text-emerald-700 mt-0.5">
-                    ₹{(parseFloat(generatedReceipt.amount_paid) || 0).toLocaleString('en-IN')}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold text-slate-500 uppercase">
-                    Remaining Ledger Balance
-                  </div>
-                  <div className="font-black text-slate-900 mt-0.5">
-                    ₹{(parseFloat(generatedReceipt.remaining_balance) || 0).toLocaleString('en-IN')}
-                    {parseFloat(generatedReceipt.remaining_balance) < 0 ? ' (Adv)' : ''}
-                  </div>
-                </div>
-              </div>
-
-              {generatedReceipt.remarks && (
-                <div className="text-xs text-slate-600">
-                  <span className="font-bold text-slate-700">Remarks: </span>
-                  {generatedReceipt.remarks}
-                </div>
-              )}
-
-              <div className="pt-8 grid grid-cols-2 gap-8 items-end text-center text-xs">
-                <div>
-                  <div className="border-t border-slate-400 pt-1.5 font-bold text-slate-700">
-                    Parent / Guardian Signature
-                  </div>
-                </div>
-                <div>
-                  <div className="w-20 h-20 mx-auto mb-1 border-2 border-dashed border-[#044D3A]/40 rounded-full flex items-center justify-center text-[9px] font-bold text-[#044D3A]/60 uppercase tracking-widest rotate-[-12deg]">
-                    Official Seal
-                  </div>
-                  <div className="border-t border-slate-400 pt-1.5 font-bold text-slate-700">
-                    Cashier / Authorized Signatory
-                  </div>
-                </div>
-              </div>
-
-              <div className="text-center text-[10px] text-slate-400 pt-2 border-t border-slate-200">
-                This is a computer-generated fee receipt issued by H.M.Y. Matru English School ERP System.
-              </div>
-            </div>
+            <iframe
+              title="Receipt preview"
+              srcDoc={buildReceiptHtml(generatedReceipt, { academicYear })}
+              className="w-full h-[640px] border-0 rounded-2xl bg-white"
+            />
 
             <div className="no-print pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
               <button

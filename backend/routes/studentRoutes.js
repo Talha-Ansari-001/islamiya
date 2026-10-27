@@ -98,7 +98,7 @@ router.get('/students', async (req, res, next) => {
       const masked = maskAadhaar(decrypted);
       const father_decrypted = decryptAadhaar(r.father_aadhaar_encrypted);
       const mother_decrypted = decryptAadhaar(r.mother_aadhaar_encrypted);
-      
+
       const resData = {
         ...r,
         aadhaar_encrypted: undefined, // Never expose raw binary ciphertext
@@ -171,22 +171,22 @@ router.get('/students/stats', async (req, res, next) => {
     const [[{ totalStudents }]] = await pool.query(
       `SELECT COUNT(*) AS totalStudents
        FROM academic_enrollments
-       WHERE academic_year = ? AND status = 'Active'`,
+       WHERE academic_year = ? AND status IN ('Active', 'Promoted')`,
       [academic_year]
     );
 
     const [[{ totalClasses }]] = await pool.query(
       `SELECT COUNT(DISTINCT CONCAT(std, '-', division)) AS totalClasses
        FROM academic_enrollments
-       WHERE academic_year = ? AND status = 'Active'`,
+       WHERE academic_year = ? AND status IN ('Active', 'Promoted')`,
       [academic_year]
     );
 
     const [[{ totalEncrypted }]] = await pool.query(
       `SELECT COUNT(DISTINCT s.student_id) AS totalEncrypted
-       FROM students s
-       JOIN academic_enrollments ae ON s.student_id = ae.student_id
-       WHERE ae.academic_year = ? AND s.aadhaar_encrypted IS NOT NULL`,
+   FROM students s
+   JOIN academic_enrollments ae ON s.student_id = ae.student_id
+   WHERE ae.academic_year = ? AND ae.status IN ('Active', 'Promoted') AND s.aadhaar_encrypted IS NOT NULL`,
       [academic_year]
     );
 
@@ -322,22 +322,22 @@ router.put('/students/:id', async (req, res, next) => {
       blood_group = ?, address_line = ?, city = ?, state = ?, pincode = ?,
       contact_no = ?, emergency_contact_no = ?, guardian_email = ?,
       photo_filename = ?`;
-      
+
     let baseParams = [
       first_name, middle_name || null, last_name, gender, dob,
       blood_group || null, address_line, city || 'Bhiwandi', state || 'Maharashtra', pincode || null,
       contact_no, emergency_contact_no || null, guardian_email || null,
       photo_filename || null,
     ];
-    
+
     if (fieldsToUpdate.length > 0) {
       updateSql += ', ' + fieldsToUpdate.join(', ');
       baseParams = baseParams.concat(paramsToUpdate);
     }
-    
+
     updateSql += ' WHERE student_id = ?';
     baseParams.push(studentId);
-    
+
     await conn.execute(updateSql, baseParams);
 
 

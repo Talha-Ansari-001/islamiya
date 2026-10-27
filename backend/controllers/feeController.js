@@ -271,6 +271,35 @@ export const calculateWaterfallAllocation = ({
  * Helper to ensure student_fee_schedules, class_fee_structures, and fee_receipts exist
  */
 let tablesEnsured = false;
+
+// Adds the previous-year-dues columns to fee_receipts once per server start.
+// Safe to run repeatedly; existing receipts keep working (all new columns default to 0 / NULL).
+let receiptColumnsEnsured = false;
+async function ensureReceiptArrearsColumns() {
+  if (receiptColumnsEnsured) return;
+  const wanted = [
+    ['previous_year_balance', 'DECIMAL(10,2) NOT NULL DEFAULT 0.00'],
+    ['previous_year_paid', 'DECIMAL(10,2) NOT NULL DEFAULT 0.00'],
+    ['previous_year_remaining', 'DECIMAL(10,2) NOT NULL DEFAULT 0.00'],
+    ['previous_year_label', 'VARCHAR(60) DEFAULT NULL'],
+    ['arrears_allocations', 'LONGTEXT DEFAULT NULL'],
+  ];
+  const [cols] = await pool.query(
+    `SELECT COLUMN_NAME AS col FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'fee_receipts'`
+  );
+  const have = new Set(cols.map((c) => c.col));
+  for (const [name, def] of wanted) {
+    if (have.has(name)) continue;
+    try {
+      await pool.query(`ALTER TABLE fee_receipts ADD COLUMN ${name} ${def}`);
+    } catch (err) {
+      if (err?.errno !== 1060) throw err; // 1060 = column already added by a parallel request
+    }
+  }
+  receiptColumnsEnsured = true;
+}
+
 export async function ensureFeeTablesExist(targetYear = '2026-2027') {
   const createClassStructuresSql = `
     CREATE TABLE IF NOT EXISTS class_fee_structures (
@@ -381,6 +410,8 @@ export async function ensureFeeTablesExist(targetYear = '2026-2027') {
         );
       }
     }
+
+    await ensureReceiptArrearsColumns();
 
     tablesEnsured = true;
   } catch (err) {
@@ -581,6 +612,7 @@ export const updateClassFeeStructure = async (req, res, next) => {
 
 /**
  * GET /api/fees/students?std=1st&div_name=Division A&academic_year=2026-2027
+ * 
  * Returns student fee schedules using the 12 individual months schema
  */
 export const getStudentFeeLedgers = async (req, res, next) => {
@@ -630,7 +662,7 @@ export const getStudentFeeLedgers = async (req, res, next) => {
         ae.roll_no
       FROM students s
       JOIN academic_enrollments ae ON s.student_id = ae.student_id
-      WHERE ae.academic_year = ? AND ae.std = ? AND ae.status = 'Active'
+      WHERE ae.academic_year = ? AND ae.std = ? AND ae.status IN ('Active', 'Promoted')
     `;
     const studentParams = [year, targetStd];
 
@@ -1028,7 +1060,7 @@ export const getStudentsByClass = async (req, res, next) => {
         ae.division
       FROM students s
       JOIN academic_enrollments ae ON s.student_id = ae.student_id
-      WHERE ae.academic_year = ? AND ae.std = ? AND ae.status = 'Active'
+      WHERE ae.academic_year = ? AND ae.std = ? AND ae.status IN ('Active', 'Promoted')
     `;
     const params = [year, targetStd];
 
@@ -1088,7 +1120,7 @@ export const getStudentFeeLedger = async (req, res, next) => {
          ae.roll_no
        FROM students s
        LEFT JOIN academic_enrollments ae
-         ON s.student_id = ae.student_id AND ae.academic_year = ? AND ae.status = 'Active'
+  ON s.student_id = ae.student_id AND ae.academic_year = ? AND ae.status IN ('Active', 'Promoted')
        WHERE s.student_id = ?
        LIMIT 1`,
       [academic_year, studentId]
@@ -1100,6 +1132,22 @@ export const getStudentFeeLedger = async (req, res, next) => {
 
     const student = students[0];
     const studentStd = student.std || '1st';
+
+    // Calculate unpaid balance from previous academic years
+    const [prevYearsRows] = await conn.query(
+      `SELECT academic_year, COALESCE(balance_amount, 0) AS balance_amount
+       FROM student_fee_schedules
+       WHERE student_id = ? AND academic_year < ? AND balance_amount > 0
+       ORDER BY academic_year ASC`,
+      [studentId, academic_year]
+    );
+    const previous_years_breakdown = prevYearsRows.map((r) => ({
+      academic_year: r.academic_year,
+      balance: roundToTwo(r.balance_amount),
+    }));
+    const previous_years_pending = roundToTwo(
+      previous_years_breakdown.reduce((sum, r) => sum + r.balance, 0)
+    );
 
     // 2. Check if a schedule record exists in student_fee_schedules
     const [schedules] = await conn.query(
@@ -1232,6 +1280,9 @@ export const getStudentFeeLedger = async (req, res, next) => {
       paid_amount: roundToTwo(scheduleRecord.paid_amount || 0),
       balance_amount: roundToTwo(scheduleRecord.balance_amount || 0),
       remarks: scheduleRecord.remarks || null,
+      // Unpaid balances carried from earlier academic years
+      previous_years_pending,
+      previous_years_breakdown,
     };
 
     res.json(responseData);
@@ -1258,6 +1309,7 @@ export const collectFeePayment = async (req, res, next) => {
       payment_date,
       months_paid,
       amount_paid,
+      previous_year_paid = 0,
       payment_mode = 'Cash',
       remarks = null,
       academic_year = '2026-2027',
@@ -1268,10 +1320,17 @@ export const collectFeePayment = async (req, res, next) => {
       return res.status(400).json({ error: 'Valid student_id is required' });
     }
 
+    // amount_paid        = money for the CURRENT academic year
+    // previous_year_paid = money for unpaid balances of EARLIER years
+    // The receipt's amount_paid is the total of both.
     const parsedAmountPaid = roundToTwo(amount_paid);
-    if (Number.isNaN(parsedAmountPaid) || parsedAmountPaid <= 0) {
-      return res.status(400).json({ error: 'amount_paid must be a number greater than 0' });
+    const parsedPrevPaid = roundToTwo(previous_year_paid);
+    if (parsedAmountPaid < 0 || parsedPrevPaid < 0 || parsedAmountPaid + parsedPrevPaid <= 0) {
+      return res.status(400).json({
+        error: 'Enter an amount greater than 0 for the current year or for previous-year dues',
+      });
     }
+    const totalReceived = roundToTwo(parsedAmountPaid + parsedPrevPaid);
 
     const year = (academic_year || '2026-2027').trim();
     await ensureFeeTablesExist(year);
@@ -1317,7 +1376,7 @@ export const collectFeePayment = async (req, res, next) => {
          ae.roll_no
        FROM students s
        LEFT JOIN academic_enrollments ae
-         ON s.student_id = ae.student_id AND ae.academic_year = ? AND ae.status = 'Active'
+         ON s.student_id = ae.student_id AND ae.academic_year = ? AND ae.status IN ('Active', 'Promoted')
        WHERE s.student_id = ?
        LIMIT 1`,
       [year, studentId]
@@ -1390,6 +1449,52 @@ export const collectFeePayment = async (req, res, next) => {
       );
     }
 
+    // ── Previous-year dues: lock unpaid rows from earlier years, oldest first ──
+    const [arrearsRows] = await conn.query(
+      `SELECT id, academic_year, paid_amount, balance_amount
+       FROM student_fee_schedules
+       WHERE student_id = ? AND academic_year < ? AND balance_amount > 0
+       ORDER BY academic_year ASC
+       FOR UPDATE`,
+      [studentId, year]
+    );
+    const previousYearBalance = roundToTwo(
+      arrearsRows.reduce((sum, r) => sum + roundToTwo(r.balance_amount), 0)
+    );
+
+    if (parsedPrevPaid > previousYearBalance) {
+      await conn.rollback();
+      return res.status(400).json({
+        error: `Previous-year dues are only ₹${previousYearBalance}. Reduce the amount paid toward previous years.`,
+      });
+    }
+
+    const arrearsAllocations = [];
+    let prevLeft = parsedPrevPaid;
+    for (const row of arrearsRows) {
+      if (prevLeft <= 0) break;
+      const rowBalance = roundToTwo(row.balance_amount);
+      const alloc = Math.min(prevLeft, rowBalance);
+      if (alloc <= 0) continue;
+      arrearsAllocations.push({ academic_year: row.academic_year, paid: alloc });
+      prevLeft = roundToTwo(prevLeft - alloc);
+      await conn.execute(
+        `UPDATE student_fee_schedules
+         SET paid_amount = ?, balance_amount = ?, updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`,
+        [roundToTwo(roundToTwo(row.paid_amount || 0) + alloc), roundToTwo(rowBalance - alloc), row.id]
+      );
+    }
+
+    const previousYearRemaining = roundToTwo(previousYearBalance - parsedPrevPaid);
+    const arrearsYears = arrearsRows.map((r) => r.academic_year);
+    const previousYearLabel =
+      arrearsYears.length === 0
+        ? null
+        : arrearsYears.length === 1
+          ? arrearsYears[0]
+          : `${arrearsYears[0]} to ${arrearsYears[arrearsYears.length - 1]}`;
+
     const currentSchedule = scheduleRows[0];
     const previous_paid = roundToTwo(currentSchedule.paid_amount || 0);
     const compensation = roundToTwo(currentSchedule.compensation || 0);
@@ -1422,11 +1527,16 @@ export const collectFeePayment = async (req, res, next) => {
       compensation,
     });
 
-    const computedMonthsPaid = waterfall.monthsCovered.length > 0
-      ? waterfall.monthsCovered
-      : (Array.isArray(months_paid) && months_paid.length > 0 ? months_paid : ['General Fee Payment']);
+    // Only previous-year dues paid → no current-year months on this receipt
+    const computedMonthsPaid = parsedAmountPaid <= 0
+      ? []
+      : waterfall.monthsCovered.length > 0
+        ? waterfall.monthsCovered
+        : (Array.isArray(months_paid) && months_paid.length > 0 ? months_paid : ['General Fee Payment']);
 
-    const paymentPeriod = formatPaymentPeriod(computedMonthsPaid);
+    const paymentPeriod = parsedAmountPaid <= 0
+      ? 'Previous Year Dues'
+      : formatPaymentPeriod(computedMonthsPaid);
 
     // Generate receipt_no under row lock
     const [lastReceipts] = await conn.query(
@@ -1452,18 +1562,25 @@ export const collectFeePayment = async (req, res, next) => {
 
     const [receiptResult] = await conn.execute(
       `INSERT INTO fee_receipts
-        (receipt_no, student_id, payment_date, months_paid, amount_paid, previous_balance, remaining_balance, payment_mode, remarks)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (receipt_no, student_id, payment_date, months_paid, amount_paid, previous_balance, remaining_balance, payment_mode, remarks,
+         academic_year, previous_year_balance, previous_year_paid, previous_year_remaining, previous_year_label, arrears_allocations)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         receipt_no,
         studentId,
         normalizedDate,
         JSON.stringify(computedMonthsPaid),
-        parsedAmountPaid,
+        totalReceived,
         previous_balance,
         new_balance_amount,
         normalizedMode,
         remarks ? String(remarks).trim().slice(0, 255) : null,
+        year,
+        previousYearBalance,
+        parsedPrevPaid,
+        previousYearRemaining,
+        previousYearLabel,
+        arrearsAllocations.length > 0 ? JSON.stringify(arrearsAllocations) : null,
       ]
     );
 
@@ -1495,7 +1612,12 @@ export const collectFeePayment = async (req, res, next) => {
       payment_date: normalizedDate,
       months_paid: computedMonthsPaid,
       payment_period: paymentPeriod,
-      amount_paid: parsedAmountPaid,
+      amount_paid: totalReceived, // current-year + previous-year money
+      current_year_paid: parsedAmountPaid,
+      previous_year_balance: previousYearBalance,
+      previous_year_paid: parsedPrevPaid,
+      previous_year_remaining: previousYearRemaining,
+      previous_year_label: previousYearLabel,
       previous_balance,
       remaining_balance: new_balance_amount,
       total_fee: dynamicTotalFee,
@@ -1544,6 +1666,10 @@ export const getFeeReceiptById = async (req, res, next) => {
         fr.payment_mode,
         fr.remarks,
         fr.created_at,
+        fr.previous_year_balance,
+        fr.previous_year_paid,
+        fr.previous_year_remaining,
+        fr.previous_year_label,
         s.gr_no,
         TRIM(CONCAT(s.first_name, ' ', COALESCE(CONCAT(s.middle_name, ' '), ''), s.last_name)) AS full_name,
         ae.std,
@@ -1556,7 +1682,7 @@ export const getFeeReceiptById = async (req, res, next) => {
       FROM fee_receipts fr
       JOIN students s ON fr.student_id = s.student_id
       LEFT JOIN academic_enrollments ae
-        ON s.student_id = ae.student_id AND ae.status = 'Active'
+        ON s.student_id = ae.student_id AND ae.status IN ('Active', 'Promoted')
       LEFT JOIN student_fee_schedules sfs
         ON s.student_id = sfs.student_id AND sfs.academic_year = ae.academic_year
       WHERE ${isNumeric ? 'fr.receipt_id = ? OR fr.receipt_no = ?' : 'fr.receipt_no = ?'}
@@ -1605,6 +1731,10 @@ export const getFeeReceiptById = async (req, res, next) => {
       payment_mode: r.payment_mode,
       remarks: r.remarks || null,
       created_at: r.created_at,
+      previous_year_balance: roundToTwo(r.previous_year_balance || 0),
+      previous_year_paid: roundToTwo(r.previous_year_paid || 0),
+      previous_year_remaining: roundToTwo(r.previous_year_remaining || 0),
+      previous_year_label: r.previous_year_label || null,
     };
 
     res.json(payload);
@@ -1649,6 +1779,10 @@ export const getFeeReceiptsByStudent = async (req, res, next) => {
         payment_mode: r.payment_mode,
         remarks: r.remarks,
         created_at: r.created_at,
+        previous_year_balance: roundToTwo(r.previous_year_balance || 0),
+        previous_year_paid: roundToTwo(r.previous_year_paid || 0),
+        previous_year_remaining: roundToTwo(r.previous_year_remaining || 0),
+        previous_year_label: r.previous_year_label || null,
       };
     });
 
@@ -1724,6 +1858,10 @@ export const getReceiptHistory = async (req, res, next) => {
         r.payment_mode,
         r.months_paid,
         r.remarks,
+        r.previous_year_balance,
+        r.previous_year_paid,
+        r.previous_year_remaining,
+        r.previous_year_label,
         COALESCE(r.status, 'ACTIVE') AS status,
         r.created_at,
         TRIM(CONCAT(s.first_name, ' ', COALESCE(CONCAT(s.middle_name, ' '), ''), s.last_name)) AS full_name,
@@ -1837,14 +1975,41 @@ export const voidReceiptEntry = async (req, res, next) => {
       [void_reason.trim(), receiptId]
     );
 
-    // Restore student fee schedule paid amount & balance
-    await connection.query(
-      `UPDATE student_fee_schedules 
-       SET paid_amount = GREATEST(0, paid_amount - ?), 
-           balance_amount = balance_amount + ? 
-       WHERE student_id = ?`,
-      [receipt.amount_paid, receipt.amount_paid, receipt.student_id]
-    );
+    // Restore balances: the current-year part goes back to that year's row only,
+    // and each previous-year allocation goes back to the year it was taken from.
+    const totalAmount = roundToTwo(receipt.amount_paid);
+    const prevPart = roundToTwo(receipt.previous_year_paid || 0);
+    const currentPart = roundToTwo(Math.max(0, totalAmount - prevPart));
+    const receiptYear = receipt.academic_year || '2026-2027';
+
+    if (currentPart > 0) {
+      await connection.query(
+        `UPDATE student_fee_schedules
+         SET paid_amount = GREATEST(0, paid_amount - ?),
+             balance_amount = balance_amount + ?
+         WHERE student_id = ? AND academic_year = ?`,
+        [currentPart, currentPart, receipt.student_id, receiptYear]
+      );
+    }
+
+    let arrearsAllocations = [];
+    try {
+      arrearsAllocations = receipt.arrears_allocations ? JSON.parse(receipt.arrears_allocations) : [];
+    } catch (_) {
+      arrearsAllocations = [];
+    }
+    for (const alloc of arrearsAllocations) {
+      const amt = roundToTwo(alloc.paid);
+      if (amt > 0 && alloc.academic_year) {
+        await connection.query(
+          `UPDATE student_fee_schedules
+           SET paid_amount = GREATEST(0, paid_amount - ?),
+               balance_amount = balance_amount + ?
+           WHERE student_id = ? AND academic_year = ?`,
+          [amt, amt, receipt.student_id, alloc.academic_year]
+        );
+      }
+    }
 
     await connection.commit();
     res.json({ success: true, message: 'Receipt successfully voided and student ledger restored.' });

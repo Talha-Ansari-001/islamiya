@@ -121,6 +121,11 @@ const CSS = `
   .sum .lbl { font-size: 9px; font-weight: 700; }
   .sum .n { margin-top: 2px; font-weight: 700; color: #1e293b; }
   .sum .mid { border-left: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; }
+  .sumtitle { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin: 0 0 4px 2px; }
+  .sum.arrears { background: #fffbeb; border-color: #fde68a; margin-bottom: 12px; }
+  .sum.arrears .mid { border-color: #fde68a; }
+  .total-out { display: flex; justify-content: space-between; align-items: center; background: #0f172a; color: #fff; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .total-out .amt { font-size: 15px; font-weight: 900; letter-spacing: 0; }
   .remarks { font-size: 11px; color: #475569; margin-bottom: 14px; }
   .sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: end; margin-top: 28px; text-align: center; font-size: 11px; }
   .sig { border-top: 1px solid #94a3b8; padding-top: 6px; font-weight: 700; color: #334155; }
@@ -138,7 +143,6 @@ export function buildReceiptHtml(receipt, options = {}) {
   const previous = num(r.previous_balance);
   const remaining = num(r.remaining_balance ?? r.balance_amount);
   const months = Array.isArray(r.months_paid) ? r.months_paid : [];
-  const period = r.payment_period || formatPaymentPeriod(months);
 
   const badges = months.length
     ? months
@@ -147,6 +151,62 @@ export function buildReceiptHtml(receipt, options = {}) {
           return `<span class="badge${part ? ' part' : ''}">${esc(m)}</span>`;
         })
         .join('')
+    : '';
+
+  // ── Previous-year dues (arrears) ───────────────────────────────────────
+  // amount_paid = TOTAL received; previous_year_paid = the part that cleared old dues.
+  const pyBefore = num(r.previous_year_balance);
+  const pyPaid = num(r.previous_year_paid);
+  const pyRemaining =
+    r.previous_year_remaining !== undefined && r.previous_year_remaining !== null
+      ? num(r.previous_year_remaining)
+      : Math.max(0, pyBefore - pyPaid);
+  const pyLabel = r.previous_year_label || 'Previous Year';
+  const hasArrears = pyBefore > 0 || pyPaid > 0;
+  const currentPaid = hasArrears ? Math.max(0, paid - pyPaid) : paid;
+  const showCurrentRow = !hasArrears || currentPaid > 0 || months.length > 0;
+
+  const basePeriod = r.payment_period || formatPaymentPeriod(months);
+  let period = basePeriod;
+  if (pyPaid > 0 && currentPaid > 0) period = `${pyLabel} dues + ${basePeriod}`;
+  else if (pyPaid > 0) period = `${pyLabel} dues`;
+
+  const arrearsRow =
+    pyPaid > 0
+      ? `<tr>
+        <td>
+          <div style="font-weight:700;color:#92400e">Previous Year Dues</div>
+          <div style="font-size:11px;font-weight:600;color:#92400e;margin-top:2px">Arrears cleared for ${esc(pyLabel)}</div>
+        </td>
+        <td style="text-align:center;font-weight:700;color:#334155">${esc(r.payment_mode || 'Cash')}</td>
+        <td style="text-align:right;font-weight:900;font-size:13px">${money(pyPaid)}</td>
+      </tr>`
+      : '';
+
+  const currentRow = showCurrentRow
+    ? `<tr>
+        <td>
+          <div style="font-weight:700;color:#1e293b">Tuition &amp; Academic Term Installments${hasArrears ? ` (${esc(academicYear)})` : ''}</div>
+          <div style="font-size:11px;font-weight:600;color:#044D3A;margin-top:2px">Period: ${esc(basePeriod)}</div>
+          <div>${badges}</div>
+        </td>
+        <td style="text-align:center;font-weight:700;color:#334155">${esc(r.payment_mode || 'Cash')}</td>
+        <td style="text-align:right;font-weight:900;font-size:13px">${money(currentPaid)}</td>
+      </tr>`
+    : '';
+
+  const arrearsSummary = hasArrears
+    ? `<div class="sumtitle">Previous year dues – ${esc(pyLabel)}</div>
+  <div class="sum arrears">
+    <div><span class="lbl">Balance Before</span><div class="n">${money(pyBefore)}</div></div>
+    <div class="mid"><span class="lbl" style="color:#92400e">Paid Now</span><div class="n" style="font-weight:900;color:#92400e">${money(pyPaid)}</div></div>
+    <div><span class="lbl">Remaining</span><div class="n" style="font-weight:900;color:#0f172a">${money(pyRemaining)}</div></div>
+  </div>
+  <div class="sumtitle">Current year – ${esc(academicYear)}</div>`
+    : '';
+
+  const totalOutstanding = hasArrears
+    ? `<div class="total-out"><span>Total Outstanding (All Years)</span><span class="amt">${money(remaining + pyRemaining)}</span></div>`
     : '';
 
   const isVoided = r.status === 'VOIDED';
@@ -194,15 +254,7 @@ export function buildReceiptHtml(receipt, options = {}) {
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <td>
-          <div style="font-weight:700;color:#1e293b">Tuition &amp; Academic Term Installments</div>
-          <div style="font-size:11px;font-weight:600;color:#044D3A;margin-top:2px">Period: ${esc(period)}</div>
-          <div>${badges}</div>
-        </td>
-        <td style="text-align:center;font-weight:700;color:#334155">${esc(r.payment_mode || 'Cash')}</td>
-        <td style="text-align:right;font-weight:900;font-size:13px">${money(paid)}</td>
-      </tr>
+      ${arrearsRow}${currentRow}
     </tbody>
     <tfoot>
       <tr>
@@ -217,11 +269,12 @@ export function buildReceiptHtml(receipt, options = {}) {
     <span class="w">${esc(convertNumberToWords(paid))}</span>
   </div>
 
-  <div class="sum">
+  ${arrearsSummary}<div class="sum">
     <div><span class="lbl">Previous Balance</span><div class="n">${money(previous)}</div></div>
-    <div class="mid"><span class="lbl" style="color:#044D3A">Total Amount Received</span><div class="n" style="font-weight:900;color:#044D3A">${money(paid)}</div></div>
+    <div class="mid"><span class="lbl" style="color:#044D3A">${hasArrears ? 'Paid (Current Year)' : 'Total Amount Received'}</span><div class="n" style="font-weight:900;color:#044D3A">${money(currentPaid)}</div></div>
     <div><span class="lbl">Remaining Ledger Balance</span><div class="n" style="font-weight:900;color:#0f172a">${money(remaining)}${remaining < 0 ? ' (Adv)' : ''}</div></div>
   </div>
+  ${totalOutstanding}
 
   ${r.remarks ? `<div class="remarks"><b style="color:#1e293b">Remarks:</b> ${esc(r.remarks)}</div>` : ''}
 

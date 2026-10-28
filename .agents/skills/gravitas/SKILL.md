@@ -1,7 +1,6 @@
 ---
 name: gravitas
-description: >
-  Use for software implementation, debugging, refactoring, review, migration,
+description: Use for software implementation, debugging, refactoring, review, migration,
   and other repository-changing engineering work where correctness must be
   verified. Enforces scoped reconnaissance, adaptive planning, evidence-backed
   verification, requirement tracking, failure recovery, and budget-aware

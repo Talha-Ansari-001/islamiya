@@ -17,6 +17,10 @@ export const SCHOOL = {
 const PAPER = 'A4'; // 'A4' or 'A5'
 const DEFAULT_ACADEMIC_YEAR = '2026-2027';
 
+// Month-wise slot table (updated format)
+const MONTH_ORDER = ['August', 'September', 'October', 'November', 'December', 'January', 'February', 'March', 'April', 'May'];
+const SHOW_ALL_MONTHS = false; // true = always list Aug–May (unpaid months show "-"); false = only months in this receipt
+
 // ── Helpers ────────────────────────────────────────────────────────────────
 const esc = (v) =>
   String(v ?? '')
@@ -132,6 +136,42 @@ const CSS = `
   .seal { width: 76px; height: 76px; margin: 0 auto 6px; border: 2px dashed rgba(4,77,58,.4); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: rgba(4,77,58,.6); text-transform: uppercase; letter-spacing: .1em; transform: rotate(-12deg); }
   .foot { text-align: center; font-size: 9px; color: #94a3b8; margin-top: 16px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
   .void { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-25deg); font-size: 72px; font-weight: 900; letter-spacing: 8px; color: rgba(220,38,38,.18); border: 6px solid rgba(220,38,38,.18); padding: 4px 28px; }
+
+  /* ── Table in the new format: Description | Balance | Amount Paid ── */
+  th { padding: 14px 16px; }
+  td { padding: 14px 16px; vertical-align: middle; }
+  td.num { text-align: right; white-space: nowrap; font-weight: 600; color: #1e293b; }
+  td.amt { font-weight: 900; font-size: 14px; color: #0f172a; }
+  tr.warn td { background: #fffbeb; }
+  .d1 { font-weight: 700; color: #1e293b; font-size: 13px; }
+  .d2 { font-size: 11px; font-weight: 600; margin-top: 2px; }
+  .warn-t { color: #92400e; }
+  .green { color: #044D3A; }
+  .muted { color: #94a3b8; }
+  tr.tf td { background: #f8fafc; border-bottom: 0; padding: 12px 16px; }
+  tr.tf .lbl { font-size: 10px; }
+  tr.tf .w { font-weight: 700; color: #1e293b; font-style: italic; font-size: 13px; }
+  td.tl { text-transform: uppercase; font-size: 11px; font-weight: 600; color: #475569; }
+  td.total { font-size: 18px; font-weight: 900; color: #044D3A; }
+  .adv { font-size: 10px; font-weight: 700; color: #475569; }
+
+  /* ── UPDATED FORMAT: month slots table + dues/balance table + total bar ── */
+  table.slots, table.dues { table-layout: fixed; }
+  table.slots th, table.dues th { padding: 12px 16px; }
+  table.slots td { padding: 5px 16px; font-size: 12px; }
+  table.slots td.mon { font-weight: 600; color: #1e293b; border-right: 1px solid #e2e8f0; }
+  table.slots td.mode { text-align: center; font-weight: 500; color: #475569; white-space: nowrap; }
+  table.slots tr.sf td { background: #f8fafc; border-bottom: 0; border-right: 0; font-weight: 800; color: #0f172a; padding: 10px 16px; }
+  table.slots tr.sf td.mon { text-align: center; }
+  table.dues td { padding: 10px 16px; }
+  table.dues td.bal { text-align: center; font-weight: 700; color: #1e293b; white-space: nowrap; }
+  table.dues tr.cur td { background: #f8fafc; border-bottom: 0; }
+  .py { font-size: 11px; font-weight: 700; color: #0f172a; margin-left: 6px; }
+  .sigs { margin-top: 14px; }
+  .recv { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 12px; align-items: center; background: #000; color: #fff; border-radius: 16px; padding: 12px 18px; margin-bottom: 12px; font-size: 11px; font-weight: 700; }
+  .recv .l { text-transform: none; }
+  .recv .w { text-align: center; }
+  .recv .f { text-align: right; font-size: 14px; font-weight: 900; }
 `;
 
 export function buildReceiptHtml(receipt, options = {}) {
@@ -139,75 +179,100 @@ export function buildReceiptHtml(receipt, options = {}) {
   const studentName = r.full_name || r.student_name || 'N/A';
   const division = r.div_name || r.division || 'N/A';
   const academicYear = r.academic_year || options.academicYear || DEFAULT_ACADEMIC_YEAR;
-  const paid = num(r.amount_paid);
-  const previous = num(r.previous_balance);
-  const remaining = num(r.remaining_balance ?? r.balance_amount);
+  const paid = num(r.amount_paid); // TOTAL received (current year + previous-year dues)
+  const remaining = num(r.remaining_balance ?? r.balance_amount); // current-year balance after this payment
   const months = Array.isArray(r.months_paid) ? r.months_paid : [];
 
-  const badges = months.length
-    ? months
-        .map((m) => {
-          const part = String(m).toLowerCase().includes('(partial)');
-          return `<span class="badge${part ? ' part' : ''}">${esc(m)}</span>`;
-        })
-        .join('')
-    : '';
+  // Balance cell: negative balance means the parent has paid in advance
+  const balanceText = (v) =>
+    v < 0 ? `${money(Math.abs(v))} <span class="adv">(Adv)</span>` : money(v);
 
   // ── Previous-year dues (arrears) ───────────────────────────────────────
-  // amount_paid = TOTAL received; previous_year_paid = the part that cleared old dues.
   const pyBefore = num(r.previous_year_balance);
   const pyPaid = num(r.previous_year_paid);
-  const pyRemaining =
+  // Previous-year balance as shown in the "Previous Year Dues" row (before this payment)
+  const pyBalance =
     r.previous_year_remaining !== undefined && r.previous_year_remaining !== null
       ? num(r.previous_year_remaining)
-      : Math.max(0, pyBefore - pyPaid);
+      : pyBefore;
+  // Previous-year balance LEFT after this payment = prev balance - prev fees paid
+  const pyAfter = Math.max(0, pyBalance - pyPaid);
   const pyLabel = r.previous_year_label || 'Previous Year';
   const hasArrears = pyBefore > 0 || pyPaid > 0;
   const currentPaid = hasArrears ? Math.max(0, paid - pyPaid) : paid;
-  const showCurrentRow = !hasArrears || currentPaid > 0 || months.length > 0;
 
-  const basePeriod = r.payment_period || formatPaymentPeriod(months);
-  let period = basePeriod;
-  if (pyPaid > 0 && currentPaid > 0) period = `${pyLabel} dues + ${basePeriod}`;
-  else if (pyPaid > 0) period = `${pyLabel} dues`;
-
-  const arrearsRow =
+  const arrearsNote =
     pyPaid > 0
-      ? `<tr>
-        <td>
-          <div style="font-weight:700;color:#92400e">Previous Year Dues</div>
-          <div style="font-size:11px;font-weight:600;color:#92400e;margin-top:2px">Arrears cleared for ${esc(pyLabel)}</div>
-        </td>
-        <td style="text-align:center;font-weight:700;color:#334155">${esc(r.payment_mode || 'Cash')}</td>
-        <td style="text-align:right;font-weight:900;font-size:13px">${money(pyPaid)}</td>
+      ? pyAfter > 0
+        ? `Arrears part-paid for ${pyLabel}`
+        : `Arrears cleared for ${pyLabel}`
+      : `Arrears pending for ${pyLabel}`;
+
+  // ── Month-wise slots (Month | Mode | Amount) ───────────────────────────
+  // Preferred input : r.installments = [{ month, mode, amount }]
+  // Fallback        : r.months_paid + currentPaid split evenly across those months
+  const defaultMode = r.payment_mode || r.payment_method || r.mode || '-';
+  let slots;
+  if (Array.isArray(r.installments) && r.installments.length) {
+    slots = r.installments.map((s) => ({
+      month: s.month,
+      mode: s.mode || s.payment_mode || defaultMode,
+      amount: num(s.amount),
+    }));
+  } else {
+    const each = months.length ? Math.round((currentPaid / months.length) * 100) / 100 : 0;
+    slots = months.map((m) => ({ month: m, mode: defaultMode, amount: each }));
+  }
+
+  if (SHOW_ALL_MONTHS) {
+    const key = (m) => String(m).trim().slice(0, 3).toLowerCase();
+    slots = MONTH_ORDER.map((m) => {
+      const hit = slots.find((s) => key(s.month) === key(m));
+      return hit || { month: m, mode: '-', amount: 0 };
+    });
+  }
+
+  const slotRows = slots.length
+    ? slots
+        .map(
+          (s) => `<tr>
+        <td class="mon">${esc(s.month)}</td>
+        <td class="mode">${esc(s.mode || '-')}</td>
+        <td class="num">${s.amount > 0 ? money(s.amount) : '-'}</td>
       </tr>`
-      : '';
+        )
+        .join('')
+    : `<tr><td class="mon muted">No installment paid in this receipt</td><td class="mode">-</td><td class="num">-</td></tr>`;
 
-  const currentRow = showCurrentRow
-    ? `<tr>
+  // ── Dues / Balance table (Description | Balance | Amount Paid) ─────────
+  const arrearsRow = hasArrears
+    ? `<tr class="warn">
         <td>
-          <div style="font-weight:700;color:#1e293b">Tuition &amp; Academic Term Installments${hasArrears ? ` (${esc(academicYear)})` : ''}</div>
-          <div style="font-size:11px;font-weight:600;color:#044D3A;margin-top:2px">Period: ${esc(basePeriod)}</div>
-          <div>${badges}</div>
+          <div class="d1 warn-t">Previous Year Dues <span class="py">(${esc(pyLabel)})</span></div>
+          <div class="d2 warn-t">${esc(arrearsNote)}</div>
         </td>
-        <td style="text-align:center;font-weight:700;color:#334155">${esc(r.payment_mode || 'Cash')}</td>
-        <td style="text-align:right;font-weight:900;font-size:13px">${money(currentPaid)}</td>
+        <td class="bal">${money(pyBefore)}</td>
+        <td class="num amt">${money(pyPaid)}</td>
       </tr>`
     : '';
 
-  const arrearsSummary = hasArrears
-    ? `<div class="sumtitle">Previous year dues – ${esc(pyLabel)}</div>
-  <div class="sum arrears">
-    <div><span class="lbl">Balance Before</span><div class="n">${money(pyBefore)}</div></div>
-    <div class="mid"><span class="lbl" style="color:#92400e">Paid Now</span><div class="n" style="font-weight:900;color:#92400e">${money(pyPaid)}</div></div>
-    <div><span class="lbl">Remaining</span><div class="n" style="font-weight:900;color:#0f172a">${money(pyRemaining)}</div></div>
-  </div>
-  <div class="sumtitle">Current year – ${esc(academicYear)}</div>`
-    : '';
-
-  const totalOutstanding = hasArrears
-    ? `<div class="total-out"><span>Total Outstanding (All Years)</span><span class="amt">${money(remaining + pyRemaining)}</span></div>`
-    : '';
+  // Second row: with arrears -> previous-year balance left (prev balance - prev paid);
+  // without arrears -> current-year balance.
+  const balanceRow = hasArrears
+    ? `<tr class="cur">
+        <td>
+          <div class="d1">Previous Year Balance <span class="py">(${esc(pyLabel)})</span></div>
+        </td>
+        <td class="bal">${money(pyBalance)}</td>
+        <td class="num"></td>
+      </tr>`
+    : `<tr class="cur">
+        <td>
+          <div class="d1">Current Year Balance</div>
+        </td>
+        <td class="bal">${balanceText(remaining)}</td>
+        <td class="num"></td>
+      </tr>`;
 
   const isVoided = r.status === 'VOIDED';
 
@@ -239,42 +304,46 @@ export function buildReceiptHtml(receipt, options = {}) {
       <div class="item"><span class="lbl">GR No / Roll No:</span><div class="v mono">GR: ${esc(r.gr_no || '-')} | Roll: ${esc(r.roll_no || 'N/A')}</div></div>
       <div><span class="lbl">Academic Year:</span><div class="v" style="color:#044D3A">${esc(academicYear)}</div></div>
     </div>
-    <div class="period">
-      <div><span class="t">Adjusted Payment Period:</span><div class="p">${esc(period)}</div></div>
-      <div class="right"><span class="t" style="color:#334155">Amount Received:</span><div class="a">${money(paid)}</div></div>
-    </div>
   </div>
 
-  <table>
+  <table class="slots">
+    <colgroup><col style="width:54%"><col style="width:24%"><col style="width:22%"></colgroup>
     <thead>
       <tr>
-        <th style="text-align:left">Description / Installment Slots</th>
-        <th style="text-align:center">Payment Mode</th>
-        <th style="text-align:right">Amount Paid</th>
+        <th colspan="3" style="text-align:left">Description / Installment Slots</th>
       </tr>
     </thead>
     <tbody>
-      ${arrearsRow}${currentRow}
+      ${slotRows}
     </tbody>
     <tfoot>
-      <tr>
-        <td colspan="2" style="text-align:right;text-transform:uppercase;font-size:11px;color:#475569">Total Amount Received:</td>
-        <td style="text-align:right;font-size:15px;font-weight:900;color:#044D3A">${money(paid)}</td>
+      <tr class="sf">
+        <td class="mon">Balance: ${balanceText(remaining)}</td>
+        <td class="mode">Total Amount Paid:</td>
+        <td class="num">${money(currentPaid)}</td>
       </tr>
     </tfoot>
   </table>
 
-  <div class="words">
-    <span class="lbl">Amount in Words:</span>
-    <span class="w">${esc(convertNumberToWords(paid))}</span>
-  </div>
+  <table class="dues">
+    <colgroup><col style="width:50%"><col style="width:28%"><col style="width:22%"></colgroup>
+    <thead>
+      <tr>
+        <th style="text-align:left">Description / Installment Slots</th>
+        <th style="text-align:center">Balance</th>
+        <th style="text-align:right">Amount Paid</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${arrearsRow}${balanceRow}
+    </tbody>
+  </table>
 
-  ${arrearsSummary}<div class="sum">
-    <div><span class="lbl">Previous Balance</span><div class="n">${money(previous)}</div></div>
-    <div class="mid"><span class="lbl" style="color:#044D3A">${hasArrears ? 'Paid (Current Year)' : 'Total Amount Received'}</span><div class="n" style="font-weight:900;color:#044D3A">${money(currentPaid)}</div></div>
-    <div><span class="lbl">Remaining Ledger Balance</span><div class="n" style="font-weight:900;color:#0f172a">${money(remaining)}${remaining < 0 ? ' (Adv)' : ''}</div></div>
+  <div class="recv">
+    <div class="l">Total Amount<br>Received :</div>
+    <div class="w">${esc(convertNumberToWords(paid))}</div>
+    <div class="f">${money(paid)}</div>
   </div>
-  ${totalOutstanding}
 
   ${r.remarks ? `<div class="remarks"><b style="color:#1e293b">Remarks:</b> ${esc(r.remarks)}</div>` : ''}
 

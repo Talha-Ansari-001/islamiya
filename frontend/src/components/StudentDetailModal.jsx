@@ -8,31 +8,32 @@ export default function StudentDetailModal({ student, onClose }) {
   }`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-slate-200">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 bg-gradient-to-r from-[#044D3A] to-[#06634c] text-white rounded-t-3xl">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center font-bold text-lg text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
+      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-6 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+        {/* Modal Header - Sticky */}
+        <div className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-200/80 bg-gradient-to-r from-[#044D3A] to-[#06634b] text-white shrink-0 shadow-xs">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center font-bold text-base sm:text-lg text-white shrink-0">
               {initials}
             </div>
-            <div>
-              <h3 className="text-lg font-bold">{student.student_name}</h3>
-              <p className="text-xs text-emerald-200 font-mono">
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold truncate">{student.student_name}</h3>
+              <p className="text-[11px] sm:text-xs text-emerald-200 font-mono truncate">
                 General Register (GR) No: {student.gr_no}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all duration-200 cursor-pointer shrink-0 ml-2"
+            aria-label="Close modal"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Modal Content */}
-        <div className="p-6 space-y-6 text-sm">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 text-xs sm:text-sm overflow-y-auto flex-1">
           {/* Aadhaar Security Verification Pill */}
           <div className="bg-[#EAF8F4] border border-[#044D3A]/20 rounded-2xl p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -166,10 +167,10 @@ export default function StudentDetailModal({ student, onClose }) {
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 rounded-b-3xl flex justify-end">
+        <div className="px-4 sm:px-6 py-4 border-t border-slate-200/80 bg-slate-50/70 rounded-b-3xl flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs sm:text-sm transition cursor-pointer"
+            className="w-full sm:w-auto px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs sm:text-sm hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer text-center"
           >
             Close Profile
           </button>

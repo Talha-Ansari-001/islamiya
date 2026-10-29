@@ -10,11 +10,11 @@
 
 // ── Edit these in ONE place ────────────────────────────────────────────────
 export const SCHOOL = {
+  recognition: 'Govt. Recognized',
   name: 'H.M.Y. Matru English School',
-  recognition: 'Recognized by Govt. of Maharashtra (Reg No: MH/EDU/BHW-2004)',
-  address: 'Old Thane Road, Bhiwandi, Maharashtra – 421302 • Ph: +91 2522 234567',
+  address: 'Hafiz Nagar, Diwan Shah, Narpoli, Bhiwandi',
 };
-const PAPER = 'A4'; // 'A4' or 'A5'
+const PAPER = 'A5'; // 'A4' or 'A5'  (A5 = compact layout, see A5_CSS below)
 const DEFAULT_ACADEMIC_YEAR = '2026-2027';
 
 // Month-wise slot table (updated format)
@@ -86,7 +86,7 @@ const BUILDING_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#044D3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>';
 
 const CSS = `
-  @page { size: ${PAPER} portrait; margin: 10mm; }
+  @page { size: ${PAPER} portrait; margin: ${PAPER === 'A5' ? '6mm' : '10mm'}; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #fff; }
   body {
@@ -94,7 +94,7 @@ const CSS = `
     color: #0f172a;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
-  .rc { position: relative; max-width: 680px; margin: 0 auto; border: 2px solid #1e293b; border-radius: 24px; padding: 28px; page-break-inside: avoid; }
+  .rc { position: relative; max-width: 680px; margin: 0 auto; padding: 28px; page-break-inside: avoid; }
   .head { text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 18px; margin-bottom: 18px; }
   .brand { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px; }
   .brand h1 { margin: 0; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #044D3A; }
@@ -174,6 +174,44 @@ const CSS = `
   .recv .f { text-align: right; font-size: 14px; font-weight: 900; }
 `;
 
+// ── A5 compact overrides (148 x 210 mm, 6 mm margins) ───────────────────────
+// Same layout as A4, with smaller type and tighter spacing so the whole receipt
+// (even 10 months + previous-year dues) stays on ONE A5 page.
+const A5_CSS = `
+  .rc { max-width: none; width: 100%; }
+  .head { padding-bottom: 7px; margin-bottom: 8px; border-bottom-width: 1.5px; }
+  .brand { gap: 6px; margin-bottom: 2px; }
+  .brand svg { width: 18px; height: 18px; }
+  .brand h1 { font-size: 16px; letter-spacing: .04em; }
+  .rec { font-size: 9px; margin-bottom: 1px; }
+  .addr { font-size: 8.5px; margin-bottom: 6px; }
+  .pill { font-size: 8.5px; padding: 3px 12px; }
+  .grid { font-size: 10px; gap: 6px; margin-bottom: 8px; }
+  .grid .v { font-size: 10.5px !important; }
+  .grid .mono { font-size: 10.5px !important; }
+  .lbl { font-size: 8px; }
+  .item { margin-bottom: 4px; }
+  table { margin-bottom: 8px; font-size: 10px; border-radius: 8px; }
+  th, table.slots th, table.dues th { padding: 6px 10px; font-size: 8.5px; }
+  td { padding: 6px 10px; }
+  table.slots td { padding: 3px 10px; font-size: 10px; }
+  table.slots tr.sf td { padding: 6px 10px; }
+  table.dues td { padding: 6px 10px; }
+  .d1 { font-size: 10.5px; }
+  .d2 { font-size: 9px; margin-top: 1px; }
+  .py { font-size: 9.5px; }
+  td.num { font-size: 10px; }
+  td.amt { font-size: 11.5px; }
+  .recv { padding: 8px 12px; border-radius: 12px; gap: 8px; margin-bottom: 8px; font-size: 8.5px; }
+  .recv .f { font-size: 13px; }
+  .remarks { font-size: 9px; margin-bottom: 8px; }
+  .sigs { gap: 18px; margin-top: 4px; font-size: 9px; }
+  .sig { padding-top: 4px; }
+  .seal { width: 48px; height: 48px; margin-bottom: 3px; font-size: 7px; border-width: 1.5px; }
+  .foot { font-size: 7.5px; margin-top: 7px; padding-top: 5px; }
+  .void { font-size: 46px; letter-spacing: 5px; border-width: 4px; padding: 2px 16px; }
+`;
+
 export function buildReceiptHtml(receipt, options = {}) {
   const r = receipt || {};
   const studentName = r.full_name || r.student_name || 'N/A';
@@ -190,20 +228,19 @@ export function buildReceiptHtml(receipt, options = {}) {
   // ── Previous-year dues (arrears) ───────────────────────────────────────
   const pyBefore = num(r.previous_year_balance);
   const pyPaid = num(r.previous_year_paid);
-  // Previous-year balance as shown in the "Previous Year Dues" row (before this payment)
+  // Previous-year balance LEFT after this payment.
+  // The backend sends it as previous_year_remaining; if it is missing, work it out.
   const pyBalance =
     r.previous_year_remaining !== undefined && r.previous_year_remaining !== null
       ? num(r.previous_year_remaining)
-      : pyBefore;
-  // Previous-year balance LEFT after this payment = prev balance - prev fees paid
-  const pyAfter = Math.max(0, pyBalance - pyPaid);
+      : Math.max(0, pyBefore - pyPaid);
   const pyLabel = r.previous_year_label || 'Previous Year';
   const hasArrears = pyBefore > 0 || pyPaid > 0;
   const currentPaid = hasArrears ? Math.max(0, paid - pyPaid) : paid;
 
   const arrearsNote =
     pyPaid > 0
-      ? pyAfter > 0
+      ? pyBalance > 0
         ? `Arrears part-paid for ${pyLabel}`
         : `Arrears cleared for ${pyLabel}`
       : `Arrears pending for ${pyLabel}`;
@@ -281,14 +318,14 @@ export function buildReceiptHtml(receipt, options = {}) {
 <head>
 <meta charset="utf-8" />
 <title>Receipt - ${esc(r.receipt_no)}</title>
-<style>${CSS}</style>
+<style>${CSS}${PAPER === 'A5' ? A5_CSS : ''}</style>
 </head>
 <body>
 <div class="rc">
   ${isVoided ? '<div class="void">VOID</div>' : ''}
   <div class="head">
+  <p class="rec">${esc(SCHOOL.recognition)}</p>
     <div class="brand">${BUILDING_ICON}<h1>${esc(SCHOOL.name)}</h1></div>
-    <p class="rec">${esc(SCHOOL.recognition)}</p>
     <p class="addr">${esc(SCHOOL.address)}</p>
     <span class="pill">Fee Payment Receipt</span>${options.duplicate ? '<span class="pill dup">Duplicate Copy</span>' : ''}
   </div>

@@ -122,14 +122,14 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
           <button
             onClick={handleExportClassIdCards}
             disabled={downloadingId}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold text-xs sm:text-sm rounded-xl hover:bg-slate-50 transition shadow-2xs cursor-pointer disabled:opacity-60"
+            className="flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold text-xs sm:text-sm rounded-xl hover:bg-slate-50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 shadow-2xs cursor-pointer disabled:opacity-60"
           >
             {downloadingId ? <Loader2 className="w-4 h-4 animate-spin text-[#044D3A]" /> : <CreditCard className="w-4 h-4 text-[#044D3A]" />}
             Export ID Cards
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#044D3A] text-white font-bold text-xs sm:text-sm rounded-xl hover:bg-[#06634c] transition shadow-xs cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#044D3A] text-white font-bold text-xs sm:text-sm rounded-xl hover:bg-[#033c2d] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Student
           </button>
@@ -154,14 +154,14 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
       ─────────────────────────────────────────────────────────────── */}
       <div className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-xs flex flex-wrap gap-4 items-center">
         {/* Standard Dropdown */}
-        <div className="flex flex-col min-w-[140px]">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+        <div className="flex flex-col min-w-[140px] flex-1 sm:flex-initial">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
             Standard Filter
           </label>
           <select
             value={filters.std}
             onChange={(e) => handleFilterChange('std', e.target.value)}
-            className="border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] cursor-pointer"
+            className="border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-all duration-200 cursor-pointer"
           >
             <option value="">All Standards (Jr. KG - 10th)</option>
             {STANDARDS.map((s) => (
@@ -171,14 +171,14 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
         </div>
 
         {/* Division Dropdown */}
-        <div className="flex flex-col min-w-[120px]">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+        <div className="flex flex-col min-w-[120px] flex-1 sm:flex-initial">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
             Division Filter
           </label>
           <select
             value={filters.division}
             onChange={(e) => handleFilterChange('division', e.target.value)}
-            className="border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] cursor-pointer"
+            className="border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-all duration-200 cursor-pointer"
           >
             <option value="">All Divisions</option>
             {DIVISIONS.map((d) => (
@@ -189,7 +189,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
 
         {/* Real-time Search Input */}
         <div className="flex flex-col w-full sm:flex-1 sm:min-w-[200px]">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
             Search Student
           </label>
           <div className="relative">
@@ -199,7 +199,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
               placeholder="Search by student name, GR No, or surname..."
               value={filters.search}
               onChange={(e) => handleFilterChange('search', e.target.value)}
-              className="border border-slate-200 rounded-xl pl-10 pr-3.5 py-2 text-xs sm:text-sm w-full bg-white focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A]"
+              className="border border-slate-200 rounded-xl pl-10 pr-3.5 py-2 text-xs sm:text-sm w-full bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-all duration-200"
             />
           </div>
         </div>
@@ -236,7 +236,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm m-4 sm:m-6 mt-0">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200/80">
@@ -256,18 +256,18 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
                   }`;
 
                   return (
-                    <tr key={st.enrollment_id} className="hover:bg-slate-50/80 transition">
+                    <tr key={st.enrollment_id} className="hover:bg-slate-50/80 transition-colors">
                       {/* Avatar Thumbnail + Name + GR No */}
                       <td className="py-3.5 px-4 sm:px-6">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-full bg-[#EAF8F4] text-[#044D3A] font-extrabold flex items-center justify-center text-xs shrink-0 border border-[#044D3A]/20 shadow-2xs">
                             {initials}
                           </div>
-                          <div>
-                            <div className="font-bold text-[#1E293B] hover:text-[#044D3A] transition">
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#1E293B] hover:text-[#044D3A] transition truncate max-w-[140px] sm:max-w-xs" title={st.student_name}>
                               {st.student_name}
                             </div>
-                            <div className="text-[11px] font-mono text-slate-400">
+                            <div className="text-[11px] font-mono text-slate-500">
                               GR: {st.gr_no} • {st.gender}
                             </div>
                           </div>
@@ -319,7 +319,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
                           <button
                             onClick={() => setSelectedStudentForView(st)}
                             title="View Student Master Profile"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#044D3A] hover:bg-[#EAF8F4] transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#044D3A] hover:bg-[#EAF8F4] focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -328,7 +328,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
                           <button
                             onClick={() => setSelectedStudentForEdit(st)}
                             title="Edit Student Information"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all duration-200 cursor-pointer"
                           >
                             <Edit className="w-4 h-4" />
                           </button>
@@ -337,7 +337,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
                           <button
                             onClick={() => setStudentToDelete(st)}
                             title="Delete Student Record"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all duration-200 cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -393,10 +393,10 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
 
       {/* 4. Delete Confirmation Dialog (Trash2) */}
       {studentToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl shadow-2xl p-6 max-w-md w-full border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl shadow-2xl p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto border border-slate-200 space-y-4">
             <div className="flex items-center gap-3 text-red-600">
-              <div className="p-3 bg-red-100 rounded-2xl">
+              <div className="p-3 bg-red-100 rounded-2xl shrink-0">
                 <AlertCircle className="w-6 h-6" />
               </div>
               <div>
@@ -415,7 +415,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
               <button
                 type="button"
                 onClick={() => setStudentToDelete(null)}
-                className="px-4 py-2 border border-slate-300 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-slate-300 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition-all duration-200 cursor-pointer"
               >
                 Cancel
               </button>
@@ -423,7 +423,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
                 type="button"
                 disabled={deleting}
                 onClick={handleDeleteConfirm}
-                className="flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs transition cursor-pointer disabled:opacity-60"
+                className="flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs transition-all duration-200 cursor-pointer disabled:opacity-60 shadow-xs hover:shadow-md"
               >
                 {deleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 {deleting ? 'Deleting...' : 'Confirm Delete'}

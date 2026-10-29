@@ -1,11 +1,45 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-primary: #044D3A;
+  --color-brand-hover: #033c2d;
+  --color-brand-accent: #EAF8F4;
+  --color-brand-surface: #F8FAFC;
+}
+
 /* Prevent horizontal body scroll globally on all viewports */
 html,
 body,
 #root {
   max-width: 100%;
   overflow-x: hidden;
+  background-color: #F8FAFC;
+  color: #1E293B;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Smooth sleek scrollbars for responsive tables & scrollable containers */
+.overflow-x-auto::-webkit-scrollbar,
+.overflow-y-auto::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track,
+.overflow-y-auto::-webkit-scrollbar-track {
+  background: #F1F5F9;
+  border-radius: 9999px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb,
+.overflow-y-auto::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb:hover,
+.overflow-y-auto::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
 }
 
 /* Global Print Styles */

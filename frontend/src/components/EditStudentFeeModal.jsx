@@ -141,21 +141,21 @@ export default function EditStudentFeeModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
-      <div className="relative w-11/12 max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-        {/* Top Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-[#044D3A] to-[#06634b] text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center backdrop-blur-xs border border-white/20">
-              <Receipt className="w-6 h-6 text-emerald-200" />
+      <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-6 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+        {/* Top Header - Sticky */}
+        <div className="sticky top-0 z-20 px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-[#044D3A] to-[#06634b] text-white flex items-center justify-between shrink-0 shadow-xs">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/10 flex items-center justify-center backdrop-blur-xs border border-white/20 shrink-0">
+              <Receipt className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-200" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold tracking-tight">Edit / Collect Student Fee</h3>
-                <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white">
+                <h3 className="text-base sm:text-lg font-bold tracking-tight truncate">Edit / Collect Student Fee</h3>
+                <span className="shrink-0 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white">
                   {academicYear}
                 </span>
               </div>
-              <p className="text-xs text-emerald-100 font-medium">
+              <p className="text-[11px] sm:text-xs text-emerald-100 font-medium truncate sm:whitespace-normal">
                 Adjust installment breakdown, concessions, and record payments
               </p>
             </div>
@@ -163,7 +163,7 @@ export default function EditStudentFeeModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all duration-200 cursor-pointer shrink-0 ml-2"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -224,7 +224,7 @@ export default function EditStudentFeeModal({
         </div>
 
         {/* Modal Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[calc(85vh-11rem)] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto flex-1">
           {error && (
             <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
@@ -423,17 +423,17 @@ export default function EditStudentFeeModal({
           </div>
 
           {/* Modal Footer Controls */}
-          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
-            <div className="text-xs text-slate-500">
+          <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 shrink-0">
+            <div className="text-[11px] text-slate-500">
               * Changes recalculate balances in real-time and commit to MySQL student fee ledger upon save.
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center justify-end gap-2 sm:gap-3 flex-wrap sm:flex-nowrap">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={saving}
-                className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer text-center"
               >
                 Cancel
               </button>
@@ -441,7 +441,7 @@ export default function EditStudentFeeModal({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 transition cursor-pointer disabled:opacity-50"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer disabled:opacity-50 text-center"
               >
                 {saving ? (
                   <>

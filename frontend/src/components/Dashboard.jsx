@@ -124,19 +124,19 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
         <div className="flex flex-wrap gap-2.5">
           <button
             onClick={() => onNavigate('fees')}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#044D3A] font-bold text-xs sm:text-sm rounded-xl hover:bg-emerald-50 transition shadow-sm cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#044D3A] font-bold text-xs sm:text-sm rounded-xl hover:bg-emerald-50 transition-all duration-200 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
           >
             <Wallet className="w-4 h-4" /> Fees & Collections
           </button>
           <button
             onClick={() => onNavigate('students')}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm rounded-xl transition border border-white/20 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm rounded-xl transition-all duration-200 border border-white/20 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Admission
           </button>
           <button
             onClick={() => onNavigate('exports')}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm rounded-xl transition border border-white/20 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm rounded-xl transition-all duration-200 border border-white/20 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
           >
             <FileSpreadsheet className="w-4 h-4" /> Export Center
           </button>
@@ -166,12 +166,12 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
       {/* ─────────────────────────────────────────────────────────────
           1. STAT COUNTER CARDS
       ─────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {/* Total Active Students */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-md transition">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-md transition-all duration-200">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Active Enrolled Students
               </p>
               <h3 className="text-3xl font-extrabold text-[#1E293B] mt-1.5">
@@ -181,17 +181,17 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
                 <span>●</span> All standards Jr. KG – 10th
               </p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-[#EAF8F4] flex items-center justify-center text-[#044D3A]">
+            <div className="w-12 h-12 rounded-2xl bg-[#EAF8F4] flex items-center justify-center text-[#044D3A] shadow-xs">
               <Users className="w-6 h-6" />
             </div>
           </div>
         </div>
 
         {/* Total Classes */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-md transition">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-md transition-all duration-200">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Active Standards & Classes
               </p>
               <h3 className="text-3xl font-extrabold text-[#1E293B] mt-1.5">
@@ -201,17 +201,17 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
                 Divisions A, B, C, D configured
               </p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 shadow-xs">
               <Building2 className="w-6 h-6" />
             </div>
           </div>
         </div>
 
         {/* ID Cards Ready */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-md transition">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-md transition-all duration-200">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 ID Cards Ready for Print
               </p>
               <h3 className="text-3xl font-extrabold text-[#1E293B] mt-1.5">
@@ -221,17 +221,17 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
                 Formatted with photo filenames
               </p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 shadow-xs">
               <CreditCard className="w-6 h-6" />
             </div>
           </div>
         </div>
 
         {/* Aadhaar Security Compliance */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-md transition">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-md transition-all duration-200">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Aadhaar Data Compliance
               </p>
               <h3 className="text-3xl font-extrabold text-[#044D3A] mt-1.5">
@@ -241,7 +241,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
                 <ShieldCheck className="w-3.5 h-3.5" /> AES-256-CBC Encrypted
               </p>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-[#044D3A]">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-[#044D3A] shadow-xs">
               <ShieldCheck className="w-6 h-6" />
             </div>
           </div>
@@ -283,7 +283,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
             <button
               onClick={handleQuickDownloadIdCards}
               disabled={downloadingId}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-[#044D3A] text-white text-xs font-bold rounded-xl hover:bg-[#06634c] transition shadow-xs disabled:opacity-60 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-[#044D3A] text-white text-xs font-bold rounded-xl hover:bg-[#033c2d] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 shadow-xs disabled:opacity-60 cursor-pointer"
             >
               {downloadingId ? (
                 <>
@@ -298,9 +298,9 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
           </div>
 
           {/* Action 2: Results Tabulation */}
-          <div className="border border-slate-200 rounded-2xl p-4.5 bg-gradient-to-br from-white to-slate-50/50 flex flex-col justify-between space-y-3">
+          <div className="border border-slate-200 rounded-2xl p-4.5 bg-gradient-to-br from-white to-slate-50/50 flex flex-col justify-between space-y-3 hover:shadow-sm transition-all duration-200">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0 shadow-xs">
                 <FileSpreadsheet className="w-5 h-5" />
               </div>
               <div>
@@ -313,7 +313,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
             <button
               onClick={handleQuickDownloadResults}
               disabled={downloadingResults}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-[#1E293B] text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition shadow-xs disabled:opacity-60 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-[#1E293B] text-white text-xs font-bold rounded-xl hover:bg-slate-800 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-700 transition-all duration-200 shadow-xs disabled:opacity-60 cursor-pointer"
             >
               {downloadingResults ? (
                 <>
@@ -328,9 +328,9 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
           </div>
 
           {/* Action 3: New Admission trigger */}
-          <div className="border border-dashed border-[#044D3A]/40 rounded-2xl p-4.5 bg-[#EAF8F4]/40 flex flex-col justify-between space-y-3">
+          <div className="border border-dashed border-[#044D3A]/40 rounded-2xl p-4.5 bg-[#EAF8F4]/40 flex flex-col justify-between space-y-3 hover:shadow-sm transition-all duration-200">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#044D3A] text-white flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#044D3A] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <Plus className="w-5 h-5" />
               </div>
               <div>
@@ -342,7 +342,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
             </div>
             <button
               onClick={() => onNavigate('students')}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-white border border-[#044D3A]/30 text-[#044D3A] text-xs font-bold rounded-xl hover:bg-white/90 transition shadow-2xs cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-white border border-[#044D3A]/30 text-[#044D3A] text-xs font-bold rounded-xl hover:bg-white hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 shadow-2xs cursor-pointer"
             >
               Open Student Directory <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -379,13 +379,13 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
             </p>
             <button
               onClick={() => onNavigate('students')}
-              className="text-xs font-bold text-[#044D3A] hover:underline"
+              className="text-xs font-bold text-[#044D3A] hover:underline cursor-pointer"
             >
               + Add First Student
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm m-4 sm:m-6 mt-0">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200/80">
@@ -401,39 +401,39 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
                 {recentStudents.map((st) => {
                   const initials = `${st.student_name?.charAt(0) || 'S'}${st.student_name?.split(' ')[1]?.charAt(0) || ''}`;
                   return (
-                    <tr key={st.student_id} className="hover:bg-slate-50/70 transition">
+                    <tr key={st.student_id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3.5 px-4 sm:px-6">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-full bg-[#EAF8F4] text-[#044D3A] font-bold flex items-center justify-center text-xs shrink-0 border border-[#044D3A]/20">
                             {initials}
                           </div>
-                          <div>
-                            <div className="font-bold text-[#1E293B]">
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#1E293B] truncate max-w-[140px] sm:max-w-xs" title={st.student_name}>
                               {st.student_name}
                             </div>
-                            <div className="text-[11px] font-mono text-slate-400">
+                            <div className="text-[11px] font-mono text-slate-500">
                               GR: {st.gr_no}
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800">
                           {st.std} – Div {st.division}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-slate-700">
+                      <td className="py-3.5 px-4 font-mono font-bold text-slate-700 whitespace-nowrap">
                         #{st.roll_no}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600 font-mono text-xs">
+                      <td className="py-3.5 px-4 text-slate-600 font-mono text-xs whitespace-nowrap">
                         {st.contact_no}
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20">
                           <ShieldCheck className="w-3.5 h-3.5" /> {st.identity_status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 sm:px-6 text-right">
+                      <td className="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                           Active
                         </span>

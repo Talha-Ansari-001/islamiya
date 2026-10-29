@@ -520,43 +520,43 @@ export default function CollectFeeModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
-      <div className="relative w-11/12 max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-[#044D3A] to-[#06634b] text-white flex items-center justify-between no-print">
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center border border-white/20 shadow-inner">
-              <Receipt className="w-6 h-6 text-emerald-200" />
+      <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-6 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+        {/* Header - Sticky */}
+        <div className="sticky top-0 z-20 px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-[#044D3A] to-[#06634b] text-white flex items-center justify-between no-print shadow-xs shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/10 flex items-center justify-center border border-white/20 shadow-inner shrink-0">
+              <Receipt className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-200" />
             </div>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h3 className="text-lg font-bold tracking-tight">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="text-base sm:text-lg font-bold tracking-tight truncate">
                   Collect Fee / Add Payment
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 text-emerald-100 border border-white/10">
+                <span className="shrink-0 px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-white/20 text-emerald-100 border border-white/10">
                   {academicYear}
                 </span>
               </div>
-              <p className="text-xs text-emerald-100/90 font-medium mt-0.5">
+              <p className="text-[11px] sm:text-xs text-emerald-100/90 font-medium mt-0.5 truncate sm:whitespace-normal">
                 Issue official payment receipt, update fee ledgers, and clear student balances
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0 ml-2">
             {activeView === 'receipt' && (
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[#044D3A] text-xs font-bold hover:bg-emerald-50 transition shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[#044D3A] text-xs font-bold hover:bg-emerald-50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50 transition-all duration-200 cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
-                Print Receipt
+                <span className="hidden sm:inline">Print Receipt</span>
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all duration-200 cursor-pointer"
               aria-label="Close modal"
             >
               <X className="w-5 h-5" />
@@ -566,7 +566,7 @@ export default function CollectFeeModal({
 
         {/* Success Toast Banner */}
         {successToast && (
-          <div className="px-6 py-3 bg-emerald-50 border-b border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between no-print animate-in fade-in duration-200">
+          <div className="px-4 sm:px-6 py-3 bg-emerald-50 border-b border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between no-print animate-in fade-in duration-200 shrink-0">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>{successToast}</span>
@@ -596,7 +596,7 @@ export default function CollectFeeModal({
         {activeView === 'form' && (
           <form
             onSubmit={handleSubmitPayment}
-            className="p-6 space-y-6 max-h-[calc(90vh-9rem)] overflow-y-auto"
+            className="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto flex-1"
           >
             {formError && (
               <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center gap-2.5">
@@ -1275,19 +1275,19 @@ export default function CollectFeeModal({
             </div>
 
             {/* Footer Actions */}
-            <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+            <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 shrink-0">
               <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#044D3A]" />
-                Transaction commits immediately and generates official receipt.
+                <ShieldCheck className="w-4 h-4 text-[#044D3A] shrink-0" />
+                <span>Transaction commits immediately and generates official receipt.</span>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-end gap-2 sm:gap-3 flex-wrap sm:flex-nowrap">
                 {/* Cancel — closes without saving */}
                 <button
                   type="button"
                   onClick={onClose}
                   disabled={submitting}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer text-center"
                 >
                   Cancel
                 </button>
@@ -1297,7 +1297,7 @@ export default function CollectFeeModal({
                   type="button"
                   onClick={() => submitPayment(false)}
                   disabled={!canSubmit}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#044D3A] text-[#044D3A] bg-white text-xs font-bold hover:bg-[#EAF8F4] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl border border-[#044D3A] text-[#044D3A] bg-white text-xs font-bold hover:bg-[#EAF8F4] hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
                 >
                   {submitting ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -1312,7 +1312,7 @@ export default function CollectFeeModal({
                   type="button"
                   onClick={() => submitPayment(true)}
                   disabled={!canSubmit}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
                 >
                   {submitting ? (
                     <>
@@ -1333,7 +1333,7 @@ export default function CollectFeeModal({
 
         {/* Printable Receipt Preview */}
         {activeView === 'receipt' && generatedReceipt && (
-          <div className="p-6 space-y-6 max-h-[calc(90vh-9rem)] overflow-y-auto">
+          <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto flex-1">
             <div className="no-print bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -1346,7 +1346,7 @@ export default function CollectFeeModal({
                 <button
                   type="button"
                   onClick={handleResetForAnother}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Collect Another Payment
@@ -1354,7 +1354,7 @@ export default function CollectFeeModal({
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   Print Receipt
@@ -1365,21 +1365,21 @@ export default function CollectFeeModal({
             <iframe
               title="Receipt preview"
               srcDoc={buildReceiptHtml(generatedReceipt, { academicYear })}
-              className="w-full h-[640px] border-0 rounded-2xl bg-white"
+              className="w-full h-[520px] sm:h-[640px] border-0 rounded-2xl bg-white shadow-inner"
             />
 
-            <div className="no-print pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+            <div className="no-print pt-4 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer"
               >
                 Close & Return
               </button>
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#044D3A] text-white text-xs font-bold hover:bg-[#033c2d] shadow-md shadow-[#044D3A]/20 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 Print Receipt

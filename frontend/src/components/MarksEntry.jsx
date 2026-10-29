@@ -478,35 +478,35 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
 
       {/* Class Statistics Overview Cards (Visible when students and exam are loaded) */}
       {students.length > 0 && filters.exam_id && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:shadow-md transition-all duration-200 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold shadow-xs">
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Students</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Students</p>
               <p className="text-base sm:text-lg font-black text-slate-800">{students.length}</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:shadow-md transition-all duration-200 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold shadow-xs">
               <TrendingUp className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Class Average</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Class Average</p>
               <p className="text-base sm:text-lg font-black text-emerald-700">
                 {classStats.avgPct.toFixed(1)}%
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:shadow-md transition-all duration-200 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold shadow-xs">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Passing (≥40%)</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Passing (≥40%)</p>
               <p className="text-base sm:text-lg font-black text-slate-800">
                 {classStats.passedCount}{' '}
                 <span className="text-xs font-normal text-slate-400">/ {students.length}</span>
@@ -514,12 +514,12 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center font-bold">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:shadow-md transition-all duration-200 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center font-bold shadow-xs">
               <XCircle className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Failing (&lt;40%)</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Failing (&lt;40%)</p>
               <p className="text-base sm:text-lg font-black text-red-600">{classStats.failedCount}</p>
             </div>
           </div>
@@ -574,7 +574,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
         </div>
       ) : (
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm m-4 sm:m-6">
             <table className="w-full text-xs sm:text-sm text-left border-collapse">
               <thead>
                 <tr className="bg-[#044D3A] text-white font-semibold">
@@ -662,7 +662,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
                               onChange={(e) =>
                                 handleScoreChange(student.student_id, sub.subject_id, e.target.value)
                               }
-                              className={`w-18 text-center rounded-xl px-2 py-1.5 text-xs font-mono font-bold border transition focus:outline-none focus:ring-2 focus:ring-[#044D3A]/30 ${
+                              className={`w-18 text-center rounded-xl px-2 py-1.5 text-xs font-mono font-bold border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#044D3A] ${
                                 isSubBelowPass
                                   ? 'border-red-300 bg-red-50/70 text-red-700'
                                   : 'border-slate-200 bg-white text-slate-800 hover:border-emerald-300 focus:border-[#044D3A]'

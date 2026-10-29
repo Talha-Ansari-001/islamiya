@@ -289,14 +289,14 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
       </div>
 
       {/* ── Summary Metrics Bar ───────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Net Expected */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Net Class Dues
             </span>
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shadow-xs">
               <CreditCard className="w-4 h-4" />
             </div>
           </div>
@@ -309,12 +309,12 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
         </div>
 
         {/* Collected to Date */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Total Collected
             </span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shadow-xs">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
@@ -328,12 +328,12 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
         </div>
 
         {/* Balance Outstanding */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Balance Outstanding
             </span>
-            <div className="w-8 h-8 rounded-lg bg-red-50 text-red-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-red-50 text-red-700 flex items-center justify-center shadow-xs">
               <AlertCircle className="w-4 h-4" />
             </div>
           </div>
@@ -346,12 +346,12 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
         </div>
 
         {/* Fully Paid Students */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Clearance Status
             </span>
-            <div className="w-8 h-8 rounded-lg bg-[#EAF8F4] text-[#044D3A] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#EAF8F4] text-[#044D3A] flex items-center justify-center shadow-xs">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -404,22 +404,22 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm m-4 sm:m-6 mt-0">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="py-3 px-4">GR No</th>
-                    <th className="py-3 px-4">Student Name</th>
-                    <th className="py-3 px-4">Class</th>
-                    <th className="py-3 px-4 text-right">Total Fee</th>
-                    <th className="py-3 px-4 text-right">Concession</th>
-                    <th className="py-3 px-4 text-right">Net Payable</th>
-                    <th className="py-3 px-4 text-right">Paid Amount</th>
-                    <th className="py-3 px-4 text-center">Balance Due</th>
-                    <th className="py-3 px-4 text-center">Action</th>
+                  <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th className="py-3.5 px-4">GR No</th>
+                    <th className="py-3.5 px-4">Student Name</th>
+                    <th className="py-3.5 px-4">Class</th>
+                    <th className="py-3.5 px-4 text-right">Total Fee</th>
+                    <th className="py-3.5 px-4 text-right">Concession</th>
+                    <th className="py-3.5 px-4 text-right">Net Payable</th>
+                    <th className="py-3.5 px-4 text-right">Paid Amount</th>
+                    <th className="py-3.5 px-4 text-center">Balance Due</th>
+                    <th className="py-3.5 px-4 text-center">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 font-medium">
                   {filteredStudents.map((st) => {
                     const balance = parseFloat(st.balance_amount) || 0;
                     const paid = parseFloat(st.paid_amount) || 0;
@@ -440,10 +440,10 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
                         {/* Student Name */}
                         <td className="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <span>{st.name}</span>
+                            <span className="truncate max-w-[150px] sm:max-w-xs block" title={st.name}>{st.name}</span>
                             {st.remarks && (
                               <span
-                                className="inline-block w-2 h-2 rounded-full bg-amber-500"
+                                className="inline-block w-2 h-2 rounded-full bg-amber-500 shrink-0"
                                 title={`Remarks: ${st.remarks}`}
                               />
                             )}
@@ -512,7 +512,7 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
                                 setCollectFeeInitialStudent(st);
                                 setIsCollectFeeModalOpen(true);
                               }}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#044D3A] bg-[#EAF8F4] hover:bg-[#d6f2ea] border border-[#044D3A]/20 transition shadow-2xs cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#044D3A] bg-[#EAF8F4] hover:bg-[#d6f2ea] border border-[#044D3A]/20 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer"
                               title="Collect fee payment"
                             >
                               <Receipt className="w-3.5 h-3.5" />
@@ -521,7 +521,7 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
                             <button
                               type="button"
                               onClick={() => setSelectedStudentForEdit(st)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-slate-400 transition-all duration-200 cursor-pointer"
                               title="Edit installments & concession"
                             >
                               <Edit className="w-3 h-3" />

@@ -41,32 +41,32 @@ export default function App() {
       {/* ── Mobile-only top bar ──────────────────────────────────────
           Hidden on md and above; desktop uses the sidebar header instead.
       ──────────────────────────────────────────────────────────────── */}
-      <header className="md:hidden sticky top-0 z-30 bg-white border-b border-slate-200/80 shadow-xs">
-        <div className="flex items-center justify-between gap-3 px-4 h-14">
+      <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <div className="flex items-center justify-between gap-2.5 px-3.5 sm:px-4 h-14">
           {/* Hamburger */}
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer"
             aria-label="Open navigation"
           >
             <Menu className="w-5 h-5" />
           </button>
 
           {/* App title + academic year badge */}
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[#044D3A] flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="w-7 h-7 rounded-lg bg-[#044D3A] flex items-center justify-center shrink-0 shadow-xs">
               <GraduationCap className="w-4 h-4 text-white" />
             </div>
-            <span className="text-sm font-bold tracking-tight text-[#1E293B] truncate">
+            <span className="text-xs sm:text-sm font-bold tracking-tight text-[#1E293B] truncate">
               H.M.Y. Matru English School
             </span>
-            <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20">
+            <span className="shrink-0 hidden xs:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20">
               {academicYear}
             </span>
           </div>
 
           {/* Admin pill */}
-          <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 rounded-full px-2.5 py-1.5 shadow-2xs shrink-0">
+          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200/90 rounded-full px-2.5 py-1 shadow-2xs shrink-0">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
@@ -234,7 +234,7 @@ export default function App() {
         </aside>
 
         {/* ── Main content ──────────────────────────────────────────── */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 max-w-full">
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 min-w-0 max-w-full overflow-x-hidden">
           {activeTab === 'dashboard' && (
             <Dashboard
               academicYear={academicYear}

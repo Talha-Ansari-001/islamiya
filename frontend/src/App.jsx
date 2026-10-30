@@ -60,7 +60,7 @@ export default function App() {
             <span className="text-xs sm:text-sm font-bold tracking-tight text-[#1E293B] truncate">
               H.M.Y. Matru English School
             </span>
-            <span className="shrink-0 hidden xs:inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20">
+            <span className="shrink-0 inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20">
               {academicYear}
             </span>
           </div>

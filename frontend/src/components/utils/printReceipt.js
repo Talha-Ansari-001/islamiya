@@ -94,7 +94,22 @@ const CSS = `
     color: #0f172a;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
-  .rc { position: relative; max-width: 680px; margin: 0 auto; padding: 28px; page-break-inside: avoid; }
+  .rc { position: relative; max-width: 680px; margin: 0 auto; padding: 16px; page-break-inside: avoid; box-sizing: border-box; }
+  @media (min-width: 640px) { .rc { padding: 28px; } }
+  @media print { .rc { padding: ${PAPER === 'A5' ? '6mm' : '10mm'}; width: 100%; max-width: none; } }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 16px; }
+  .table-wrap table { margin-bottom: 0; min-width: 260px; }
+  @media print { .table-wrap { overflow: visible; } }
+  @media screen and (max-width: 480px) {
+    .rc { padding: 12px 10px; }
+    .grid { gap: 8px; font-size: 11px; margin-bottom: 12px; }
+    table { font-size: 11px; }
+    th, td, table.slots th, table.dues th, table.slots td, table.dues td { padding: 6px 8px !important; }
+    table.slots tr.sf td { padding: 8px 8px !important; }
+    td.amt { font-size: 12.5px; }
+    .recv { padding: 10px 12px; gap: 6px; }
+    .recv .f { font-size: 13px; white-space: nowrap; }
+  }
   .head { text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 18px; margin-bottom: 18px; }
   .brand { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px; }
   .brand h1 { margin: 0; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #044D3A; }
@@ -178,7 +193,10 @@ const CSS = `
 // Same layout as A4, with smaller type and tighter spacing so the whole receipt
 // (even 10 months + previous-year dues) stays on ONE A5 page.
 const A5_CSS = `
-  .rc { max-width: none; width: 100%; }
+  .rc { max-width: none; width: 100%; padding: 12px; box-sizing: border-box; }
+  @media (min-width: 640px) { .rc { padding: 20px; } }
+  @media print { .rc { padding: 6mm; } }
+  .table-wrap { margin-bottom: 8px; }
   .head { padding-bottom: 7px; margin-bottom: 8px; border-bottom-width: 1.5px; }
   .brand { gap: 6px; margin-bottom: 2px; }
   .brand svg { width: 18px; height: 18px; }
@@ -343,8 +361,9 @@ export function buildReceiptHtml(receipt, options = {}) {
     </div>
   </div>
 
+  <div class="table-wrap">
   <table class="slots">
-    <colgroup><col style="width:54%"><col style="width:24%"><col style="width:22%"></colgroup>
+    <colgroup><col style="width:48%"><col style="width:24%"><col style="width:28%"></colgroup>
     <thead>
       <tr>
         <th colspan="3" style="text-align:left">Description / Installment Slots</th>
@@ -361,9 +380,11 @@ export function buildReceiptHtml(receipt, options = {}) {
       </tr>
     </tfoot>
   </table>
+  </div>
 
+  <div class="table-wrap">
   <table class="dues">
-    <colgroup><col style="width:50%"><col style="width:28%"><col style="width:22%"></colgroup>
+    <colgroup><col style="width:44%"><col style="width:28%"><col style="width:28%"></colgroup>
     <thead>
       <tr>
         <th style="text-align:left">Description / Installment Slots</th>
@@ -375,6 +396,7 @@ export function buildReceiptHtml(receipt, options = {}) {
       ${arrearsRow}${balanceRow}
     </tbody>
   </table>
+  </div>
 
   <div class="recv">
     <div class="l">Total Amount<br>Received :</div>

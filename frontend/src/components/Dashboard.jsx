@@ -389,7 +389,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200/80">
-                  <th className="py-3.5 px-4 sm:px-6">Student Details</th>
+                  <th className="py-3.5 px-4 sm:px-6 min-w-[190px] sm:min-w-[220px]">Student Details</th>
                   <th className="py-3.5 px-4">Standard & Div</th>
                   <th className="py-3.5 px-4">Roll No</th>
                   <th className="py-3.5 px-4">Contact</th>
@@ -402,16 +402,16 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
                   const initials = `${st.student_name?.charAt(0) || 'S'}${st.student_name?.split(' ')[1]?.charAt(0) || ''}`;
                   return (
                     <tr key={st.student_id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3.5 px-4 sm:px-6">
+                      <td className="py-3.5 px-4 sm:px-6 min-w-[190px] sm:min-w-[220px]">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-full bg-[#EAF8F4] text-[#044D3A] font-bold flex items-center justify-center text-xs shrink-0 border border-[#044D3A]/20">
                             {initials}
                           </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-[#1E293B] truncate max-w-[140px] sm:max-w-xs" title={st.student_name}>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-bold text-[#1E293B] leading-snug break-words whitespace-normal" title={st.student_name}>
                               {st.student_name}
                             </div>
-                            <div className="text-[11px] font-mono text-slate-500">
+                            <div className="text-[11px] font-mono text-slate-500 mt-0.5">
                               GR: {st.gr_no}
                             </div>
                           </div>

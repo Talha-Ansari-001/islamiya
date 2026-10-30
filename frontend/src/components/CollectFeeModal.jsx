@@ -1362,11 +1362,13 @@ export default function CollectFeeModal({
               </div>
             </div>
 
-            <iframe
-              title="Receipt preview"
-              srcDoc={buildReceiptHtml(generatedReceipt, { academicYear })}
-              className="w-full h-[520px] sm:h-[640px] border-0 rounded-2xl bg-white shadow-inner"
-            />
+            <div className="w-full overflow-x-auto rounded-2xl bg-white shadow-inner">
+              <iframe
+                title="Receipt preview"
+                srcDoc={buildReceiptHtml(generatedReceipt, { academicYear })}
+                className="w-full min-w-[300px] h-[520px] sm:h-[640px] border-0 rounded-2xl bg-white"
+              />
+            </div>
 
             <div className="no-print pt-4 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
               <button

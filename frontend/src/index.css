@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --breakpoint-xs: 475px;
   --color-brand-primary: #044D3A;
   --color-brand-hover: #033c2d;
   --color-brand-accent: #EAF8F4;

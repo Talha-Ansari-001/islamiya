@@ -604,12 +604,14 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
             <table className="w-full text-xs sm:text-sm text-left border-collapse">
               <thead>
                 <tr className="bg-[#044D3A] text-white font-semibold">
-                  <th className="py-3.5 px-3 sticky left-0 bg-[#044D3A] z-20 w-14 text-center">
-                    Roll
-                  </th>
-                  <th className="py-3.5 px-4 sticky left-14 bg-[#044D3A] z-20 min-w-[170px]">
-                    Student Name
-                  </th>
+  {/* Roll Header - Fixed width w-16 */}
+  <th className="py-3.5 px-3 sticky left-0 bg-[#044D3A] z-20 w-16 text-center border-r border-emerald-800/40">
+    Roll
+  </th>
+  {/* Student Name Header - Offset by left-16 (64px) */}
+  <th className="py-3.5 px-4 sticky left-16 bg-[#044D3A] z-20 min-w-[200px]">
+    Student Name
+  </th>
 
                   {/* Dynamic Table Headers based on subjects for selected standard */}
                   {subjects.map((sub) => (
@@ -653,13 +655,13 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
                       key={student.student_id}
                       className="hover:bg-emerald-50/20 transition group"
                     >
-                      {/* Sticky Roll No */}
-                      <td className="py-2.5 px-3 text-center font-mono font-bold text-[#044D3A] sticky left-0 bg-white group-hover:bg-slate-50 z-10 border-r border-slate-100">
+                      {/* Sticky Roll No - matched with header w-16 */}
+                      <td className="py-2.5 px-3 text-center font-mono font-bold text-[#044D3A] sticky left-0 bg-white group-hover:bg-slate-50 z-10 w-16 border-r border-slate-100">
                         #{student.roll_no}
                       </td>
 
-                      {/* Sticky Student Name & GR */}
-                      <td className="py-2.5 px-4 font-bold text-[#1E293B] sticky left-14 bg-white group-hover:bg-slate-50 z-10 whitespace-nowrap border-r border-slate-100">
+                      {/* Sticky Student Name & GR - matched with header left-16 and min-w-[200px] */}
+                      <td className="py-2.5 px-4 font-bold text-[#1E293B] sticky left-16 bg-white group-hover:bg-slate-50 z-10 min-w-[200px] whitespace-nowrap border-r border-slate-100 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">
                         <div className="truncate">{student.student_name}</div>
                         <div className="text-[10px] font-mono text-slate-400 font-normal">
                           GR: {student.gr_no}

@@ -48,6 +48,7 @@ export const getExaminations = (params) => api.get('/examinations', { params }).
 export const createExamination = (data) => api.post('/examinations', data).then(r => r.data);
 export const getExams = (params) => api.get('/examinations', { params }).then(r => r.data);
 export const getSubjects = (params) => api.get('/subjects', { params }).then(r => r.data);
+export const createSubject = (data) => api.post('/subjects', data).then(r => r.data);
 
 // ── Marks ───────────────────────────────────────────────────────────────────
 export const getMarks = (params) => api.get('/marks', { params }).then(r => r.data);

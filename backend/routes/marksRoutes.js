@@ -92,6 +92,72 @@ router.post('/examinations', async (req, res, next) => {
 });
 
 // ---------------------------------------------------------------------------
+// POST /api/subjects - Create a new subject
+// ---------------------------------------------------------------------------
+router.post('/subjects', async (req, res, next) => {
+  try {
+    const { subject_name, std, subject_code } = req.body;
+    const max_marks = req.body.max_marks ?? 100;
+    const passing_marks = req.body.passing_marks ?? 35;
+
+    if (!subject_name || !subject_name.trim() || !std || !std.trim()) {
+      return res.status(400).json({
+        error: 'Validation Error',
+        message: 'Subject name and standard are required',
+      });
+    }
+
+    const cleanName = subject_name.trim();
+    const cleanStd = std.trim();
+
+    // Check if subject with same name already exists for this standard
+    const [existing] = await pool.query(
+      'SELECT subject_id FROM subjects WHERE LOWER(TRIM(subject_name)) = LOWER(TRIM(?)) AND std = ?',
+      [cleanName, cleanStd]
+    );
+    if (existing.length > 0) {
+      return res.status(400).json({
+        error: 'Duplicate Subject',
+        message: `Subject "${cleanName}" already exists for standard ${cleanStd}`,
+      });
+    }
+
+    let finalCode = subject_code && subject_code.trim();
+    if (!finalCode) {
+      const prefix = cleanName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase() || 'SUB';
+      const stdCode = cleanStd.replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || 'GEN';
+      finalCode = `${prefix}-${stdCode}`.slice(0, 20);
+    }
+
+    const [result] = await pool.execute(
+      `INSERT INTO subjects (subject_name, std, subject_code, max_marks, passing_marks)
+       VALUES (?, ?, ?, ?, ?)`,
+      [cleanName, cleanStd, finalCode, Number(max_marks) || 100, Number(passing_marks) || 35]
+    );
+
+    res.status(201).json({
+      message: 'Subject created successfully',
+      subject: {
+        subject_id: result.insertId,
+        subject_name: cleanName,
+        std: cleanStd,
+        subject_code: finalCode,
+        max_marks: Number(max_marks) || 100,
+        passing_marks: Number(passing_marks) || 35,
+      },
+    });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {
+      return res.status(400).json({
+        error: 'Duplicate Subject',
+        message: `Subject "${req.body.subject_name}" already exists for standard ${req.body.std}`,
+      });
+    }
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
 // GET /api/subjects  — List subjects
 // ---------------------------------------------------------------------------
 router.get('/subjects', async (req, res, next) => {

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { getExaminations, getMarksGrid, saveMarksGrid } from '../api';
 import AddExamModal from './AddExamModal';
+import AddSubjectModal from './AddSubjectModal';
 
 const STANDARDS = [
   'Jr. KG', 'Sr. KG',
@@ -58,6 +59,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null); // { type: 'success' | 'error', text: '' }
   const [showAddExamModal, setShowAddExamModal] = useState(false);
+  const [showAddSubjectModal, setShowAddSubjectModal] = useState(false);
 
   // Load examinations whenever standard or academicYear changes
   const loadExaminations = useCallback(
@@ -259,6 +261,22 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
     }
   };
 
+  // Add subject modal callback
+  const handleSubjectCreated = (newSubject) => {
+    setShowAddSubjectModal(false);
+    setStatusMessage({
+      type: 'success',
+      text: `Subject "${newSubject.subject_name}" created successfully.`,
+    });
+    setTimeout(() => setStatusMessage(null), 5000);
+    // Refresh grid so the new column appears
+    if (newSubject.std === filters.std) {
+      fetchMarksGrid();
+    } else {
+      setFilters((p) => ({ ...p, std: newSubject.std }));
+    }
+  };
+
   // Computed per-student metrics
   const studentMetrics = useMemo(() => {
     const totalMaxAllSubjects = subjects.reduce((sum, s) => sum + (Number(s.max_marks) || 100), 0);
@@ -346,6 +364,14 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
             className="flex items-center gap-2 px-4 py-2.5 bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20 font-bold text-xs sm:text-sm rounded-xl hover:bg-[#044D3A] hover:text-white transition shadow-2xs cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Exam
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowAddSubjectModal(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20 font-bold text-xs sm:text-sm rounded-xl hover:bg-[#044D3A] hover:text-white transition shadow-2xs cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> Add Subject
           </button>
 
           {/* Top-Right Save All Marks Button */}
@@ -759,6 +785,15 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
           academicYear={academicYear}
           onClose={() => setShowAddExamModal(false)}
           onSuccess={handleExamCreated}
+        />
+      )}
+
+      {/* Add Subject Modal */}
+      {showAddSubjectModal && (
+        <AddSubjectModal
+          defaultStd={filters.std}
+          onClose={() => setShowAddSubjectModal(false)}
+          onSuccess={handleSubjectCreated}
         />
       )}
     </div>

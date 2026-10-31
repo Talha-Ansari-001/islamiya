@@ -600,24 +600,34 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
         </div>
       ) : (
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm m-4 sm:m-6">
-            <table className="w-full text-xs sm:text-sm text-left border-collapse">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm m-2 sm:m-6 overscroll-x-contain">
+            <table className="w-full text-xs sm:text-sm text-left border-separate border-spacing-0">
+              <colgroup>
+                <col className="w-16 min-w-[4rem]" />
+                <col className="w-[180px] sm:w-[200px] min-w-[180px] sm:min-w-[200px]" />
+                {subjects.map((sub) => (
+                  <col key={sub.subject_id} className="min-w-[100px]" />
+                ))}
+                <col className="min-w-[85px]" />
+                <col className="min-w-[80px]" />
+                <col className="min-w-[85px]" />
+              </colgroup>
               <thead>
                 <tr className="bg-[#044D3A] text-white font-semibold">
-  {/* Roll Header - Fixed width w-16 */}
-  <th className="py-3.5 px-3 sticky left-0 bg-[#044D3A] z-20 w-16 text-center border-r border-emerald-800/40">
-    Roll
-  </th>
-  {/* Student Name Header - Offset by left-16 (64px) */}
-  <th className="py-3.5 px-4 sticky left-16 bg-[#044D3A] z-20 min-w-[200px]">
-    Student Name
-  </th>
+                  {/* Roll Header: Fixed width w-16 locked with sticky left-0 */}
+                  <th className="py-3.5 px-3 sticky left-0 z-30 w-16 min-w-[4rem] max-w-[4rem] text-center bg-[#044D3A] text-white font-semibold border-b border-emerald-900/60 border-r border-emerald-800/40">
+                    Roll
+                  </th>
+                  {/* Student Name Header: Left offset matched to w-16 (left-16) with right shadow separator */}
+                  <th className="py-3.5 px-4 sticky left-16 z-30 w-[180px] sm:w-[200px] min-w-[180px] sm:min-w-[200px] bg-[#044D3A] text-white font-semibold border-b border-emerald-900/60 border-r border-emerald-800/60 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.25)]">
+                    Student Name
+                  </th>
 
-                  {/* Dynamic Table Headers based on subjects for selected standard */}
+                  {/* Dynamic Table Headers based on subjects */}
                   {subjects.map((sub) => (
                     <th
                       key={sub.subject_id}
-                      className="py-3.5 px-3 text-center whitespace-nowrap min-w-[100px] border-l border-emerald-800/40"
+                      className="py-3.5 px-3 text-center whitespace-nowrap min-w-[100px] bg-[#044D3A] text-white font-semibold border-b border-emerald-900/60 border-l border-emerald-800/40"
                     >
                       <div className="font-bold text-white text-xs">{sub.subject_name}</div>
                       <div className="text-[10px] font-normal text-emerald-200">
@@ -627,13 +637,13 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
                   ))}
 
                   {/* Summary Columns */}
-                  <th className="py-3.5 px-3.5 text-center bg-[#033c2d] min-w-[85px] border-l border-emerald-800/60">
+                  <th className="py-3.5 px-3.5 text-center bg-[#033c2d] text-white font-semibold min-w-[85px] border-b border-emerald-900/60 border-l border-emerald-800/60">
                     Total
                   </th>
-                  <th className="py-3.5 px-3.5 text-center bg-[#033c2d] min-w-[80px]">
+                  <th className="py-3.5 px-3.5 text-center bg-[#033c2d] text-white font-semibold min-w-[80px] border-b border-emerald-900/60 border-l border-emerald-800/40">
                     %
                   </th>
-                  <th className="py-3.5 px-3.5 text-center bg-[#033c2d] min-w-[85px]">
+                  <th className="py-3.5 px-3.5 text-center bg-[#033c2d] text-white font-semibold min-w-[85px] border-b border-emerald-900/60 border-l border-emerald-800/40">
                     Grade
                   </th>
                 </tr>
@@ -655,13 +665,13 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
                       key={student.student_id}
                       className="hover:bg-emerald-50/20 transition group"
                     >
-                      {/* Sticky Roll No - matched with header w-16 */}
-                      <td className="py-2.5 px-3 text-center font-mono font-bold text-[#044D3A] sticky left-0 bg-white group-hover:bg-slate-50 z-10 w-16 border-r border-slate-100">
+                      {/* Sticky Roll No Cell: Fixed width w-16 locked to left-0 */}
+                      <td className="py-2.5 px-3 text-center font-mono font-bold text-[#044D3A] sticky left-0 z-20 w-16 min-w-[4rem] max-w-[4rem] bg-white group-hover:bg-slate-50 border-b border-slate-100 border-r border-slate-100">
                         #{student.roll_no}
                       </td>
 
-                      {/* Sticky Student Name & GR - matched with header left-16 and min-w-[200px] */}
-                      <td className="py-2.5 px-4 font-bold text-[#1E293B] sticky left-16 bg-white group-hover:bg-slate-50 z-10 min-w-[200px] whitespace-nowrap border-r border-slate-100 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">
+                      {/* Sticky Student Name Cell: Left offset left-16 with clean shadow separator */}
+                      <td className="py-2.5 px-4 font-bold text-[#1E293B] sticky left-16 z-20 w-[180px] sm:w-[200px] min-w-[180px] sm:min-w-[200px] max-w-[220px] sm:max-w-none whitespace-nowrap bg-white group-hover:bg-slate-50 border-b border-slate-100 border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">
                         <div className="truncate">{student.student_name}</div>
                         <div className="text-[10px] font-mono text-slate-400 font-normal">
                           GR: {student.gr_no}
@@ -678,7 +688,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
                         return (
                           <td
                             key={sub.subject_id}
-                            className="py-2 px-2 text-center border-l border-slate-100"
+                            className="py-2 px-2 text-center border-b border-slate-100 border-l border-slate-100 bg-white group-hover:bg-slate-50/50"
                           >
                             <input
                               type="number"
@@ -702,24 +712,24 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
                       })}
 
                       {/* Total Obtained */}
-                      <td className="py-2.5 px-3.5 text-center font-mono font-extrabold text-[#1E293B] bg-slate-50/40 border-l border-slate-200/80">
+                      <td className="py-2.5 px-3.5 text-center font-mono font-extrabold text-[#1E293B] bg-slate-50/70 border-b border-slate-100 border-l border-slate-200/80">
                         <span>{metrics.totalObtained}</span>
                         <span className="text-[10px] text-slate-400 block font-normal">
                           /{metrics.totalMax}
                         </span>
                       </td>
 
-                      {/* Percentage (%) with Red text highlighting for percentages below 40% */}
+                      {/* Percentage */}
                       <td
-                        className={`py-2.5 px-3.5 text-center font-mono font-extrabold bg-slate-50/40 ${
+                        className={`py-2.5 px-3.5 text-center font-mono font-extrabold bg-slate-50/70 border-b border-slate-100 border-l border-slate-100 ${
                           isFailing ? 'text-red-600 font-black' : 'text-emerald-700 font-bold'
                         }`}
                       >
                         {metrics.percentage.toFixed(1)}%
                       </td>
 
-                      {/* Grade Pill Badges with red pill badges for failing grade F */}
-                      <td className="py-2.5 px-3.5 text-center bg-slate-50/40">
+                      {/* Grade Badges */}
+                      <td className="py-2.5 px-3.5 text-center bg-slate-50/70 border-b border-slate-100 border-l border-slate-100">
                         {metrics.grade === 'F' ? (
                           <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-black bg-red-100 text-red-700 border border-red-200 shadow-2xs">
                             F

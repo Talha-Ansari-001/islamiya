@@ -15,6 +15,9 @@ function validateEncryptionKey() {
     console.error('FATAL: ENCRYPTION_KEY environment variable is missing or shorter than 32 characters.');
     process.exit(1);
   }
+  if (key.trim().length > 32) {
+    console.warn('WARN: ENCRYPTION_KEY is longer than 32 characters; only the first 32 characters are used.');
+  }
   return Buffer.from(key.trim().slice(0, 32));
 }
 

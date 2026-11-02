@@ -51,7 +51,14 @@ export function getEligiblePastMonths(referenceDate = new Date()) {
  *     * Updates balance_amount = balance_amount + 50 and total_fee = total_fee + 50
  *     * Sets fine_flags[month] = true in the JSON column
  */
-export async function processLateFees({ force = false, referenceDate = new Date(), academicYear = '2026-2027' } = {}) {
+
+// Academic year runs June to May
+const getCurrentAcademicYear = (d = new Date()) => {
+  const start = d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1;
+  return `${start}-${start + 1}`;
+};
+
+export async function processLateFees({ force = false, referenceDate = new Date(), getCurrentAcademicYear} = {}) {
   const dayOfMonth = referenceDate.getDate();
   if (!force && dayOfMonth < 15) {
     console.log(`[LateFeeCron] Today is day ${dayOfMonth} (< 15). Late fee check skipped.`);

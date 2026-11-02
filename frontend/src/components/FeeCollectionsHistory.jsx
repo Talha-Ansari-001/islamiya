@@ -30,7 +30,7 @@ export default function FeeCollectionsHistory({ academicYear = '2026-2027' }) {
   const [successToast, setSuccessToast] = useState('');
 
   // Filters State
-  const [datePreset, setDatePreset] = useState('this_month'); // today, yesterday, this_week, this_month, custom
+  const [datePreset, setDatePreset] = useState('all_time'); // today, yesterday, this_week, this_month, custom
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [paymentModeFilter, setPaymentModeFilter] = useState('All Modes');
@@ -223,10 +223,11 @@ export default function FeeCollectionsHistory({ academicYear = '2026-2027' }) {
               onChange={(e) => setDatePreset(e.target.value)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] cursor-pointer"
             >
+              <option value="all_time">All Time / Academic Year</option>
+              <option value="this_month">This Month</option>
               <option value="today">Today</option>
               <option value="yesterday">Yesterday</option>
               <option value="this_week">This Week</option>
-              <option value="this_month">This Month</option>
               <option value="custom">Custom Date Range</option>
             </select>
           </div>

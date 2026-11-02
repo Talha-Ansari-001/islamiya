@@ -1906,6 +1906,8 @@ export const getReceiptHistory = async (req, res, next) => {
     } else if (preset === 'custom' && start_date && end_date) {
       query += ` AND DATE(r.created_at) BETWEEN ? AND ?`;
       params.push(start_date, end_date);
+    } else {
+      // 'all_time' or default: No strict date restriction, loads the academic year transactions
     }
 
     // Payment Mode Filter

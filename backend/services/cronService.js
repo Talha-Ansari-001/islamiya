@@ -51,7 +51,7 @@ export function getEligiblePastMonths(referenceDate = new Date()) {
  *     * Updates balance_amount = balance_amount + 50 and total_fee = total_fee + 50
  *     * Sets fine_flags[month] = true in the JSON column
  */
-export async function processLateFees({ force = false, referenceDate = new Date() } = {}) {
+export async function processLateFees({ force = false, referenceDate = new Date(), academicYear = '2026-2027' } = {}) {
   const dayOfMonth = referenceDate.getDate();
   if (!force && dayOfMonth < 15) {
     console.log(`[LateFeeCron] Today is day ${dayOfMonth} (< 15). Late fee check skipped.`);
@@ -72,7 +72,7 @@ export async function processLateFees({ force = false, referenceDate = new Date(
   try {
     await conn.beginTransaction();
 
-    // Query active enrolled students with their fee schedules
+    // Query active enrolled students with their fee schedules for current academic year
     const [schedules] = await conn.query(
       `SELECT
          sfs.id,
@@ -92,7 +92,9 @@ export async function processLateFees({ force = false, referenceDate = new Date(
          ON sfs.student_id = ae.student_id
          AND sfs.academic_year = ae.academic_year
          AND ae.status = 'Active'
-       FOR UPDATE`
+       WHERE sfs.academic_year = ?
+       FOR UPDATE`,
+      [academicYear]
     );
 
     for (const schedule of schedules) {

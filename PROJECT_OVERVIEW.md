@@ -309,8 +309,8 @@ All routes registered under the `/api` prefix in `server.js`.
 | 4 | **`err.message` returned to client in non-production.** The global error handler sends `err.message` when `NODE_ENV !== 'production'`, which can expose SQL errors to clients in staging. | `server.js` | 50–57 |
 | 5 | **Grading logic duplicated in three places.** `marksRoutes.js` (lines 9–18), `exportRoutes.js` (lines 240–249), and `frontend/src/utils/grading.js` each define the same 8-tier scale independently. A grade change must be applied in all three. | `marksRoutes.js`, `exportRoutes.js`, `grading.js` | 9, 240, 1 |
 | 6 | **Late-fee cron excludes `'Promoted'` students.** `cronService.js` joins with `ae.status = 'Active'` only (line 94); students marked Promoted who still have an unpaid balance are skipped. | `cronService.js` | 94 |
-| 7 | **`getReceiptHistory` has no enrollment status filter.** The LEFT JOIN on `academic_enrollments` (line 1874) has no `status` condition, so `ae.std` and `ae.division` can be null or ambiguous for students with multiple enrollment records. | `feeController.js` | 1874 |
-| 8 | **`GET /api/students` has no status filter.** Returns all enrollment rows for the academic year regardless of status. | `studentRoutes.js` | 83 |
 | 9 | **`save-marks` clamps marks to `[0, 100]` regardless of `max_marks`.** Subjects with a different `max_marks` (e.g. 50 or 150) are silently capped at 100. `POST /api/marks/batch` does not clamp at all. | `marksRoutes.js` | 437, 467 |
 | 10 | **Receipt number sequence can collide under concurrent load.** The lock-then-insert approach catches collisions as a `UNIQUE` constraint error rather than retrying with the next sequence number. | `feeController.js` | 1542–1561 |
-| 11 | **No axios interceptors.** `api.js` sets `timeout: 15000` and base headers but registers no request or response interceptors. There is no global token injection or error normalization at the HTTP layer. | `frontend/src/api.js` | 8–12 |
+
+**Notes:**
+- `frontend/src/api.js` sets `timeout: 15000` and default JSON headers, with no custom axios interceptors.

@@ -272,8 +272,26 @@ router.post('/marks/batch', async (req, res, next) => {
       return res.status(400).json({ error: 'exam_id and marks array are required' });
     }
 
+    const subjectIds = [...new Set(marks.map((m) => m.subject_id).filter(Boolean))];
+    const subjectMaxMarks = new Map();
+    if (subjectIds.length > 0) {
+      const [subs] = await pool.query(
+        'SELECT subject_id, max_marks FROM subjects WHERE subject_id IN (?)',
+        [subjectIds]
+      );
+      for (const s of subs) {
+        subjectMaxMarks.set(s.subject_id, s.max_marks != null ? Number(s.max_marks) : 100);
+      }
+    }
+
     // Upsert each mark
     for (const m of marks) {
+      const maxM = subjectMaxMarks.get(m.subject_id) ?? 100;
+      const rawVal = parseFloat(m.marks_obtained) || 0;
+      if (rawVal > maxM) {
+        console.warn('Mark exceeded max_marks: student_id=' + (m.student_id ?? m.enrollment_id) + ', subject_id=' + m.subject_id + ', value=' + m.marks_obtained);
+      }
+      const marksVal = Math.max(0, Math.min(maxM, rawVal));
       await conn.execute(
         `INSERT INTO exam_marks (enrollment_id, exam_id, subject_id, marks_obtained, is_absent)
          VALUES (?, ?, ?, ?, ?)
@@ -281,7 +299,7 @@ router.post('/marks/batch', async (req, res, next) => {
            marks_obtained = VALUES(marks_obtained),
            is_absent = VALUES(is_absent),
            updated_at = CURRENT_TIMESTAMP`,
-        [m.enrollment_id, exam_id, m.subject_id, m.marks_obtained || 0, m.is_absent ? 1 : 0]
+        [m.enrollment_id, exam_id, m.subject_id, marksVal, m.is_absent ? 1 : 0]
       );
     }
 
@@ -432,9 +450,26 @@ router.post('/save-marks', async (req, res, next) => {
 
     await conn.beginTransaction();
 
+    const subjectIds = [...new Set(marksData.map((m) => m.subject_id).filter(Boolean))];
+    const subjectMaxMarks = new Map();
+    if (subjectIds.length > 0) {
+      const [subs] = await pool.query(
+        'SELECT subject_id, max_marks FROM subjects WHERE subject_id IN (?)',
+        [subjectIds]
+      );
+      for (const s of subs) {
+        subjectMaxMarks.set(s.subject_id, s.max_marks != null ? Number(s.max_marks) : 100);
+      }
+    }
+
     // 1. UPSERT into student_marks for each student/subject pair
     for (const item of marksData) {
-      const marksVal = Math.max(0, Math.min(100, parseFloat(item.marks_obtained) || 0));
+      const maxM = subjectMaxMarks.get(item.subject_id) ?? 100;
+      const rawVal = parseFloat(item.marks_obtained) || 0;
+      if (rawVal > maxM) {
+        console.warn('Mark exceeded max_marks: student_id=' + item.student_id + ', subject_id=' + item.subject_id + ', value=' + item.marks_obtained);
+      }
+      const marksVal = Math.max(0, Math.min(maxM, rawVal));
       await conn.execute(
         `INSERT INTO student_marks (student_id, exam_id, subject_id, marks_obtained)
          VALUES (?, ?, ?, ?)
@@ -464,7 +499,8 @@ router.post('/save-marks', async (req, res, next) => {
       for (const item of marksData) {
         const enrollmentId = studentToEnrollment.get(item.student_id);
         if (enrollmentId) {
-          const marksVal = Math.max(0, Math.min(100, parseFloat(item.marks_obtained) || 0));
+          const maxM = subjectMaxMarks.get(item.subject_id) ?? 100;
+          const marksVal = Math.max(0, Math.min(maxM, parseFloat(item.marks_obtained) || 0));
           await conn.execute(
             `INSERT INTO exam_marks (enrollment_id, exam_id, subject_id, marks_obtained, is_absent)
              VALUES (?, ?, ?, ?, 0)

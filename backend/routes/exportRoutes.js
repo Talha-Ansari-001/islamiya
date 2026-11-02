@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import ExcelJS from 'exceljs';
 import pool from '../config/db.js';
+import { getGrade } from '../utils/grading.js';
 
 const router = Router();
 
@@ -236,16 +237,5 @@ router.get('/exports/results', async (req, res, next) => {
     next(err);
   }
 });
-
-function getGrade(pct) {
-  if (pct >= 90) return 'A1';
-  if (pct >= 80) return 'A2';
-  if (pct >= 70) return 'B1';
-  if (pct >= 60) return 'B2';
-  if (pct >= 50) return 'C1';
-  if (pct >= 40) return 'C2';
-  if (pct >= 35) return 'D';
-  return 'F';
-}
 
 export default router;

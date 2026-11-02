@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import {
   GraduationCap,
   Users,
@@ -12,12 +12,12 @@ import {
   Wallet,
   Receipt,
 } from 'lucide-react';
-import Dashboard from './components/Dashboard';
-import StudentDirectory from './components/StudentDirectory';
-import ExportHub from './components/ExportHub';
-import MarksEntry from './components/MarksEntry';
-import FeesManagement from './components/FeesManagement';
-import FeeCollectionsHistory from './components/FeeCollectionsHistory'; // <--- MAKE SURE THIS IS HERE
+const Dashboard = lazy(() => import('./components/Dashboard'));
+const StudentDirectory = lazy(() => import('./components/StudentDirectory'));
+const ExportHub = lazy(() => import('./components/ExportHub'));
+const MarksEntry = lazy(() => import('./components/MarksEntry'));
+const FeesManagement = lazy(() => import('./components/FeesManagement'));
+const FeeCollectionsHistory = lazy(() => import('./components/FeeCollectionsHistory'));
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: Building2, desc: 'School overview & metrics' },
@@ -235,27 +235,29 @@ export default function App() {
 
         {/* ── Main content ──────────────────────────────────────────── */}
         <main className="flex-1 p-3.5 sm:p-6 lg:p-8 min-w-0 max-w-full overflow-x-hidden">
-          {activeTab === 'dashboard' && (
-            <Dashboard
-              academicYear={academicYear}
-              onNavigate={(tab) => setActiveTab(tab)}
-            />
-          )}
-          {activeTab === 'students' && (
-            <StudentDirectory academicYear={academicYear} />
-          )}
-          {activeTab === 'fees' && (
-            <FeesManagement academicYear={academicYear} />
-          )}
-          {activeTab === 'history' && (
-            <FeeCollectionsHistory academicYear={academicYear} />
-          )}
-          {activeTab === 'exports' && (
-            <ExportHub academicYear={academicYear} />
-          )}
-          {activeTab === 'marks' && (
-            <MarksEntry academicYear={academicYear} />
-          )}
+          <Suspense fallback={<div className="flex items-center justify-center h-64 text-slate-400 text-sm">Loading...</div>}>
+            {activeTab === 'dashboard' && (
+              <Dashboard
+                academicYear={academicYear}
+                onNavigate={(tab) => setActiveTab(tab)}
+              />
+            )}
+            {activeTab === 'students' && (
+              <StudentDirectory academicYear={academicYear} />
+            )}
+            {activeTab === 'fees' && (
+              <FeesManagement academicYear={academicYear} />
+            )}
+            {activeTab === 'history' && (
+              <FeeCollectionsHistory academicYear={academicYear} />
+            )}
+            {activeTab === 'exports' && (
+              <ExportHub academicYear={academicYear} />
+            )}
+            {activeTab === 'marks' && (
+              <MarksEntry academicYear={academicYear} />
+            )}
+          </Suspense>
         </main>
       </div>
     </div>

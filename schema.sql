@@ -1,4 +1,4 @@
--- ============================================================================
+﻿-- ============================================================================
 -- H.M.Y. MATRU ENGLISH SCHOOL - DATABASE SCHEMA (MySQL 8.0+)
 -- ============================================================================
 
@@ -232,4 +232,53 @@ CREATE TABLE IF NOT EXISTS fee_receipts (
     FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
     INDEX idx_receipt_student (student_id),
     INDEX idx_receipt_date (payment_date)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 10. STUDENT FEE SCHEDULES (12 Months Installments)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS student_fee_schedules (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    academic_year VARCHAR(20) DEFAULT '2026-2027',
+    june DECIMAL(10,2) DEFAULT 0.00,
+    july DECIMAL(10,2) DEFAULT 0.00,
+    august DECIMAL(10,2) DEFAULT 0.00,
+    september DECIMAL(10,2) DEFAULT 0.00,
+    october DECIMAL(10,2) DEFAULT 0.00,
+    november DECIMAL(10,2) DEFAULT 0.00,
+    december DECIMAL(10,2) DEFAULT 0.00,
+    january DECIMAL(10,2) DEFAULT 0.00,
+    february DECIMAL(10,2) DEFAULT 0.00,
+    march DECIMAL(10,2) DEFAULT 0.00,
+    april DECIMAL(10,2) DEFAULT 0.00,
+    may DECIMAL(10,2) DEFAULT 0.00,
+    fine_flags LONGTEXT DEFAULT NULL,
+    total_fee DECIMAL(10,2) DEFAULT 0.00,
+    compensation DECIMAL(10,2) DEFAULT 0.00,
+    net_payable DECIMAL(10,2) DEFAULT 0.00,
+    paid_amount DECIMAL(10,2) DEFAULT 0.00,
+    balance_amount DECIMAL(10,2) DEFAULT 0.00,
+    remarks VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_student_year_schedule (student_id, academic_year),
+    CONSTRAINT fk_sfs_student FOREIGN KEY (student_id) REFERENCES students (student_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 11. STUDENT MARKS TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS student_marks (
+    mark_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    exam_id INT NOT NULL,
+    subject_id INT NOT NULL,
+    marks_obtained DECIMAL(5,2) DEFAULT 0.00,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_student_exam_subject (student_id, exam_id, subject_id),
+    KEY idx_student_marks_subject (subject_id),
+    CONSTRAINT fk_sm_student FOREIGN KEY (student_id) REFERENCES students (student_id) ON DELETE CASCADE,
+    CONSTRAINT fk_sm_exam FOREIGN KEY (exam_id) REFERENCES examinations (exam_id) ON DELETE CASCADE,
+    CONSTRAINT fk_sm_subject FOREIGN KEY (subject_id) REFERENCES subjects (subject_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

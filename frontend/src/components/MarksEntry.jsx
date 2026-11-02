@@ -14,6 +14,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { getExaminations, getMarksGrid, saveMarksGrid } from '../api';
+import { calculateGrade } from '../utils/grading';
 import AddExamModal from './AddExamModal';
 import AddSubjectModal from './AddSubjectModal';
 
@@ -24,22 +25,6 @@ const STANDARDS = [
 ];
 
 const DIVISIONS = ['Division A', 'Division B', 'Division C', 'Division D'];
-
-/**
- * Grading Scale:
- * 90%+  -> A+
- * 75%+  -> A
- * 60%+  -> B
- * 40%+  -> C
- * < 40% -> F
- */
-export function calculateGrade(pct) {
-  if (pct >= 90) return 'A+';
-  if (pct >= 75) return 'A';
-  if (pct >= 60) return 'B';
-  if (pct >= 40) return 'C';
-  return 'F';
-}
 
 export default function MarksEntry({ academicYear = '2026-2027' }) {
   const [exams, setExams] = useState([]);
@@ -172,8 +157,8 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
     const num = parseFloat(rawValue);
     if (isNaN(num)) return;
 
-    // Enforce score constraints: min 0 and max 100
-    const clamped = Math.max(0, Math.min(100, num));
+    const sub = subjects.find((s) => s.subject_id === subjectId);
+    const clamped = Math.max(0, Math.min(sub?.max_marks || 100, num));
     setMarksMap((prev) => ({ ...prev, [key]: clamped }));
   };
 
@@ -205,7 +190,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
           marksData.push({
             student_id: student.student_id,
             subject_id: sub.subject_id,
-            marks_obtained: Math.max(0, Math.min(100, val)),
+            marks_obtained: Math.max(0, Math.min(sub.max_marks || 100, val)),
           });
         }
       }

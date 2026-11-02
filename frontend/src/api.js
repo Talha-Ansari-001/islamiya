@@ -8,6 +8,7 @@ const CLEAN_BASE_URL = RAW_BASE_URL.replace(/\/+$/, ''); // Remove trailing slas
 const api = axios.create({
   baseURL: `${CLEAN_BASE_URL}/api`,
   headers: { 'Content-Type': 'application/json' },
+  timeout: 15000,
 });
 
 // ── Students ────────────────────────────────────────────────────────────────

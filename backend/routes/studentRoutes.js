@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import crypto from 'crypto';
 import pool from '../config/db.js';
 
@@ -8,8 +8,18 @@ const router = Router();
 // Encryption & Masking helpers for Aadhaar (AES-256-CBC)
 // ---------------------------------------------------------------------------
 const ALGO = 'aes-256-cbc';
-const getSecretKey = () =>
-  Buffer.from((process.env.ENCRYPTION_KEY || 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6').padEnd(32, '0').slice(0, 32));
+
+function validateEncryptionKey() {
+  const key = process.env.ENCRYPTION_KEY;
+  if (!key || typeof key !== 'string' || key.trim().length < 32) {
+    console.error('FATAL: ENCRYPTION_KEY environment variable is missing or shorter than 32 characters.');
+    process.exit(1);
+  }
+  return Buffer.from(key.trim().slice(0, 32));
+}
+
+const SECRET_KEY = validateEncryptionKey();
+const getSecretKey = () => SECRET_KEY;
 
 function encryptAadhaar(plainText) {
   if (!plainText || !plainText.trim()) return null;
@@ -383,8 +393,29 @@ router.put('/students/:id', async (req, res, next) => {
 // ---------------------------------------------------------------------------
 router.delete('/students/:id', async (req, res, next) => {
   try {
-    const studentId = req.params.id;
-    await pool.query('DELETE FROM students WHERE student_id = ?', [studentId]);
+    const studentId = parseInt(req.params.id, 10);
+    if (!studentId || Number.isNaN(studentId) || studentId <= 0) {
+      return res.status(400).json({ error: 'Valid student ID is required' });
+    }
+
+    // Check for existing financial receipts to preserve audit integrity
+    const [receipts] = await pool.query(
+      'SELECT receipt_id, receipt_no FROM fee_receipts WHERE student_id = ? LIMIT 1',
+      [studentId]
+    );
+
+    if (receipts.length > 0) {
+      return res.status(409).json({
+        error: 'Deletion Blocked',
+        message: `Cannot delete student because financial payment receipts (e.g. ${receipts[0].receipt_no}) exist. Archive the student enrollment instead.`,
+      });
+    }
+
+    const [result] = await pool.query('DELETE FROM students WHERE student_id = ?', [studentId]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Student not found' });
+    }
+
     res.json({ message: 'Student record deleted successfully' });
   } catch (err) {
     next(err);

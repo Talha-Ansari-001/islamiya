@@ -1,7 +1,7 @@
 # PROJECT_OVERVIEW.md — H.M.Y. Matru English School ERP
 
 > **Purpose:** Ground-truth context document for AI agents.  
-> Every statement below was verified against actual source code in this session.  
+> Checked against the code in this session.  
 > When a fact could not be confirmed from code it is marked **(verify)**.
 
 ---
@@ -10,16 +10,18 @@
 
 | Field | Value |
 |---|---|
-| Agency / author | Quantify Infotech *(verify — not in any code file; check with user)* |
+| Agency / author | Quantify Infotech |
 | School | H.M.Y. Matru English School, Hafiz Nagar, Diwan Shah, Narpoli, Bhiwandi |
 | Purpose | School ERP: student records, fee collection, marks entry, Excel exports |
 | Backend stack | Node.js (ESM, `"type":"module"`), Express 4, mysql2 3, node-cron 4, ExcelJS 4, multer 2, dotenv 16 |
 | Frontend stack | React 19, Vite 6, Tailwind CSS 4, Axios 1.7, lucide-react 0.468 |
 | Backend dev port | 5000 (`process.env.PORT \|\| 5000`, `server.js` line 14) |
 | Frontend dev port | Vite default 5173; Vite proxy forwards `/api` and `/uploads` to `http://localhost:5000` |
-| Dev OS / shell | Windows / PowerShell (`&&` is NOT a valid separator — use `;`) |
+| Dev OS / shell | Windows. User runs cmd.exe; the agent's own shell may be PowerShell (use `;` there) |
 | Dev command (backend) | `node --watch server.js` |
 | Dev command (frontend) | `vite` |
+
+Academic year 2025-2026 data (enrollments one class lower, fee schedules) was created by a one-off SQL script for testing, not by the app. Treat it as sample data.
 
 ---
 

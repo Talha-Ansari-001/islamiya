@@ -49,6 +49,8 @@ D:\Projects\Islamiya\
 │   │   └── uploadRoutes.js         # /api/students/upload-photo, DELETE — photo file handling via multer
 │   ├── services/
 │   │   └── cronService.js          # Late-fee cron (node-cron, 00:05 daily, Rs.50/month/student)
+│   ├── utils/
+│   │   └── grading.js              # Unified backend grading helper (getGrade returns A1..F)
 │   └── public/
 │       └── uploads/student_photos/ # Static photo storage; served at /uploads/student_photos/
 │
@@ -185,9 +187,9 @@ Runs in a transaction (`feeController.js` lines 1940–2022):
 
 ## 4. Marks Module Rules
 
-- **Grading is duplicated** (known gap — see §7): the 8-tier scale (A1/A2/B1/B2/C1/C2/D/F) exists independently in `marksRoutes.js` (lines 9–18), `exportRoutes.js` (lines 240–249), and `frontend/src/utils/grading.js` (entire file).
+- **Grading**: Backend grading logic is unified in `backend/utils/grading.js` (used by `marksRoutes.js` and `exportRoutes.js`). Frontend uses `frontend/src/utils/grading.js` (imported by `MarksEntry.jsx`). Both implement the identical 8-tier scale (A1..F).
 - `MarksEntry.jsx` imports `calculateGrade` from `frontend/src/utils/grading.js` (line 17) for live client-side display.
-- **Dynamic max marks**: `subjects.max_marks` is stored per subject in the `subjects` table; the marks grid reads and displays it per column.
+- **Dynamic max marks**: `subjects.max_marks` is stored per subject in the `subjects` table; the marks grid reads and displays it per column. Both `save-marks` and `marks/batch` clamp marks to each subject's `max_marks`.
 - **Sticky columns**: Roll No column is `sticky left-0` and Student Name column is `sticky left-16` in the marks grid (`MarksEntry.jsx` lines 603, 607, 654, 659).
 - **Year scoping**: All marks queries accept `academic_year` as a parameter; exams are scoped by `std` and `academic_year`.
 
@@ -304,13 +306,12 @@ All routes registered under the `/api` prefix in `server.js`.
 | # | Gap | File | Line(s) |
 |---|---|---|---|
 | 1 | **No authentication middleware.** `server.js` registers zero auth middleware. `req.user` is referenced in `studentRoutes.js` to gate Aadhaar decryption for admin, but nothing ever sets `req.user` — the admin branch is dead code. Planned roles: Account (fees), Teacher (marks + students), Admin (everything). Do not add login unless asked. | `server.js` | 1–63 |
-| 2 | **AES key: server exits on missing key (correct); silent truncation if key > 32 chars.** `validateEncryptionKey()` calls `process.exit(1)` when key is absent or shorter than 32 characters. Only the first 32 characters are used (`key.trim().slice(0,32)`); excess characters are silently discarded. | `studentRoutes.js` | 12–21 |
-| 3 | **SSL `rejectUnauthorized` not set in development.** In dev, `ssl: false` — no TLS. Risky if dev connects to a remote database. | `config/db.js` | 13–16 |
-| 4 | **`err.message` returned to client in non-production.** The global error handler sends `err.message` when `NODE_ENV !== 'production'`, which can expose SQL errors to clients in staging. | `server.js` | 50–57 |
-| 5 | **Grading logic duplicated in three places.** `marksRoutes.js` (lines 9–18), `exportRoutes.js` (lines 240–249), and `frontend/src/utils/grading.js` each define the same 8-tier scale independently. A grade change must be applied in all three. | `marksRoutes.js`, `exportRoutes.js`, `grading.js` | 9, 240, 1 |
-| 6 | **Late-fee cron excludes `'Promoted'` students.** `cronService.js` joins with `ae.status = 'Active'` only (line 94); students marked Promoted who still have an unpaid balance are skipped. | `cronService.js` | 94 |
-| 9 | **`save-marks` clamps marks to `[0, 100]` regardless of `max_marks`.** Subjects with a different `max_marks` (e.g. 50 or 150) are silently capped at 100. `POST /api/marks/batch` does not clamp at all. | `marksRoutes.js` | 437, 467 |
-| 10 | **Receipt number sequence can collide under concurrent load.** The lock-then-insert approach catches collisions as a `UNIQUE` constraint error rather than retrying with the next sequence number. | `feeController.js` | 1542–1561 |
+| 2 | **SSL `rejectUnauthorized` not set in development.** In dev, `ssl: false` — no TLS. Risky if dev connects to a remote database. | `config/db.js` | 13–16 |
+| 3 | **`err.message` returned to client in non-production.** The global error handler sends `err.message` when `NODE_ENV !== 'production'`, which can expose SQL errors to clients in staging. | `server.js` | 50–57 |
 
 **Notes:**
 - `frontend/src/api.js` sets `timeout: 15000` and default JSON headers, with no custom axios interceptors.
+- AES key handling in `backend/routes/studentRoutes.js` emits a warning if `ENCRYPTION_KEY` exceeds 32 characters (only the first 32 characters are used).
+- Subject `max_marks` bounding is enforced in `backend/routes/marksRoutes.js` (`POST /api/save-marks` and `POST /api/marks/batch`).
+- Receipt number collision retry (up to 3 attempts on `ER_DUP_ENTRY`) is handled in `backend/controllers/feeController.js`.
+- Late-fee cron is restricted to the current academic year in `backend/services/cronService.js`.

@@ -1538,51 +1538,68 @@ export const collectFeePayment = async (req, res, next) => {
       ? 'Previous Year Dues'
       : formatPaymentPeriod(computedMonthsPaid);
 
-    // Generate receipt_no under row lock
-    const [lastReceipts] = await conn.query(
-      `SELECT receipt_no FROM fee_receipts
-       WHERE receipt_no LIKE ? OR receipt_no LIKE ?
-       ORDER BY receipt_id DESC
-       LIMIT 1
-       FOR UPDATE`,
-      [`%${yearPrefix}-%`, `${yearPrefix}-%`]
-    );
+    // Generate receipt_no under row lock with retry on duplicate key (ER_DUP_ENTRY / 1062)
+    let receiptResult = null;
+    let receipt_no = null;
+    const maxAttempts = 3;
 
-    let nextSeq = 1;
-    if (lastReceipts.length > 0) {
-      const lastNo = lastReceipts[0].receipt_no;
-      const parts = lastNo.split('-');
-      const num = parseInt(parts[parts.length - 1], 10);
-      if (!Number.isNaN(num) && num > 0) {
-        nextSeq = num + 1;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const [lastReceipts] = await conn.query(
+        `SELECT receipt_no FROM fee_receipts
+         WHERE receipt_no LIKE ? OR receipt_no LIKE ?
+         ORDER BY receipt_id DESC
+         LIMIT 1
+         FOR UPDATE`,
+        [`%${yearPrefix}-%`, `${yearPrefix}-%`]
+      );
+
+      let nextSeq = 1;
+      if (lastReceipts.length > 0) {
+        const lastNo = lastReceipts[0].receipt_no;
+        const parts = lastNo.split('-');
+        const num = parseInt(parts[parts.length - 1], 10);
+        if (!Number.isNaN(num) && num > 0) {
+          nextSeq = num + 1;
+        }
+      }
+
+      receipt_no = `HMY-RCP-${yearPrefix}-${String(nextSeq).padStart(4, '0')}`;
+
+      try {
+        const [insertRes] = await conn.execute(
+          `INSERT INTO fee_receipts
+            (receipt_no, student_id, payment_date, months_paid, amount_paid, previous_balance, remaining_balance, payment_mode, remarks,
+             academic_year, previous_year_balance, previous_year_paid, previous_year_remaining, previous_year_label, arrears_allocations)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            receipt_no,
+            studentId,
+            normalizedDate,
+            JSON.stringify(computedMonthsPaid),
+            totalReceived,
+            previous_balance,
+            new_balance_amount,
+            normalizedMode,
+            remarks ? String(remarks).trim().slice(0, 255) : null,
+            year,
+            previousYearBalance,
+            parsedPrevPaid,
+            previousYearRemaining,
+            previousYearLabel,
+            arrearsAllocations.length > 0 ? JSON.stringify(arrearsAllocations) : null,
+          ]
+        );
+        receiptResult = insertRes;
+        break;
+      } catch (insertErr) {
+        const isDup = insertErr.errno === 1062 || insertErr.code === 'ER_DUP_ENTRY';
+        if (isDup && attempt < maxAttempts) {
+          console.warn(`Receipt number collision on ${receipt_no} (attempt ${attempt}/${maxAttempts}). Retrying with next sequence...`);
+          continue;
+        }
+        throw insertErr;
       }
     }
-
-    const receipt_no = `HMY-RCP-${yearPrefix}-${String(nextSeq).padStart(4, '0')}`;
-
-    const [receiptResult] = await conn.execute(
-      `INSERT INTO fee_receipts
-        (receipt_no, student_id, payment_date, months_paid, amount_paid, previous_balance, remaining_balance, payment_mode, remarks,
-         academic_year, previous_year_balance, previous_year_paid, previous_year_remaining, previous_year_label, arrears_allocations)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        receipt_no,
-        studentId,
-        normalizedDate,
-        JSON.stringify(computedMonthsPaid),
-        totalReceived,
-        previous_balance,
-        new_balance_amount,
-        normalizedMode,
-        remarks ? String(remarks).trim().slice(0, 255) : null,
-        year,
-        previousYearBalance,
-        parsedPrevPaid,
-        previousYearRemaining,
-        previousYearLabel,
-        arrearsAllocations.length > 0 ? JSON.stringify(arrearsAllocations) : null,
-      ]
-    );
 
     // Update student_fee_schedules with new settled amounts
     await conn.execute(

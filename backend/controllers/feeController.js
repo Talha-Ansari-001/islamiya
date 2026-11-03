@@ -1055,6 +1055,9 @@ export const getStudentsByClass = async (req, res, next) => {
         s.student_id,
         s.gr_no,
         TRIM(CONCAT(s.first_name, ' ', COALESCE(CONCAT(s.middle_name, ' '), ''), s.last_name)) AS full_name,
+        s.dob,
+        s.birth_place,
+        COALESCE(NULLIF(s.caste, ''), 'General') AS caste,
         ae.roll_no,
         ae.std,
         ae.division
@@ -1085,6 +1088,9 @@ export const getStudentsByClass = async (req, res, next) => {
         roll_no: r.roll_no,
         std: r.std,
         div_name: formattedDiv,
+        dob: r.dob,
+        birth_place: r.birth_place,
+        caste: r.caste, // Already defaulted to 'General' by SQL
       };
     });
 
@@ -1093,7 +1099,6 @@ export const getStudentsByClass = async (req, res, next) => {
     next(err);
   }
 };
-
 /**
  * GET /api/fees/student-ledger/:student_id
  * Returns the student's 12-month schedule record from student_fee_schedules

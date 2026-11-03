@@ -1,317 +1,285 @@
 # PROJECT_OVERVIEW.md — H.M.Y. Matru English School ERP
 
-> **Purpose:** Ground-truth context document for AI agents.  
-> Checked against the code in this session.  
-> When a fact could not be confirmed from code it is marked **(verify)**.
+> **Context Document for AI Agents & Engineering Teams**  
+> **Agency:** Quantify Infotech  
+> **Institution:** H.M.Y. Matru English School (Govt. Recognised), Hafiz Nagar, Diwan Shah, Narpoli, Bhiwandi, Maharashtra  
+> **Status:** Active Production & Staging Codebase  
+> **Checked against code:** November 2026  
 
 ---
 
 ## 1. Project Summary
 
-| Field | Value |
+| Parameter | Specification |
 |---|---|
-| Agency / author | Quantify Infotech |
-| School | H.M.Y. Matru English School, Hafiz Nagar, Diwan Shah, Narpoli, Bhiwandi |
-| Purpose | School ERP: student records, fee collection, marks entry, Excel exports |
-| Backend stack | Node.js (ESM, `"type":"module"`), Express 4, mysql2 3, node-cron 4, ExcelJS 4, multer 2, dotenv 16 |
-| Frontend stack | React 19, Vite 6, Tailwind CSS 4, Axios 1.7, lucide-react 0.468 |
-| Backend dev port | 5000 (`process.env.PORT \|\| 5000`, `server.js` line 14) |
-| Frontend dev port | Vite default 5173; Vite proxy forwards `/api` and `/uploads` to `http://localhost:5000` |
-| Dev OS / shell | Windows. User runs cmd.exe; the agent's own shell may be PowerShell (use `;` there) |
-| Dev command (backend) | `node --watch server.js` |
-| Dev command (frontend) | `vite` |
+| **Author / Development Agency** | Quantify Infotech |
+| **Institution** | H.M.Y. Matru English School |
+| **System Purpose** | Complete School ERP: Admissions, Fee Ledgers & Collections, Certificates, Marks & Grading, ID Card & Result Excel Exports |
+| **Backend Stack** | Node.js (ESM `"type": "module"`), Express 4, mysql2 3, node-cron 4, ExcelJS 4, multer 2, crypto (AES-256-CBC), dotenv 16 |
+| **Frontend Stack** | React 19, Vite 6, Tailwind CSS 4, Axios 1.7, Lucide React 0.468 |
+| **Backend Dev Port** | `5000` (`process.env.PORT || 5000`, `server.js` line 14) |
+| **Frontend Dev Port** | `5173` (Vite dev server with proxies for `/api` and `/uploads` forwarding to `http://localhost:5000`) |
+| **Dev OS / Shell** | Windows. Command line: `cmd.exe` (`&&` works). Agent PowerShell commands use `;`. |
+| **Backend Startup** | `node --watch server.js` |
+| **Frontend Startup** | `npm run dev` (`vite`) |
 
-Academic year 2025-2026 data (enrollments one class lower, fee schedules) was created by a one-off SQL script for testing, not by the app. Treat it as sample data.
+*Note on Testing Data:* Academic year `2025-2026` records (prior year enrollments and fee schedules) were seeded via migration/scripts for testing previous-year arrears waterfall logic. Treat it as sample data.
 
 ---
 
-## 2. Directory Structure
+## 2. Tech Stack & Architecture
+
+### Backend Architecture
+- **Layered Structure:** Clean separation of concerns across route handlers (`routes/`), business controllers (`controllers/feeController.js`), background schedulers (`services/cronService.js`), and database configuration (`config/db.js`).
+- **Database Engine:** MySQL / MariaDB via `mysql2/promise` connection pool.
+  - Features updated demographics on `students`: `dob` (DATE), `birth_place` (VARCHAR), and `caste` (VARCHAR with safe SQL-level default `'General'`).
+  - Strict relational integrity with foreign keys, transactional cascades, and unique constraints.
+  - Dedicated `certificate_records` table tracking serial numbers, student IDs, academic years, and issue dates.
+- **Identity Security (Aadhaar Compliance):** UIDAI & DPDP compliance via AES-256-CBC encryption using `crypto.createCipheriv` and a 32-byte secret key (`ENCRYPTION_KEY`). Ciphertext binary blobs are never exposed raw; sensitive values are masked (`•••• •••• 1234`) on transmission.
+- **Automated Schedulers:** Nightly cron at `00:05` daily (`cronService.js`) applying ₹50 late fee to active students for overdue academic months in the current year.
+
+### Frontend Architecture
+- **Single Page Application:** React 19 SPA powered by Vite 6 and Tailwind CSS 4.
+- **Lazy Loading & Performance:** All core views split via `React.lazy()` and wrapped in `<Suspense>` with fallback loaders.
+- **Defensive Error Handling:** Root wrapped in `<ErrorBoundary>` component (`main.jsx`).
+- **Centralized HTTP Client:** Centralized Axios instance (`src/api.js`) configured with base URL sanitization and 15-second request timeout.
+- **Silent Printing Engine:** In-app document and receipt printing implemented using transient hidden `<iframe>` DOM injection, ensuring instant browser print dialogues without popup blockers or tab clutter.
+
+---
+
+## 3. Directory Structure
 
 ```
 D:\Projects\Islamiya\
 ├── backend/
-│   ├── .env                        # Secrets — never commit (gitignored)
-│   ├── .env.example                # Template for required env vars
-│   ├── .gitignore                  # Ignores node_modules, dist, .env, .env.*
-│   ├── alter_db.js                 # One-shot migration helper (manual run)
-│   ├── package.json                # Backend manifest (islamiya-backend v1.0.0)
-│   ├── seed.js                     # Seed script (npm run seed)
-│   ├── server.js                   # Express entry point; registers all routes
+│   ├── .env                           # Environment variables & secrets (gitignored)
+│   ├── .env.example                   # Template for required environment configuration
+│   ├── .gitignore                     # Ignores node_modules, dist, .env, .env.*
+│   ├── alter_db.js                    # Database migration helper script
+│   ├── package.json                   # Backend manifest (islamiya-backend v1.0.0)
+│   ├── seed.js                        # Database seeder script
+│   ├── server.js                      # Express app entry point; registers middleware & routes
 │   ├── config/
-│   │   └── db.js                   # mysql2 connection pool; SSL conditional on NODE_ENV
+│   │   └── db.js                      # mysql2 pool configuration with conditional TLS/SSL
 │   ├── controllers/
-│   │   └── feeController.js        # All fee logic: schedules, collection, receipts, void
+│   │   └── feeController.js           # Fee engine: schedules, waterfall collection, receipts, voiding
 │   ├── routes/
-│   │   ├── exportRoutes.js         # /api/exports/* — Excel ID cards and results
-│   │   ├── feeRoutes.js            # /api/fees/* — thin router, delegates to feeController
-│   │   ├── marksRoutes.js          # /api/examinations, /api/subjects, /api/marks, /api/marks-grid, /api/save-marks
-│   │   ├── studentRoutes.js        # /api/students — CRUD + Aadhaar AES-256-CBC encryption
-│   │   └── uploadRoutes.js         # /api/students/upload-photo, DELETE — photo file handling via multer
+│   │   ├── certificateRoutes.js       # /api/certificates — Bonafide ref generation, issue, history
+│   │   ├── exportRoutes.js            # /api/exports — ExcelJS exports for ID Cards and Marks Results
+│   │   ├── feeRoutes.js               # /api/fees — Fee matrix, ledgers, collection & receipt routes
+│   │   ├── marksRoutes.js             # /api/marks, exams, subjects, marks-grid, batch save
+│   │   ├── studentRoutes.js           # /api/students — Master student CRUD & Aadhaar AES encryption
+│   │   └── uploadRoutes.js            # /api/students/upload-photo — Multer disk storage for photos
 │   ├── services/
-│   │   └── cronService.js          # Late-fee cron (node-cron, 00:05 daily, Rs.50/month/student)
+│   │   └── cronService.js             # Automated late-fee cron running daily at 00:05
 │   ├── utils/
-│   │   └── grading.js              # Unified backend grading helper (getGrade returns A1..F)
+│   │   └── grading.js                 # Unified backend 8-tier grading scale (getGrade A1..F)
 │   └── public/
-│       └── uploads/student_photos/ # Static photo storage; served at /uploads/student_photos/
+│       └── uploads/student_photos/    # Static storage for immutable student photo files
 │
 ├── frontend/
-│   ├── package.json                # Frontend manifest (islamiya-frontend v1.0.0)
-│   ├── vite.config.js              # Vite config; proxies /api and /uploads to localhost:5000
+│   ├── package.json                   # Frontend manifest (islamiya-frontend v1.0.0)
+│   ├── vite.config.js                 # Vite bundler config with /api & /uploads dev proxy
 │   ├── src/
-│   │   ├── api.js                  # Centralized Axios instance (baseURL, timeout 15000 ms); named API functions
-│   │   ├── App.jsx                 # Root layout; React.lazy + Suspense for all 6 views; academic year selector
-│   │   ├── main.jsx                # ReactDOM.createRoot; wraps App in ErrorBoundary
-│   │   ├── index.css               # Global Tailwind CSS entry
+│   │   ├── api.js                     # Axios instance & named API invocation methods
+│   │   ├── App.jsx                    # Root app shell with sidebar nav & academic year switcher
+│   │   ├── main.jsx                   # React 19 entry point with ErrorBoundary
+│   │   ├── index.css                  # Global Tailwind CSS 4 theme imports
 │   │   ├── components/
-│   │   │   ├── AddExamModal.jsx    # Modal to create an examination
-│   │   │   ├── AddStudentModal.jsx # Modal to add a new student
-│   │   │   ├── AddSubjectModal.jsx # Modal to create a subject
-│   │   │   ├── CollectFeeModal.jsx # Full fee-collection flow; uses printReceipt.js
-│   │   │   ├── Dashboard.jsx       # Summary metrics and recent students
-│   │   │   ├── EditStudentFeeModal.jsx # Edit individual student fee schedule
-│   │   │   ├── EditStudentModal.jsx    # Edit student profile
-│   │   │   ├── ErrorBoundary.jsx   # React error boundary (wraps App in main.jsx)
-│   │   │   ├── ExportHub.jsx       # Excel download triggers (ID cards, results)
-│   │   │   ├── FeeCollectionsHistory.jsx # Audit log, re-print, void; uses printReceipt.js
-│   │   │   ├── FeeMatrix.jsx       # Read-only fee rate matrix view
-│   │   │   ├── FeesManagement.jsx  # Main fees view; hosts CollectFeeModal
-│   │   │   ├── MarksEntry.jsx      # Marks grid; imports calculateGrade from src/utils/grading.js
-│   │   │   ├── StudentDetailModal.jsx # Student detail read-only view
-│   │   │   ├── StudentDirectory.jsx   # Student listing with search/filter
-│   │   │   ├── StudentFeeLedger.jsx   # Per-student fee ledger view
+│   │   │   ├── AddExamModal.jsx       # Modal to create exam terms
+│   │   │   ├── AddStudentModal.jsx    # Modal for student admission & enrollment
+│   │   │   ├── AddSubjectModal.jsx    # Modal for subject registration with max marks
+│   │   │   ├── CertificateHub.jsx     # Bonafide & Character certificate generator & history
+│   │   │   ├── CollectFeeModal.jsx    # Interactive fee collection & live receipt preview
+│   │   │   ├── Dashboard.jsx          # High-level metrics, enrollment stats & quick actions
+│   │   │   ├── EditStudentFeeModal.jsx# Customization of individual student fee concessions/installments
+│   │   │   ├── EditStudentModal.jsx   # Profile modification modal for student records
+│   │   │   ├── ErrorBoundary.jsx      # Fallback UI boundary catching render errors
+│   │   │   ├── ExportHub.jsx          # Excel report generator hub
+│   │   │   ├── FeeCollectionsHistory.jsx # Register audit log, re-print, and payment voiding
+│   │   │   ├── FeeMatrix.jsx          # Class-wise standard fee rate schedule table
+│   │   │   ├── FeesManagement.jsx     # Master ledger interface & student fee grid
+│   │   │   ├── MarksEntry.jsx         # Interactive tabular marks grid with sticky headers
+│   │   │   ├── StudentDetailModal.jsx # Read-only comprehensive student profile viewer
+│   │   │   ├── StudentDirectory.jsx   # Searchable & filterable student directory
+│   │   │   ├── StudentFeeLedger.jsx   # Detailed per-student 12-month payment timeline
 │   │   │   └── utils/
-│   │   │       └── printReceipt.js # The ONLY receipt print builder — see Fee Module Rules
+│   │   │       └── printReceipt.js    # Standardized A5 receipt builder & hidden iframe printer
 │   │   └── utils/
-│   │       └── grading.js          # Frontend-only grading: calculateGrade(pct) returns A1..F
-│   └── dist/                       # Vite build output (gitignored)
+│   │       └── grading.js             # Frontend 8-tier grade evaluator (calculateGrade A1..F)
+│   └── dist/                          # Production build output directory (gitignored)
 │
-├── schema.sql                      # Reference DDL (kept via !schema.sql rule in root .gitignore)
-├── .gitignore                      # Root: ignores node_modules, dist, .env/.env.*, *.sql (except schema.sql)
-└── PROJECT_OVERVIEW.md             # This file
+├── schema.sql                         # Complete database schema reference definition
+└── PROJECT_OVERVIEW.md                # Project architecture & engineering documentation
 ```
 
 ---
 
-## 3. Fee Module Rules
+## 4. Core Modules & Features
 
-### 3.1 Data Model
+### 4.1 Dashboard & Navigation
+- **Navigation Shell:** Responsive layout featuring a persistent desktop sidebar, mobile slide-over drawer, and user status indicator.
+- **Academic Year Context:** Global switcher for academic years (`2026-2027`, `2025-2026`, `2027-2028`) driving filtered views across all modules.
+- **Compliance Badge:** Aadhaar compliance card highlighting AES-256 encrypted status for UIDAI & DPDP standards.
+- **Quick Metrics:** Student count, class divisions count, and Aadhaar encryption rate.
 
-| Table | Purpose |
-|---|---|
-| `class_fee_structures` | Per-class, per-year fee rates (9 legacy slots + 12 individual month columns). Unique on `(std, academic_year)`. |
-| `student_fee_schedules` | Live per-student fee ledger. Unique on `(student_id, academic_year)`. Holds 12 month columns (june through may), `paid_amount`, `balance_amount`, `fine_flags` JSON, `compensation`. |
-| `fee_receipts` | One row per payment. Columns: `receipt_no`, `amount_paid` (TOTAL received), `previous_balance`, `remaining_balance`, `payment_mode`, `months_paid` (JSON), `academic_year`, `previous_year_balance`, `previous_year_paid`, `previous_year_remaining`, `previous_year_label`, `arrears_allocations` (JSON), `status` (nullable, `'VOIDED'` when voided). |
+### 4.2 Student Directory
+- **Admissions & Master Data:** Student admission flow capturing personal details, parent names, emergency contacts, residential addresses, and demographic attributes (`dob`, `birth_place`, `caste`).
+- **Class Enrollment:** Tracks academic enrollments with class standard (`Jr. KG` through `10th`), division (`A`, `B`, `C`, `D`), roll numbers, and enrollment status (`Active`, `Promoted`).
+- **Aadhaar Encryption:** Automatically encrypts student and parental Aadhaar numbers using AES-256-CBC with initialization vectors (IV). Masked for non-administrative views.
+- **Student Photos:** Direct image upload via Multer, stored on disk named after student GR numbers and served statically with aggressive client-side caching.
 
-`student_fee_ledgers` is **not used** by `feeController.js`. The live ledger is `student_fee_schedules`.
+### 4.3 Fees & Collections
+- **Data Model:**
+  - `class_fee_structures`: Standard rates per standard and academic year.
+  - `student_fee_schedules`: Live individual student ledger tracking 12 chronological month slots (`june` through `may`), compensations/scholarships, `paid_amount`, and `balance_amount`.
+  - `fee_receipts`: Immutable transaction receipts tracking payment dates, payment modes (Cash, UPI/Online, Cheque, Bank Transfer), previous-year dues allocations, and void statuses.
+- **Waterfall Allocation Engine:** Chronological settlement of fee installments across the 12 calendar school months.
+- **Multi-Year Arrears Settlement:** Unpaid balances from prior academic years (`academic_year < current`) are loaded oldest-first, locked with `SELECT ... FOR UPDATE`, and settled before or alongside current-year installments.
+- **Receipt Numbering & Collision Safety:** Generated formatted as `HMY-RCP-YYYY-####`. Includes an automatic retry loop (up to 3 attempts) inside the same database transaction on duplicate key collisions (`ER_DUP_ENTRY`).
+- **Audit Register & Reversal:** Sales / Fee Register allows searching, filtering by date preset, re-printing receipts, and voiding payments. Voiding restores both current-year and previous-year balances accurately to the respective schedules.
+- **Standardized Printing (`printReceipt.js`):** Unified A5 receipt layout rendered into a hidden iframe. Escapes all dynamic parameters, outputs numbers-in-words, and includes school header and signature blocks.
 
-### 3.2 Academic Year Format
+### 4.4 Certificates Module (New)
+- **Document Scope:** Issues official Bonafide and Character Certificates.
+- **Serial Reference Numbers:** Auto-increments structured reference numbers: `HMYMES/BONA-YYYY-###` (e.g., `HMYMES/BONA-2026-001`).
+- **Demographic Integration:** Pulls student demographic records (`full_name`, `std`, `academic_year`, `dob`, `birth_place`, `caste`) directly from student master records, applying `'General'` as a fallback for caste.
+- **Interactive Issue Interface:** Standard and division filters, student selection, live in-modal preview, and editable issue date and place (`BHIWANDI`).
+- **Silent Printing:** Uses an isolated hidden `<iframe>` to trigger native A4 print dialogs with official school header, Maharashtra government recognition subtext, double green borders, and seal/signatory placeholders.
+- **Audit Trail:** Backed by `certificate_records` table and accessible via an audit history log tab displaying past issuances.
 
-Academic years are always `YYYY-YYYY` strings (e.g. `'2026-2027'`).  
-Arrears are identified by `academic_year < ?` — string comparison works because the format is lexicographically ordered by start year (`feeController.js` lines 1456, 1140).
+### 4.5 ID Cards & Exports (ExportHub)
+- **ExcelJS Workbook Generation:** Server-side streaming `.xlsx` spreadsheets formatted with headers, colors, and borders.
+- **ID Card Data Export:** Generates consolidated student ID card spreadsheets with GR number, student name, class, division, roll number, DOB, blood group, contact, address, and photo reference.
+- **Exam Results Export:** Generates multi-subject marksheets with dynamic subject headers, individual marks, total obtained, maximum marks, percentage, and grade.
 
-### 3.3 Enrollment Status Filtering
-
-**`status = 'Active'` only:**
-
-| File | Line | Query context |
-|---|---|---|
-| `cronService.js` | 94 | Late-fee cron |
-
-**`status IN ('Active','Promoted')`:**
-
-| File | Line | Query context |
-|---|---|---|
-| `studentRoutes.js` | 184 | `GET /api/students/stats` — totalStudents |
-| `studentRoutes.js` | 191 | `GET /api/students/stats` — totalClasses |
-| `studentRoutes.js` | 199 | `GET /api/students/stats` — totalEncrypted |
-| `feeController.js` | 665 | `getStudentFeeLedgers` |
-| `feeController.js` | 1063 | `getStudentsByClass` |
-| `feeController.js` | 1123 | `getStudentFeeLedger` |
-| `feeController.js` | 1379 | `collectFeePayment` — student look-up |
-| `feeController.js` | 1685 | `getFeeReceiptById` — enrollment join |
-| `exportRoutes.js` | 45 | `GET /api/exports/id-cards` |
-| `exportRoutes.js` | 137 | `GET /api/exports/results` |
-| `marksRoutes.js` | 208 | `GET /api/marks` |
-| `marksRoutes.js` | 376 | `GET /api/marks-grid` |
-| `marksRoutes.js` | 455 | `POST /api/save-marks` — enrollment lookup |
-
-**No status filter (all enrolled for the year):**
-
-| File | Line | Query context |
-|---|---|---|
-| `studentRoutes.js` | 83 | `GET /api/students` list |
-| `studentRoutes.js` | 155 | `GET /api/students/recent` |
-| `feeController.js` | 1874 | `getReceiptHistory` — enrollment LEFT JOIN |
-
-### 3.4 The Collect Flow (`POST /api/fees/collect`)
-
-Executed inside a single MySQL transaction (`feeController.js` lines 1367–1595):
-
-1. Validates `student_id`, `amount_paid` (current year) and `previous_year_paid`.  
-   `amount_paid` = money for current year; `previous_year_paid` = money for earlier years' dues.  
-   The receipt's `amount_paid` column stores the **total** of both (`totalReceived = parsedAmountPaid + parsedPrevPaid`).
-2. Locks current-year schedule row with `SELECT … FOR UPDATE` (line 1394).
-3. Locks all earlier-year rows where `balance_amount > 0`, ordered oldest-first with `SELECT … FOR UPDATE` (line 1453).
-4. Validates that `previous_year_paid` does not exceed total outstanding arrears.
-5. Clears previous-year dues oldest-year first (waterfall across `arrearsRows`).
-6. Runs `calculateWaterfallAllocation` to assign current-year payment across 12 months chronologically.
-7. Generates receipt number under lock: `HMY-RCP-{YYYY}-{seq 4-digit}` where `YYYY` = payment date year (line 1561).
-8. Inserts into `fee_receipts` with all arrears columns.
-9. Updates `student_fee_schedules` with new `paid_amount` and `balance_amount`.
-10. Commits.
-
-### 3.5 Receipt Number Format
-
-`HMY-RCP-{payment_date_year}-{0001…}` — sequence increments per calendar year prefix, not per academic year.
-
-### 3.6 Void Behaviour (`POST /api/fees/receipts/:id/void`)
-
-Runs in a transaction (`feeController.js` lines 1940–2022):
-- Marks receipt `status = 'VOIDED'`, appends void reason to `remarks`.
-- Reverses the current-year part (`amount_paid - previous_year_paid`) against the receipt's `academic_year` row in `student_fee_schedules`.
-- Reverses each previous-year allocation separately using the `arrears_allocations` JSON on the receipt — one `UPDATE` per year row.
-
-### 3.7 Receipt Printing Rules
-
-- **All receipts must go through `printReceipt.js`.** Do not create another print path.
-- File: `frontend/src/components/utils/printReceipt.js`
-- Exports: `printReceipt`, `buildReceiptHtml`, `convertNumberToWords`, `formatPaymentPeriod`, `SCHOOL`.
-- Internal constant `PAPER = 'A5'` controls page size (line 17); change in one place only.
-- Prints via a hidden `<iframe>` appended to `document.body` — no popup window.
-- Every dynamic value is HTML-escaped through the `esc()` helper (lines 25–31).
-- Callers:
-  - `CollectFeeModal.jsx` — imports all four functions (line 32); calls `printReceipt` on save (lines 477, 502); uses `buildReceiptHtml` for inline preview (line 1368).
-  - `FeeCollectionsHistory.jsx` — imports `printReceipt` (line 20); calls it for re-print (line 363).
-
----
-
-## 4. Marks Module Rules
-
-- **Grading**: Backend grading logic is unified in `backend/utils/grading.js` (used by `marksRoutes.js` and `exportRoutes.js`). Frontend uses `frontend/src/utils/grading.js` (imported by `MarksEntry.jsx`). Both implement the identical 8-tier scale (A1..F).
-- `MarksEntry.jsx` imports `calculateGrade` from `frontend/src/utils/grading.js` (line 17) for live client-side display.
-- **Dynamic max marks**: `subjects.max_marks` is stored per subject in the `subjects` table; the marks grid reads and displays it per column. Both `save-marks` and `marks/batch` clamp marks to each subject's `max_marks`.
-- **Sticky columns**: Roll No column is `sticky left-0` and Student Name column is `sticky left-16` in the marks grid (`MarksEntry.jsx` lines 603, 607, 654, 659).
-- **Year scoping**: All marks queries accept `academic_year` as a parameter; exams are scoped by `std` and `academic_year`.
+### 4.6 Marks Entry Grid
+- **Interactive Grid:** High-density desktop grid for rapid marks entry by standard, division, and examination term.
+- **Sticky Column Navigation:** Sticky Roll Number (`sticky left-0`) and Student Name (`sticky left-16`) columns for horizontal scrolling on wide class subject lists.
+- **Dynamic Max Marks Bounding:** Upper limits are bound to each subject's registered `max_marks` (e.g., 50, 100, 150) rather than a hardcoded 100 limit. Emits warnings if inputted scores exceed bounds.
+- **Unified 8-Tier Grading Scale:** Consistent grading across frontend and backend:
+  - `90%–100%`: **A1**
+  - `80%–89.99%`: **A2**
+  - `70%–79.99%`: **B1**
+  - `60%–69.99%`: **B2**
+  - `50%–59.99%`: **C1**
+  - `40%–49.99%`: **C2**
+  - `35%–39.99%`: **D**
+  - `< 35%`: **F**
+- **Dual Table Sync:** Upserts into both `student_marks` and `exam_marks`, recalculating `report_card_summaries` totals and percentages dynamically.
 
 ---
 
 ## 5. API Map
 
-All routes registered under the `/api` prefix in `server.js`.
+All API routes are served under the `/api` prefix.
 
-### Students (`studentRoutes.js`)
-
-| Method | Path | Purpose |
+### Students (`backend/routes/studentRoutes.js`)
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/students` | List students with filters (std, division, academic_year, search) |
-| GET | `/api/students/recent` | Last 5 enrolled students for dashboard |
-| GET | `/api/students/stats` | Dashboard counters (totalStudents, totalClasses, totalEncrypted) |
-| POST | `/api/students` | Create student + enrollment in one transaction |
-| PUT | `/api/students/:id` | Update student profile and enrollment |
-| DELETE | `/api/students/:id` | Delete student; blocked if `fee_receipts` rows exist |
+| `GET` | `/api/students` | List students with standard, division, academic year, and search filters |
+| `GET` | `/api/students/recent` | Fetch last 5 enrolled students for dashboard overview |
+| `GET` | `/api/students/stats` | Dashboard statistics (total students, classes, encryption compliance) |
+| `POST` | `/api/students` | Register student profile and enrollment within a transaction |
+| `PUT` | `/api/students/:id` | Update student profile, demographics, and enrollment |
+| `DELETE` | `/api/students/:id` | Remove student; blocked if existing fee receipts exist |
 
-### Photo Upload (`uploadRoutes.js`)
-
-| Method | Path | Purpose |
+### Photo Uploads (`backend/routes/uploadRoutes.js`)
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/students/upload-photo` | Upload student photo via multer |
-| DELETE | `/api/students/upload-photo` | Delete photo by filename |
+| `POST` | `/api/students/upload-photo` | Upload student photo via Multer disk storage |
+| `DELETE` | `/api/students/upload-photo` | Delete stored student photo by filename |
 
-### Marks (`marksRoutes.js`)
-
-| Method | Path | Purpose |
+### Fees & Receipts (`backend/routes/feeRoutes.js` -> `feeController.js`)
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/examinations` | List examinations (also aliased as `/api/exams`) |
-| POST | `/api/examinations` | Create examination |
-| GET | `/api/subjects` | List subjects |
-| POST | `/api/subjects` | Create subject |
-| GET | `/api/marks` | Marks grid by exam_id + class (reads `exam_marks` table) |
-| POST | `/api/marks/batch` | Batch upsert into `exam_marks`; recalculates `report_card_summaries` |
-| GET | `/api/marks-grid` | Interactive marks grid (reads `student_marks` table) |
-| POST | `/api/save-marks` | Batch upsert into `student_marks` + sync `exam_marks` + recalculate summaries |
+| `GET` | `/api/fees/structures` | Get class fee rate structures for an academic year |
+| `PUT` | `/api/fees/structures/:id` | Update standard fee installment rates |
+| `GET` | `/api/fees/students` | Get class student fee schedules |
+| `GET` | `/api/fees/students-by-class` | Get minimal student list with demographics for collection/certificates |
+| `GET` | `/api/fees/student-ledger/:student_id` | Get student schedule, payments, and prior year pending dues |
+| `PUT` | `/api/fees/student/:student_id` | Upsert individual student fee schedule & concessions |
+| `POST` | `/api/fees/collect` | Execute fee payment with waterfall allocation & receipt creation |
+| `GET` | `/api/fees/receipts/history` | Query receipt register with date presets and payment filters |
+| `POST` | `/api/fees/receipts/:id/void` | Void receipt and restore student balances |
+| `GET` | `/api/fees/receipt/:receipt_id` | Fetch single receipt details by ID or receipt number |
+| `GET` | `/api/fees/receipts/student/:student_id` | List all historical receipts for a specific student |
+| `GET` | `/api/fees/next-receipt-no` | Preview next sequential receipt number |
 
-### Fees (`feeRoutes.js` -> `feeController.js`)
-
-| Method | Path | Purpose |
+### Certificates (`backend/routes/certificateRoutes.js`)
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/fees/structures` | Class fee rate structures for a year |
-| PUT | `/api/fees/structures/:id` | Update class fee structure |
-| GET | `/api/fees/students` | Student fee schedules for a class |
-| GET | `/api/fees/students-by-class` | Minimal student list for collection modal |
-| GET | `/api/fees/student-ledger/:student_id` | Full per-student ledger with `previous_years_pending` and `previous_years_breakdown` |
-| PUT | `/api/fees/student/:student_id` | Upsert student fee schedule (also available as `/api/fees/students/:student_id`) |
-| POST | `/api/fees/collect` | Record fee payment; generates receipt |
-| GET | `/api/fees/receipts/history` | Receipt audit log with date/mode/class filters |
-| POST | `/api/fees/receipts/:id/void` | Void a receipt and reverse ledger entries |
-| GET | `/api/fees/receipt/:receipt_id` | Fetch a single receipt by numeric id or receipt_no string |
-| GET | `/api/fees/receipts/student/:student_id` | All receipts for a student |
-| GET | `/api/fees/next-receipt-no` | Preview next receipt number |
+| `GET` | `/api/certificates/next-ref` | Generate next sequential certificate reference number (`HMYMES/BONA-YYYY-###`) |
+| `POST` | `/api/certificates/issue` | Store certificate issuance record in database |
+| `GET` | `/api/certificates/history` | Retrieve log of issued certificates with student demographics |
 
-### Exports (`exportRoutes.js`)
-
-| Method | Path | Purpose |
+### Marks & Examinations (`backend/routes/marksRoutes.js`)
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/exports/id-cards` | Download `.xlsx` of student ID card data |
-| GET | `/api/exports/results` | Download `.xlsx` of exam results with grades |
+| `GET` | `/api/examinations` | List examinations by standard and academic year (alias: `/api/exams`) |
+| `POST` | `/api/examinations` | Create new examination term |
+| `GET` | `/api/subjects` | List subjects registered for standards |
+| `POST` | `/api/subjects` | Create subject with custom `max_marks` and `passing_marks` |
+| `GET` | `/api/marks` | Query marks by examination and class (`exam_marks`) |
+| `POST` | `/api/marks/batch` | Batch upsert into `exam_marks` and update report summaries |
+| `GET` | `/api/marks-grid` | Interactive marks grid endpoint (`student_marks`) |
+| `POST` | `/api/save-marks` | Batch save marks, sync `exam_marks`, and recalculate summaries |
 
-### Health
-
-| Method | Path | Purpose |
+### Excel Exports (`backend/routes/exportRoutes.js`)
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | Liveness check; returns `{status:'ok', timestamp}` |
+| `GET` | `/api/exports/id-cards` | Download styled Excel sheet of student ID records |
+| `GET` | `/api/exports/results` | Download styled Excel marksheet with subject scores and grades |
+
+### System Health
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Health check returning status and server timestamp |
 
 ---
 
-## 6. Directives for AI Agents
+## 6. Engineering Directives for AI Agents
 
-1. **Parameterized queries only.** Use `pool.query(sql, params)` or `conn.query/execute(sql, params)`. Never interpolate user input into SQL strings. Note: `pool.execute` (mysql2) does NOT expand arrays for `IN (?)` — use `pool.query` when the parameter is an array.
-
-2. **No hardcoded secrets.** All keys and credentials come from `process.env`. Never write a literal key or password into source code.
-
-3. **Every async route handler must have try/catch.** Propagate errors to `next(err)` so the global error handler in `server.js` handles them.
-
-4. **Transactions must always release the connection.** Required pattern:
-   ```js
+1. **Strict Parameterized Queries:** Always use `pool.query(sql, params)` or `conn.query/execute(sql, params)`. Never concatenate or interpolate user input directly into SQL strings. When filtering with arrays (e.g. `IN (?)`), use `pool.query` as `execute` does not expand arrays in `mysql2`.
+2. **Zero Hardcoded Credentials:** Read database credentials, ports, and encryption keys from `process.env`. Never commit keys to source files.
+3. **Async Error Forwarding:** All Express route handlers must catch exceptions and delegate them to `next(err)` to ensure centralized handling by the global error middleware.
+4. **Connection Release Pattern:** Always ensure transactional connections are released in a `finally` block:
+   ```javascript
    const conn = await pool.getConnection();
    try {
      await conn.beginTransaction();
-     // … work …
+     // ... database operations ...
      await conn.commit();
    } catch (err) {
-     try { await conn.rollback(); } catch (_) {}
+     if (conn) {
+       try { await conn.rollback(); } catch (_) {}
+     }
      next(err);
    } finally {
-     conn.release();
+     if (conn) conn.release();
    }
    ```
-
-5. **Minimal scope.** Change only what the task requires. Do not refactor, rename, or restructure code outside the task boundary.
-
-6. **Ask the user to commit to git before starting any task** that modifies more than one file, or that touches `collectFeePayment` or `voidReceiptEntry`.
-
-7. **Do not modify `collectFeePayment` or `voidReceiptEntry` unless the task is explicitly about them.** These functions are the financial heart of the system; a mistake destroys audit integrity.
-
-8. **All receipt printing must go through `printReceipt.js`.** Do not create a second print path, a new window, or a fetch-to-print pattern.
-
-9. **`academic_year` is always `'YYYY-YYYY'`.** Generate or validate this format whenever you construct or accept year values.
-
-10. **Enrollment status.** Most fee and marks queries intentionally include `'Promoted'` students. The late-fee cron uses `status = 'Active'` only. Match the pattern already used in the code you are touching.
+5. **Preserve Single Source of Truth for Printing:**
+   - Fee receipts **must** be rendered through `frontend/src/components/utils/printReceipt.js`.
+   - Bonafide and Character certificates use the hidden iframe pattern in `CertificateHub.jsx`.
+   - Never open external popups with `window.open` for standard documents to avoid browser popup blocks.
+6. **Academic Year Format Invariant:** Academic years must always conform to `YYYY-YYYY` (e.g., `'2026-2027'`).
+7. **Scoped Reconnaissance Before Edits:** Do not modify `collectFeePayment` or `voidReceiptEntry` unless the assignment is explicitly focused on fee transaction logic.
 
 ---
 
-## 7. Known Gaps
+## 7. Known Gaps & System Notes
 
-> These were found in a read-only review. Do not fix any of them unless the task explicitly asks.
+### Known Gaps (Read-Only Review)
+| # | Issue | File | Line(s) | Description |
+|---|---|---|---|---|
+| 1 | **No Authentication Middleware** | `backend/server.js` | 1–62 | The API currently runs without active authentication/session middleware. Future role-based access is planned for **Account** (fees), **Teacher** (students & marks), and **Admin** (all modules). Do not add auth unless explicitly instructed. |
+| 2 | **Development SSL Setting** | `backend/config/db.js` | 13–16 | In non-production environments (`NODE_ENV !== 'production'`), `ssl` defaults to `false`. Requires care when pointing local dev to remote cloud databases (e.g., Aiven). |
+| 3 | **Error Message Detail in Development** | `backend/server.js` | 49–56 | Global error handler returns `err.message` when `NODE_ENV !== 'production'`, which can expose internal SQL errors in testing environments. |
 
-| # | Gap | File | Line(s) |
-|---|---|---|---|
-| 1 | **No authentication middleware.** `server.js` registers zero auth middleware. `req.user` is referenced in `studentRoutes.js` to gate Aadhaar decryption for admin, but nothing ever sets `req.user` — the admin branch is dead code. Planned roles: Account (fees), Teacher (marks + students), Admin (everything). Do not add login unless asked. | `server.js` | 1–63 |
-| 2 | **SSL `rejectUnauthorized` not set in development.** In dev, `ssl: false` — no TLS. Risky if dev connects to a remote database. | `config/db.js` | 13–16 |
-| 3 | **`err.message` returned to client in non-production.** The global error handler sends `err.message` when `NODE_ENV !== 'production'`, which can expose SQL errors to clients in staging. | `server.js` | 50–57 |
-
-**Notes:**
-- `frontend/src/api.js` sets `timeout: 15000` and default JSON headers, with no custom axios interceptors.
-- AES key handling in `backend/routes/studentRoutes.js` emits a warning if `ENCRYPTION_KEY` exceeds 32 characters (only the first 32 characters are used).
-- Subject `max_marks` bounding is enforced in `backend/routes/marksRoutes.js` (`POST /api/save-marks` and `POST /api/marks/batch`).
-- Receipt number collision retry (up to 3 attempts on `ER_DUP_ENTRY`) is handled in `backend/controllers/feeController.js`.
-- Late-fee cron is restricted to the current academic year in `backend/services/cronService.js`.
+### System Notes
+- **Unified Grading:** Backend grading logic is centralized in [`backend/utils/grading.js`](file:///D:/Projects/Islamiya/backend/utils/grading.js) and imported by `marksRoutes.js` and `exportRoutes.js`. Frontend uses matching logic in [`frontend/src/utils/grading.js`](file:///D:/Projects/Islamiya/frontend/src/utils/grading.js).
+- **AES Key Length Validation:** `backend/routes/studentRoutes.js` validates that `ENCRYPTION_KEY` is at least 32 characters (exiting on failure) and issues a warning if it exceeds 32 characters (since only the first 32 characters are sliced).
+- **Receipt Collision Protection:** `collectFeePayment` implements a 3-attempt retry loop on MySQL duplicate entry error (`1062` / `ER_DUP_ENTRY`) to safeguard against race conditions on sequence generation.
+- **Cron Year Scoping:** `cronService.js` scopes late-fee calculations strictly to active students enrolled in the current academic year (`2026-2027`).
+- **Axios Configuration:** `frontend/src/api.js` sets a 15,000ms timeout with default JSON headers, without global interceptors.

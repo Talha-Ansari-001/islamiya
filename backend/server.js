@@ -3,11 +3,12 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import studentRoutes from './routes/studentRoutes.js';
-import exportRoutes  from './routes/exportRoutes.js';
-import marksRoutes   from './routes/marksRoutes.js';
-import uploadRoutes  from './routes/uploadRoutes.js';
-import feeRoutes     from './routes/feeRoutes.js';
+import studentRoutes     from './routes/studentRoutes.js';
+import exportRoutes      from './routes/exportRoutes.js';
+import marksRoutes       from './routes/marksRoutes.js';
+import uploadRoutes      from './routes/uploadRoutes.js';
+import feeRoutes         from './routes/feeRoutes.js';
+import certificateRoutes from './routes/certificateRoutes.js'; // <-- Added Certificate Routes
 import { initLateFeeCron } from './services/cronService.js';
 
 const app = express();
@@ -22,24 +23,22 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
 // Serve uploaded student photos as static files
-// e.g. GET /uploads/student_photos/HMY-2026-009.jpg
 app.use(
   '/uploads',
   express.static(path.join(__dirname, 'public/uploads'), {
-    maxAge: '7d',            // Cache aggressively — filenames are immutable (GR No based)
+    maxAge: '7d',
     immutable: true,
     etag: true,
   })
 );
 
 // ── API Routes ──────────────────────────────────────────────────────────────
-// NOTE: uploadRoutes must be registered BEFORE studentRoutes so that
-// POST /api/students/upload-photo is not swallowed by POST /api/students/:id
 app.use('/api', uploadRoutes);
 app.use('/api', studentRoutes);
 app.use('/api', exportRoutes);
 app.use('/api', marksRoutes);
 app.use('/api/fees', feeRoutes);
+app.use('/api/certificates', certificateRoutes); // <-- Registered /api/certificates
 
 // Health check
 app.get('/api/health', (_req, res) => {

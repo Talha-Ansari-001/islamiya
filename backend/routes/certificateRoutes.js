@@ -1,0 +1,76 @@
+import express from 'express';
+import pool from '../config/db.js';
+
+const router = express.Router();
+
+// Get next certificate reference number
+router.get('/next-ref', async (req, res, next) => {
+    try {
+        const year = req.query.academic_year || '2026-2027';
+        const yearPrefix = year.split('-')[0] || '2026';
+
+        const [rows] = await pool.query(
+            `SELECT ref_no FROM certificate_records WHERE ref_no LIKE ? ORDER BY certificate_id DESC LIMIT 1`,
+            [`%HMYMES/BONA-${yearPrefix}-%`]
+        );
+
+        let nextSeq = 1;
+        if (rows.length > 0) {
+            const lastRef = rows[0].ref_no;
+            const parts = lastRef.split('-');
+            const num = parseInt(parts[parts.length - 1], 10);
+            if (!Number.isNaN(num)) nextSeq = num + 1;
+        }
+
+        res.json({ ref_no: `HMYMES/BONA-${yearPrefix}-${String(nextSeq).padStart(3, '0')}` });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// Issue & store certificate record
+router.post('/issue', async (req, res, next) => {
+    const conn = await pool.getConnection();
+    try {
+        await conn.beginTransaction();
+        const { student_id, academic_year, place, issue_date, ref_no } = req.body;
+
+        const [result] = await conn.execute(
+            `INSERT INTO certificate_records (ref_no, student_id, academic_year, issue_date, place)
+       VALUES (?, ?, ?, ?, ?)`,
+            [ref_no, student_id, academic_year, issue_date || new Date().toISOString().slice(0, 10), place || 'BHIWANDI']
+        );
+
+        await conn.commit();
+        res.status(201).json({ success: true, certificate_id: result.insertId, ref_no });
+    } catch (err) {
+        if (conn) await conn.rollback();
+        next(err);
+    }
+});
+
+// Get history of issued certificates
+// Get history of issued certificates
+router.get('/history', async (req, res, next) => {
+  try {
+    const [rows] = await pool.query(`
+      SELECT 
+        c.*, 
+        s.gr_no, 
+        s.dob,
+        s.birth_place,
+        COALESCE(NULLIF(s.caste, ''), 'General') AS caste,
+        TRIM(CONCAT(s.first_name, ' ', COALESCE(CONCAT(s.middle_name, ' '), ''), s.last_name)) AS full_name,
+        ae.std, ae.division
+      FROM certificate_records c
+      JOIN students s ON c.student_id = s.student_id
+      LEFT JOIN academic_enrollments ae ON s.student_id = ae.student_id AND ae.academic_year = c.academic_year
+      ORDER BY c.certificate_id DESC
+    `);
+    res.json(rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;

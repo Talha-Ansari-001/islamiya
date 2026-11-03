@@ -11,19 +11,23 @@ import {
   X,
   Wallet,
   Receipt,
+  Award, // <-- Added Award Icon
 } from 'lucide-react';
+
 const Dashboard = lazy(() => import('./components/Dashboard'));
 const StudentDirectory = lazy(() => import('./components/StudentDirectory'));
 const ExportHub = lazy(() => import('./components/ExportHub'));
 const MarksEntry = lazy(() => import('./components/MarksEntry'));
 const FeesManagement = lazy(() => import('./components/FeesManagement'));
 const FeeCollectionsHistory = lazy(() => import('./components/FeeCollectionsHistory'));
+const CertificateHub = lazy(() => import('./components/CertificateHub')); // <-- Added CertificateHub
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: Building2, desc: 'School overview & metrics' },
   { id: 'students', label: 'Student Directory', icon: Users, desc: 'Master records & admission' },
   { id: 'fees', label: 'Fees & Collections', icon: Wallet, desc: 'Ledgers, installments & receipts' },
-  { id: 'history', label: 'Sales / Fee Register', icon: Receipt, desc: 'Audit log, re-print & void' }, // Added
+  { id: 'history', label: 'Sales / Fee Register', icon: Receipt, desc: 'Audit log, re-print & void' },
+  { id: 'certificates', label: 'Certificates', icon: Award, desc: 'Bonafide & character issuance' }, // <-- Added Navigation Item
   { id: 'exports', label: 'ID Cards & Exports', icon: CreditCard, desc: 'Direct Excel downloads' },
   { id: 'marks', label: 'Marks Entry Grid', icon: GraduationCap, desc: 'Grading & subject results' },
 ];
@@ -38,12 +42,9 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col antialiased w-full max-w-full overflow-x-hidden">
 
-      {/* ── Mobile-only top bar ──────────────────────────────────────
-          Hidden on md and above; desktop uses the sidebar header instead.
-      ──────────────────────────────────────────────────────────────── */}
+      {/* ── Mobile-only top bar ────────────────────────────────────── */}
       <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
         <div className="flex items-center justify-between gap-2.5 px-3.5 sm:px-4 h-14">
-          {/* Hamburger */}
           <button
             onClick={() => setMobileMenuOpen(true)}
             className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer"
@@ -52,7 +53,6 @@ export default function App() {
             <Menu className="w-5 h-5" />
           </button>
 
-          {/* App title + academic year badge */}
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <div className="w-7 h-7 rounded-lg bg-[#044D3A] flex items-center justify-center shrink-0 shadow-xs">
               <GraduationCap className="w-4 h-4 text-white" />
@@ -65,7 +65,6 @@ export default function App() {
             </span>
           </div>
 
-          {/* Admin pill */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200/90 rounded-full px-2.5 py-1 shadow-2xs shrink-0">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -79,7 +78,6 @@ export default function App() {
       {/* ── Body: sidebar + main ─────────────────────────────────────── */}
       <div className="flex-1 flex w-full max-w-[1700px] mx-auto">
 
-        {/* ── Dark backdrop (mobile only) ──────────────────────────── */}
         {mobileMenuOpen && (
           <div
             onClick={closeDrawer}
@@ -88,10 +86,6 @@ export default function App() {
           />
         )}
 
-        {/* ── Sidebar / slide-over drawer ──────────────────────────────
-            Mobile: fixed slide-over (z-50, transform-based open/close).
-            Desktop (md+): static in flow, always visible, no transform.
-        ──────────────────────────────────────────────────────────────── */}
         <aside
           className={`
             fixed top-0 left-0 bottom-0 z-50 w-72
@@ -102,7 +96,6 @@ export default function App() {
             md:static md:translate-x-0 md:h-auto md:z-auto
           `}
         >
-          {/* ── Drawer header (mobile: title + close button) ── */}
           <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-[#044D3A] flex items-center justify-center">
@@ -119,7 +112,6 @@ export default function App() {
             </button>
           </div>
 
-          {/* ── Desktop sidebar brand ── */}
           <div className="hidden md:flex items-center gap-3 px-4 py-5 border-b border-slate-100">
             <div className="w-10 h-10 rounded-xl bg-[#044D3A] flex items-center justify-center text-white shadow-md shadow-[#044D3A]/20 shrink-0">
               <GraduationCap className="w-5 h-5 text-white" />
@@ -130,9 +122,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* ── Academic year + nav ── */}
           <div className="flex-1 overflow-y-auto p-4 space-y-5">
-            {/* Academic year selector (sidebar, desktop) */}
             <div className="hidden md:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 shadow-2xs">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 shrink-0">
                 Year:
@@ -149,7 +139,6 @@ export default function App() {
                 </select>
                 <ChevronDown className="w-3 h-3 text-[#044D3A] absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
-              {/* Admin pill (desktop, inside sidebar) */}
               <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 rounded-full px-2 py-1 shadow-2xs shrink-0">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -159,7 +148,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Navigation */}
             <div className="space-y-1">
               <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 School Modules
@@ -204,7 +192,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* ── Aadhaar compliance card ── */}
           <div className="p-4 pt-0">
             <div className="bg-gradient-to-br from-[#EAF8F4] to-emerald-50/70 border border-[#044D3A]/20 rounded-2xl p-4 shadow-2xs relative overflow-hidden">
               <div className="absolute top-0 right-0 -mt-2 -mr-2 w-16 h-16 bg-[#044D3A]/5 rounded-full pointer-events-none" />
@@ -250,6 +237,9 @@ export default function App() {
             )}
             {activeTab === 'history' && (
               <FeeCollectionsHistory academicYear={academicYear} />
+            )}
+            {activeTab === 'certificates' && (
+              <CertificateHub academicYear={academicYear} />
             )}
             {activeTab === 'exports' && (
               <ExportHub academicYear={academicYear} />

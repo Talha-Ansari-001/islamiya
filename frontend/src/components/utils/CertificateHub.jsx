@@ -21,7 +21,7 @@ export function printBonafideCertificate(student, meta) {
       <body>
         <div class="header">
           <h2>H. M. Y. MATRU ENGLISH SCHOOL</h2>
-          <p>Hafiz Nagar, Dargah Diwan Shah, Narpoli, Bhiwandi-421305, Dist. Thane</p>
+          <p>Hafiz Nagar, Dargah Diwan Shah, Narpoli, Bhiwandi-421305, Dist. Thaneeee</p>
         </div>
         
         <div class="ref-row">

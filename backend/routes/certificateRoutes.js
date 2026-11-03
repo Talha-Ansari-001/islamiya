@@ -28,7 +28,7 @@ router.get('/next-ref', async (req, res, next) => {
     }
 });
 
-// Issue & store certificate record
+// Issue & store certificate record with uniqueness protection
 router.post('/issue', async (req, res, next) => {
     const conn = await pool.getConnection();
     try {
@@ -37,7 +37,7 @@ router.post('/issue', async (req, res, next) => {
 
         const [result] = await conn.execute(
             `INSERT INTO certificate_records (ref_no, student_id, academic_year, issue_date, place)
-       VALUES (?, ?, ?, ?, ?)`,
+             VALUES (?, ?, ?, ?, ?)`,
             [ref_no, student_id, academic_year, issue_date || new Date().toISOString().slice(0, 10), place || 'BHIWANDI']
         );
 
@@ -45,32 +45,36 @@ router.post('/issue', async (req, res, next) => {
         res.status(201).json({ success: true, certificate_id: result.insertId, ref_no });
     } catch (err) {
         if (conn) await conn.rollback();
+        if (err.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ error: 'Certificate reference number already exists. Please refresh and try again.' });
+        }
         next(err);
+    } finally {
+        conn.release();
     }
 });
 
-// Get history of issued certificates
-// Get history of issued certificates
+// Get history of issued certificates (without invented defaults)
 router.get('/history', async (req, res, next) => {
-  try {
-    const [rows] = await pool.query(`
-      SELECT 
-        c.*, 
-        s.gr_no, 
-        s.dob,
-        s.birth_place,
-        COALESCE(NULLIF(s.caste, ''), 'General') AS caste,
-        TRIM(CONCAT(s.first_name, ' ', COALESCE(CONCAT(s.middle_name, ' '), ''), s.last_name)) AS full_name,
-        ae.std, ae.division
-      FROM certificate_records c
-      JOIN students s ON c.student_id = s.student_id
-      LEFT JOIN academic_enrollments ae ON s.student_id = ae.student_id AND ae.academic_year = c.academic_year
-      ORDER BY c.certificate_id DESC
-    `);
-    res.json(rows);
-  } catch (err) {
-    next(err);
-  }
+    try {
+        const [rows] = await pool.query(`
+            SELECT 
+                c.*, 
+                s.gr_no, 
+                s.dob,
+                s.birth_place,
+                s.caste,
+                TRIM(CONCAT(s.first_name, ' ', COALESCE(CONCAT(s.middle_name, ' '), ''), s.last_name)) AS full_name,
+                ae.std, ae.division
+            FROM certificate_records c
+            JOIN students s ON c.student_id = s.student_id
+            LEFT JOIN academic_enrollments ae ON s.student_id = ae.student_id AND ae.academic_year = c.academic_year
+            ORDER BY c.certificate_id DESC
+        `);
+        res.json(rows);
+    } catch (err) {
+        next(err);
+    }
 });
 
 export default router;

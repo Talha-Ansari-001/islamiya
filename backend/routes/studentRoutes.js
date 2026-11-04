@@ -374,15 +374,22 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
     const fieldsToUpdate = [];
     const paramsToUpdate = [];
 
-    if (aadhaar !== undefined && aadhaar !== '' && !aadhaar.includes('•')) {
+    // Ensure omitted, blank, or masked values (e.g. '•••• •••• 1234') never overwrite existing encrypted Aadhaar
+    const isNewValidAadhaar = (val) => {
+      if (!val || typeof val !== 'string') return false;
+      const digits = val.replace(/\s+/g, '');
+      return digits.length === 12 && /^\d{12}$/.test(digits) && !val.includes('•') && !val.includes('*');
+    };
+
+    if (isNewValidAadhaar(aadhaar)) {
       fieldsToUpdate.push('aadhaar_encrypted = ?');
       paramsToUpdate.push(encryptAadhaar(aadhaar));
     }
-    if (father_aadhaar !== undefined && father_aadhaar !== '' && !father_aadhaar.includes('•')) {
+    if (isNewValidAadhaar(father_aadhaar)) {
       fieldsToUpdate.push('father_aadhaar_encrypted = ?');
       paramsToUpdate.push(encryptAadhaar(father_aadhaar));
     }
-    if (mother_aadhaar !== undefined && mother_aadhaar !== '' && !mother_aadhaar.includes('•')) {
+    if (isNewValidAadhaar(mother_aadhaar)) {
       fieldsToUpdate.push('mother_aadhaar_encrypted = ?');
       paramsToUpdate.push(encryptAadhaar(mother_aadhaar));
     }

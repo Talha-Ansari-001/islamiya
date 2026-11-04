@@ -1954,9 +1954,7 @@ export const getReceiptHistory = async (req, res, next) => {
       params.push(pattern, pattern, pattern);
     }
 
-    query += ` ORDER BY r.created_at DESC LIMIT ?`;
-    const limit = Math.min(Math.max(1, parseInt(req.query.limit, 10) || 500), 2000);
-    params.push(limit);
+    query += ` ORDER BY r.created_at DESC`;
 
     const [rows] = await pool.query(query, params);
 

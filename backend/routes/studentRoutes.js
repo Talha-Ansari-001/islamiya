@@ -1,4 +1,4 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import crypto from 'crypto';
 import pool from '../config/db.js';
 import { authenticateToken, requireRole } from './authRoutes.js';
@@ -235,6 +235,7 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
     } = req.body;
 
     if (!gr_no || !first_name || !last_name || !dob || !contact_no || !address_line || !std || !division || !roll_no) {
+      await conn.rollback();
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
@@ -322,7 +323,7 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
 
     const [beforeRows] = await conn.query('SELECT * FROM students WHERE student_id = ?', [studentId]);
     if (beforeRows.length === 0) {
-      await conn.release();
+      await conn.rollback();
       return res.status(404).json({ error: 'Student not found' });
     }
     const beforeData = beforeRows[0];

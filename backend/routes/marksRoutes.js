@@ -256,6 +256,7 @@ router.post('/marks/batch', async (req, res, next) => {
     const { exam_id, marks } = req.body;
 
     if (!exam_id || !Array.isArray(marks) || marks.length === 0) {
+      await conn.rollback();
       return res.status(400).json({ error: 'exam_id and marks array are required' });
     }
 

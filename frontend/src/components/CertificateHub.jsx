@@ -65,6 +65,7 @@ function buildCertificateHtml(data) {
     const formattedDob = formatDate(data.dob || data.date_of_birth);
     const birthPlace = data.birth_place ? esc(data.birth_place) : '________________';
     const caste = data.caste ? esc(data.caste) : '________________';
+    const UDISE_No = 27210204708; 
 
     return `<!DOCTYPE html>
 <html>
@@ -139,7 +140,7 @@ function buildCertificateHtml(data) {
       <div class="header">
         <h2>H. M. Y. MATRU ENGLISH SCHOOL</h2>
         <p>Hafiz Nagar, Dargah Diwan Shah, Narpoli, Bhiwandi-421305, Dist. Thane</p>
-        <p class="rec">(Recognised by Government of Maharashtra)</p>
+        <p class="rec">(Recognised by Government of Maharashtra - UDISE No. : ${UDISE_No})</p>
       </div>
 
       <div class="top">

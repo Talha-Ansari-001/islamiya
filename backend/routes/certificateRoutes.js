@@ -6,7 +6,7 @@ import { authenticateToken, requireRole } from './authRoutes.js';
 const router = express.Router();
 
 router.use(authenticateToken);
-router.use(requireRole('admin', 'staff', 'accountant'));
+router.use(requireRole('admin', 'staff'));
 
 // Get next certificate reference number
 router.get('/next-ref', async (req, res, next) => {

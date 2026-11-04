@@ -174,67 +174,76 @@ D:\Projects\Islamiya\
 
 All API routes are served under the `/api` prefix.
 
+### Auth & Administration (`backend/routes/authRoutes.js`)
+| Method | Endpoint | Access / Roles | Description |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | Public | Authenticate user credentials and issue 8-hour JWT session token |
+| `GET` | `/api/auth/users` | Admin | List all staff/admin system accounts |
+| `POST` | `/api/auth/users` | Admin | Create new user account with hashed password |
+| `PUT` | `/api/auth/users/:id/reset-password` | Admin | Reset credentials for specific user |
+| `GET` | `/api/auth/audit-logs` | Admin | View system-wide security and mutation audit logs |
+
 ### Students (`backend/routes/studentRoutes.js`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/students` | List students with standard, division, academic year, and search filters |
-| `GET` | `/api/students/recent` | Fetch last 5 enrolled students for dashboard overview |
-| `GET` | `/api/students/stats` | Dashboard statistics (total students, classes, encryption compliance) |
-| `POST` | `/api/students` | Register student profile and enrollment within a transaction |
-| `PUT` | `/api/students/:id` | Update student profile, demographics, and enrollment |
-| `DELETE` | `/api/students/:id` | Remove student; blocked if existing fee receipts exist |
+| Method | Endpoint | Access / Roles | Description |
+|---|---|---|---|
+| `GET` | `/api/students` | Admin, Staff | List students with standard, division, academic year, and search filters (masked Aadhaar) |
+| `GET` | `/api/students/recent` | Authenticated | Fetch last 5 enrolled students for dashboard overview |
+| `GET` | `/api/students/stats` | Authenticated | Dashboard statistics (total students, classes, encryption compliance) |
+| `POST` | `/api/students` | Admin, Staff | Register student profile and enrollment within a transaction |
+| `PUT` | `/api/students/:id` | Admin, Staff | Update student profile, demographics, and enrollment |
+| `DELETE` | `/api/students/:id` | Admin | Remove student; blocked if existing fee receipts exist |
 
 ### Photo Uploads (`backend/routes/uploadRoutes.js`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/students/upload-photo` | Upload student photo via Multer disk storage |
-| `DELETE` | `/api/students/upload-photo` | Delete stored student photo by filename |
+| Method | Endpoint | Access / Roles | Description |
+|---|---|---|---|
+| `POST` | `/api/students/upload-photo` | Admin, Staff | Upload student photo via Multer disk storage |
+| `DELETE` | `/api/students/upload-photo` | Admin, Staff | Delete stored student photo by filename |
 
 ### Fees & Receipts (`backend/routes/feeRoutes.js` -> `feeController.js`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/fees/structures` | Get class fee rate structures for an academic year |
-| `PUT` | `/api/fees/structures/:id` | Update standard fee installment rates |
-| `GET` | `/api/fees/students` | Get class student fee schedules |
-| `GET` | `/api/fees/students-by-class` | Get minimal student list with demographics for collection/certificates |
-| `GET` | `/api/fees/student-ledger/:student_id` | Get student schedule, payments, and prior year pending dues |
-| `PUT` | `/api/fees/student/:student_id` | Upsert individual student fee schedule & concessions |
-| `POST` | `/api/fees/collect` | Execute fee payment with waterfall allocation & receipt creation |
-| `GET` | `/api/fees/receipts/history` | Query receipt register with date presets and payment filters |
-| `POST` | `/api/fees/receipts/:id/void` | Void receipt and restore student balances |
-| `GET` | `/api/fees/receipt/:receipt_id` | Fetch single receipt details by ID or receipt number |
-| `GET` | `/api/fees/receipts/student/:student_id` | List all historical receipts for a specific student |
-| `GET` | `/api/fees/next-receipt-no` | Preview next sequential receipt number |
+| Method | Endpoint | Access / Roles | Description |
+|---|---|---|---|
+| `GET` | `/api/fees/structures` | Admin, Accountant | Get class fee rate structures for an academic year |
+| `PUT` | `/api/fees/structures/:id` | Admin, Accountant | Update standard fee installment rates |
+| `GET` | `/api/fees/students` | Admin, Accountant | Get class student fee schedules |
+| `GET` | `/api/fees/students-by-class` | Admin, Staff, Accountant | Get minimal student list with demographics for collection/certificates |
+| `GET` | `/api/fees/student-ledger/:student_id` | Admin, Accountant | Get student schedule, payments, and prior year pending dues |
+| `PUT` | `/api/fees/student/:student_id` | Admin, Accountant | Upsert individual student fee schedule & concessions |
+| `POST` | `/api/fees/collect` | Admin, Accountant | Execute fee payment with waterfall allocation & receipt creation |
+| `GET` | `/api/fees/receipts/history` | Admin, Accountant | Query receipt register with date presets and payment filters |
+| `POST` | `/api/fees/receipts/:id/void` | Admin | Void receipt, restore student balances, and record audit log |
+| `GET` | `/api/fees/receipt/:receipt_id` | Admin, Accountant | Fetch single receipt details by ID or receipt number |
+| `GET` | `/api/fees/receipts/student/:student_id` | Admin, Accountant | List all historical receipts for a specific student |
+| `GET` | `/api/fees/next-receipt-no` | Admin, Accountant | Preview next sequential receipt number |
 
 ### Certificates (`backend/routes/certificateRoutes.js`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/certificates/next-ref` | Generate next sequential certificate reference number (`HMYMES/BONA-YYYY-###`) |
-| `POST` | `/api/certificates/issue` | Store certificate issuance record in database |
-| `GET` | `/api/certificates/history` | Retrieve log of issued certificates with student demographics |
+| Method | Endpoint | Access / Roles | Description |
+|---|---|---|---|
+| `GET` | `/api/certificates/next-ref` | Admin, Staff | Generate next sequential certificate reference number (`HMYMES/BONA-YYYY-###`) |
+| `POST` | `/api/certificates/issue` | Admin, Staff | Store certificate issuance record in database |
+| `GET` | `/api/certificates/history` | Admin, Staff | Retrieve log of issued certificates with student demographics |
 
 ### Marks & Examinations (`backend/routes/marksRoutes.js`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/examinations` | List examinations by standard and academic year (alias: `/api/exams`) |
-| `POST` | `/api/examinations` | Create new examination term |
-| `GET` | `/api/subjects` | List subjects registered for standards |
-| `POST` | `/api/subjects` | Create subject with custom `max_marks` and `passing_marks` |
-| `GET` | `/api/marks` | Query marks by examination and class (`exam_marks`) |
-| `POST` | `/api/marks/batch` | Batch upsert into `exam_marks` and update report summaries |
-| `GET` | `/api/marks-grid` | Interactive marks grid endpoint (`student_marks`) |
-| `POST` | `/api/save-marks` | Batch save marks, sync `exam_marks`, and recalculate summaries |
+| Method | Endpoint | Access / Roles | Description |
+|---|---|---|---|
+| `GET` | `/api/examinations` | Admin, Staff | List examinations by standard and academic year (alias: `/api/exams`) |
+| `POST` | `/api/examinations` | Admin, Staff | Create new examination term |
+| `GET` | `/api/subjects` | Admin, Staff | List subjects registered for standards |
+| `POST` | `/api/subjects` | Admin, Staff | Create subject with custom `max_marks` and `passing_marks` |
+| `GET` | `/api/marks` | Admin, Staff | Query marks by examination and class (`exam_marks`) |
+| `POST` | `/api/marks/batch` | Admin, Staff | Batch upsert into `exam_marks` and update report summaries |
+| `GET` | `/api/marks-grid` | Admin, Staff | Interactive marks grid endpoint (`student_marks`) |
+| `POST` | `/api/save-marks` | Admin, Staff | Batch save marks, sync `exam_marks`, and recalculate summaries |
 
 ### Excel Exports (`backend/routes/exportRoutes.js`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/exports/id-cards` | Download styled Excel sheet of student ID records |
-| `GET` | `/api/exports/results` | Download styled Excel marksheet with subject scores and grades |
+| Method | Endpoint | Access / Roles | Description |
+|---|---|---|---|
+| `GET` | `/api/exports/id-cards` | Admin, Staff | Download styled Excel sheet of student ID records |
+| `GET` | `/api/exports/results` | Admin, Staff | Download styled Excel marksheet with subject scores and grades |
 
 ### System Health
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/health` | Health check returning status and server timestamp |
+| Method | Endpoint | Access / Roles | Description |
+|---|---|---|---|
+| `GET` | `/api/health` | Public | Health check returning status and server timestamp |
 
 ---
 
@@ -273,7 +282,7 @@ All API routes are served under the `/api` prefix.
 ### Known Gaps (Read-Only Review)
 | # | Issue | File | Line(s) | Description |
 |---|---|---|---|---|
-| 1 | **No Authentication Middleware** | `backend/server.js` | 1–62 | The API currently runs without active authentication/session middleware. Future role-based access is planned for **Account** (fees), **Teacher** (students & marks), and **Admin** (all modules). Do not add auth unless explicitly instructed. |
+| 1 | **Role-Based Authentication Active** | `backend/server.js` | 1–64 | Global JWT authentication (`authenticateToken`) and role-based guards (`requireRole`) are active across all modules (`authRoutes`, `studentRoutes`, `feeRoutes`, `certificateRoutes`, `marksRoutes`, `exportRoutes`, `uploadRoutes`). Only `/api/health` and `/api/auth/login` remain public. |
 | 2 | **Development SSL Setting** | `backend/config/db.js` | 13–16 | In non-production environments (`NODE_ENV !== 'production'`), `ssl` defaults to `false`. Requires care when pointing local dev to remote cloud databases (e.g., Aiven). |
 | 3 | **Error Message Detail in Development** | `backend/server.js` | 49–56 | Global error handler returns `err.message` when `NODE_ENV !== 'production'`, which can expose internal SQL errors in testing environments. |
 

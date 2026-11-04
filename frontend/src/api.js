@@ -11,6 +11,15 @@ const api = axios.create({
   timeout: 15000,
 });
 
+// Attach JWT token automatically
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('hmy_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+}, (error) => Promise.reject(error));
+
 // ── Students ────────────────────────────────────────────────────────────────
 export const getStudents = (params) => api.get('/students', { params }).then(r => r.data);
 export const getRecentStudents = (academic_year) =>

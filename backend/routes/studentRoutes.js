@@ -1,6 +1,8 @@
 ﻿import { Router } from 'express';
 import crypto from 'crypto';
 import pool from '../config/db.js';
+import { authenticateToken, requireRole } from './authRoutes.js';
+import { logAudit } from '../utils/auditLogger.js';
 
 const router = Router();
 
@@ -59,7 +61,7 @@ function maskAadhaar(decryptedStr) {
 // ---------------------------------------------------------------------------
 // GET /api/students  — List with filters (std, division, academic_year, search)
 // ---------------------------------------------------------------------------
-router.get('/students', async (req, res, next) => {
+router.get('/students', authenticateToken, requireRole('admin', 'staff'), async (req, res, next) => {
   try {
     const {
       std,
@@ -73,7 +75,7 @@ router.get('/students', async (req, res, next) => {
         s.student_id, s.gr_no,
         CONCAT(s.first_name, ' ', COALESCE(s.middle_name, ''), ' ', s.last_name) AS student_name,
         s.first_name, s.middle_name, s.last_name,
-        s.gender, s.dob, s.blood_group,
+        s.gender, s.dob, s.birth_place, s.caste, s.blood_group,
         s.contact_no, s.emergency_contact_no, s.guardian_email,
         s.address_line, s.city, s.state, s.pincode,
         s.photo_filename, s.aadhaar_encrypted,
@@ -112,9 +114,10 @@ router.get('/students', async (req, res, next) => {
       const father_decrypted = decryptAadhaar(r.father_aadhaar_encrypted);
       const mother_decrypted = decryptAadhaar(r.mother_aadhaar_encrypted);
 
+      // Inside your GET /api/students route mapping:
       const resData = {
         ...r,
-        aadhaar_encrypted: undefined, // Never expose raw binary ciphertext
+        aadhaar_encrypted: undefined,
         father_aadhaar_encrypted: undefined,
         mother_aadhaar_encrypted: undefined,
         aadhaar_masked: masked || 'Encrypted (AES-256)',
@@ -124,11 +127,11 @@ router.get('/students', async (req, res, next) => {
         identity_status: r.aadhaar_encrypted ? 'Encrypted (AES-256)' : 'Unset',
       };
 
-      // Expose full values to explicitly authorized high-level admin roles
-      if (req.user && req.user.role === 'admin') {
+      // Allow both admin and staff roles to view decrypted numbers (optionally log this view event if required)
+      if (req.user && (req.user.role === 'admin' || req.user.role === 'staff')) {
+        resData.aadhaar = decrypted;
         resData.father_aadhaar = father_decrypted;
         resData.mother_aadhaar = mother_decrypted;
-        resData.aadhaar = decrypted;
       }
 
       return resData;
@@ -143,7 +146,7 @@ router.get('/students', async (req, res, next) => {
 // ---------------------------------------------------------------------------
 // GET /api/students/recent  — Recently enrolled students (limit 5)
 // ---------------------------------------------------------------------------
-router.get('/students/recent', async (req, res, next) => {
+router.get('/students/recent', authenticateToken, async (req, res, next) => {
   try {
     const academic_year = req.query.academic_year || '2026-2027';
 
@@ -177,7 +180,7 @@ router.get('/students/recent', async (req, res, next) => {
 // ---------------------------------------------------------------------------
 // GET /api/students/stats  — Dashboard counters & security metrics
 // ---------------------------------------------------------------------------
-router.get('/students/stats', async (req, res, next) => {
+router.get('/students/stats', authenticateToken, async (req, res, next) => {
   try {
     const academic_year = req.query.academic_year || '2026-2027';
 
@@ -217,13 +220,13 @@ router.get('/students/stats', async (req, res, next) => {
 // ---------------------------------------------------------------------------
 // POST /api/students  — Create student + enrollment in a transaction
 // ---------------------------------------------------------------------------
-router.post('/students', async (req, res, next) => {
+router.post('/students', authenticateToken, requireRole('admin', 'staff'), async (req, res, next) => {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
 
     const {
-      gr_no, first_name, middle_name, last_name, gender, dob,
+      gr_no, first_name, middle_name, last_name, gender, dob, birth_place, caste,
       blood_group, address_line, city, state, pincode,
       contact_no, emergency_contact_no, guardian_email,
       aadhaar, father_aadhaar, mother_aadhaar, photo_filename,
@@ -242,11 +245,11 @@ router.post('/students', async (req, res, next) => {
 
     const [studentResult] = await conn.execute(
       `INSERT INTO students
-        (gr_no, first_name, middle_name, last_name, gender, dob,
+        (gr_no, first_name, middle_name, last_name, gender, dob, birth_place, caste,
          blood_group, address_line, city, state, pincode,
          contact_no, emergency_contact_no, guardian_email,
          aadhaar_encrypted, father_aadhaar_encrypted, mother_aadhaar_encrypted, photo_filename)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         gr_no.trim(),
         first_name.trim(),
@@ -254,6 +257,8 @@ router.post('/students', async (req, res, next) => {
         last_name.trim(),
         gender,
         dob,
+        birth_place ? birth_place.trim() : null,
+        caste ? caste.trim() : null,
         blood_group || null,
         address_line.trim(),
         city ? city.trim() : 'Bhiwandi',
@@ -280,6 +285,16 @@ router.post('/students', async (req, res, next) => {
 
     await conn.commit();
 
+    await logAudit({
+      userId: req.user.user_id,
+      username: req.user.username,
+      actionType: 'CREATE_STUDENT',
+      targetEntity: 'student',
+      targetId: studentId,
+      afterData: { gr_no, full_name: `${first_name} ${last_name}`, std, division, roll_no },
+      req,
+    });
+
     res.status(201).json({
       message: 'Student profile created and identity encrypted successfully',
       student_id: studentId,
@@ -299,14 +314,21 @@ router.post('/students', async (req, res, next) => {
 // ---------------------------------------------------------------------------
 // PUT /api/students/:id  — Update student and enrollment
 // ---------------------------------------------------------------------------
-router.put('/students/:id', async (req, res, next) => {
+router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), async (req, res, next) => {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
     const studentId = req.params.id;
 
+    const [beforeRows] = await conn.query('SELECT * FROM students WHERE student_id = ?', [studentId]);
+    if (beforeRows.length === 0) {
+      await conn.release();
+      return res.status(404).json({ error: 'Student not found' });
+    }
+    const beforeData = beforeRows[0];
+
     const {
-      first_name, middle_name, last_name, gender, dob,
+      first_name, middle_name, last_name, gender, dob, birth_place, caste,
       blood_group, address_line, city, state, pincode,
       contact_no, emergency_contact_no, guardian_email,
       aadhaar, father_aadhaar, mother_aadhaar, photo_filename,
@@ -331,13 +353,13 @@ router.put('/students/:id', async (req, res, next) => {
     }
 
     let updateSql = `UPDATE students SET
-      first_name = ?, middle_name = ?, last_name = ?, gender = ?, dob = ?,
+      first_name = ?, middle_name = ?, last_name = ?, gender = ?, dob = ?, birth_place = ?, caste = ?,
       blood_group = ?, address_line = ?, city = ?, state = ?, pincode = ?,
       contact_no = ?, emergency_contact_no = ?, guardian_email = ?,
       photo_filename = ?`;
 
     let baseParams = [
-      first_name, middle_name || null, last_name, gender, dob,
+      first_name, middle_name || null, last_name, gender, dob, birth_place || null, caste || null,
       blood_group || null, address_line, city || 'Bhiwandi', state || 'Maharashtra', pincode || null,
       contact_no, emergency_contact_no || null, guardian_email || null,
       photo_filename || null,
@@ -352,7 +374,6 @@ router.put('/students/:id', async (req, res, next) => {
     baseParams.push(studentId);
 
     await conn.execute(updateSql, baseParams);
-
 
     if (std && division && roll_no) {
       if (status) {
@@ -381,7 +402,22 @@ router.put('/students/:id', async (req, res, next) => {
       }
     }
 
+    const [afterRows] = await conn.query('SELECT * FROM students WHERE student_id = ?', [studentId]);
+    const afterData = afterRows[0];
+
     await conn.commit();
+
+    await logAudit({
+      userId: req.user.user_id,
+      username: req.user.username,
+      actionType: 'UPDATE_STUDENT',
+      targetEntity: 'student',
+      targetId: studentId,
+      beforeData,
+      afterData,
+      req,
+    });
+
     res.json({ message: 'Student updated successfully' });
   } catch (err) {
     await conn.rollback();
@@ -392,9 +428,9 @@ router.put('/students/:id', async (req, res, next) => {
 });
 
 // ---------------------------------------------------------------------------
-// DELETE /api/students/:id  — Delete student and cascaded enrollments
+// DELETE /api/students/:id  — Delete student (ADMIN ONLY)
 // ---------------------------------------------------------------------------
-router.delete('/students/:id', async (req, res, next) => {
+router.delete('/students/:id', authenticateToken, requireRole('admin'), async (req, res, next) => {
   try {
     const studentId = parseInt(req.params.id, 10);
     if (!studentId || Number.isNaN(studentId) || studentId <= 0) {
@@ -414,10 +450,22 @@ router.delete('/students/:id', async (req, res, next) => {
       });
     }
 
+    const [beforeRows] = await pool.query('SELECT * FROM students WHERE student_id = ?', [studentId]);
+
     const [result] = await pool.query('DELETE FROM students WHERE student_id = ?', [studentId]);
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: 'Student not found' });
     }
+
+    await logAudit({
+      userId: req.user.user_id,
+      username: req.user.username,
+      actionType: 'DELETE_STUDENT',
+      targetEntity: 'student',
+      targetId: studentId,
+      beforeData: beforeRows[0] || null,
+      req,
+    });
 
     res.json({ message: 'Student record deleted successfully' });
   } catch (err) {

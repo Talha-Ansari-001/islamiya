@@ -9,6 +9,7 @@ import marksRoutes       from './routes/marksRoutes.js';
 import uploadRoutes      from './routes/uploadRoutes.js';
 import feeRoutes         from './routes/feeRoutes.js';
 import certificateRoutes from './routes/certificateRoutes.js'; // <-- Added Certificate Routes
+import authRoutes        from './routes/authRoutes.js';
 import { initLateFeeCron } from './services/cronService.js';
 
 const app = express();
@@ -39,6 +40,7 @@ app.use('/api', exportRoutes);
 app.use('/api', marksRoutes);
 app.use('/api/fees', feeRoutes);
 app.use('/api/certificates', certificateRoutes); // <-- Registered /api/certificates
+app.use('/api/auth', authRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) => {

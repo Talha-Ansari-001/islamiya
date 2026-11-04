@@ -22,7 +22,7 @@ const STANDARDS = [
 
 const DIVISIONS = ['Division A', 'Division B', 'Division C', 'Division D'];
 
-// Shared HTML Escape Helper (matches printReceipt.js)
+// Shared HTML Escape Helper
 const esc = (v) =>
   String(v ?? '')
     .replace(/&/g, '&amp;')
@@ -31,21 +31,37 @@ const esc = (v) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
+// Backend origin: photos are served by the API server, not by the Vite/frontend host
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
+const photoUrl = (filename) =>
+    !filename ? '' : /^https?:\/\//i.test(filename) ? filename : `${API_ORIGIN}/uploads/${filename}`;
+
+// 'YYYY-MM-DD...' -> 'DD-MM-YYYY' by splitting the text (no timezone shifts)
 const formatDate = (d) => {
     if (!d) return '________________';
+    const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
     const dateObj = new Date(d);
     if (isNaN(dateObj.getTime())) return esc(d);
     return dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-');
 };
 
+// Certificate layout: A5 landscape (use 'A5 portrait' for upright paper).
+// Passport photo box: 3.5 cm wide x 4.5 cm tall (portrait rectangle).
+const CERT_PAGE = 'A5 landscape';
+const PHOTO_W = '35mm';
+const PHOTO_H = '45mm';
+
 function buildCertificateHtml(data) {
     const studentName = esc(data.full_name || `${data.first_name || ''} ${data.last_name || ''}`.trim());
     const refNo = esc(data.ref_no);
-    const issueDate = esc(data.issue_date ? data.issue_date.slice(0, 10) : new Date().toISOString().slice(0, 10));
+    const grNo = esc(data.gr_no || '');
+    const issueDate = esc(data.issue_date ? String(data.issue_date).slice(0, 10) : new Date().toISOString().slice(0, 10));
     const academicYear = esc(data.academic_year);
     const std = esc(data.std || data.selectedStd || '');
     const place = esc(data.place || 'BHIWANDI');
-    
+    const photoSrc = data.photo_filename ? esc(photoUrl(data.photo_filename)) : '';
+
     const formattedDob = formatDate(data.dob || data.date_of_birth);
     const birthPlace = data.birth_place ? esc(data.birth_place) : '________________';
     const caste = data.caste ? esc(data.caste) : '________________';
@@ -53,104 +69,129 @@ function buildCertificateHtml(data) {
     return `<!DOCTYPE html>
 <html>
   <head>
+    <meta charset="utf-8" />
     <title>Bonafide & Character Certificate - ${studentName}</title>
     <style>
-      @page { size: A4; margin: 15mm; }
-      body { 
-        font-family: 'Times New Roman', Times, serif; 
-        margin: 0; 
-        padding: 20px; 
-        color: #111; 
-        background: #fff;
-        -webkit-print-color-adjust: exact;
+      @page { size: ${CERT_PAGE}; margin: 6mm; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; background: #fff; }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        color: #111;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
-      .cert-container {
-        border: 4px double #044D3A;
-        padding: 35px;
+      .cert {
         position: relative;
-        min-height: 95vh;
-        box-sizing: border-box;
+        border: 1px solid #222;
+        padding: 14px 28px 14px;
+        min-height: calc(100vh - 4px);
+        overflow: hidden;
+        display: flex; flex-direction: column;
       }
+      .cert > * { flex-shrink: 0; }
       .watermark {
-        position: absolute;
-        top: 50%;
-        left: 50%;
+        position: absolute; top: 50%; left: 50%;
         transform: translate(-50%, -50%);
-        font-size: 80px;
-        color: rgba(4, 77, 58, 0.03);
-        font-weight: bold;
-        z-index: 0;
-        pointer-events: none;
-        text-align: center;
-        letter-spacing: 5px;
+        font-size: 86px; font-weight: bold; letter-spacing: 6px;
+        color: rgba(4, 77, 58, 0.04);
+        pointer-events: none; z-index: 0; white-space: nowrap;
       }
-      .header { text-align: center; border-bottom: 2px solid #044D3A; padding-bottom: 15px; margin-bottom: 25px; position: relative; z-index: 1; }
-      .header h2 { margin: 0; font-size: 22px; font-weight: bold; color: #044D3A; letter-spacing: 0.5px; }
-      .header p { margin: 4px 0; font-size: 12px; color: #333; }
-      
-      .meta-row { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 35px; font-size: 13px; position: relative; z-index: 1; }
-      
-      .title-box { text-align: center; margin-bottom: 40px; position: relative; z-index: 1; }
-      .title { display: inline-block; font-size: 16px; font-weight: bold; text-decoration: underline; text-underline-offset: 4px; letter-spacing: 1px; color: #044D3A; }
-      
-      .content { font-size: 15px; text-align: justify; line-height: 2.2; position: relative; z-index: 1; }
-      .fill { border-bottom: 1px dotted #444; display: inline-block; padding: 0 10px; font-weight: bold; color: #000; min-width: 150px; text-align: center; }
-      
-      .place-date { margin-top: 30px; font-size: 13px; position: relative; z-index: 1; }
-      
-      .footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 90px; font-size: 14px; font-weight: bold; position: relative; z-index: 1; }
-      .footer div { text-align: center; width: 200px; border-top: 1px solid #333; padding-top: 8px; }
-      
-      @media print { 
-        body { padding: 0; }
-        .cert-container { border: 4px double #000; }
+      .header { position: relative; z-index: 1; text-align: center; border-bottom: 2px solid #044D3A; padding-bottom: 6px; margin-bottom: 8px; }
+      .header h2 { margin: 0; font-size: 20px; font-weight: bold; color: #044D3A; letter-spacing: 0.5px; }
+      .header p { margin: 2px 0 0; font-size: 11px; color: #333; }
+      .header p.rec { font-size: 10px; font-style: italic; }
+
+      /* Top block: Ref/Gr left, Date + photo right, title sits BESIDE the photo */
+      .top { position: relative; z-index: 1; height: 92px; } /* photo is taller than this block and hangs down beside the text lines */
+      .meta-left { font-weight: bold; font-size: 12px; }
+      .meta-left div { margin-bottom: 5px; }
+      .dots { font-weight: normal; border-bottom: 1px dotted #444; display: inline-block; min-width: 150px; padding-bottom: 1px; }
+      .date { position: absolute; top: 0; right: 0; font-weight: bold; font-size: 12px; }
+      .date span { font-weight: bold; }
+      .photo {
+        position: absolute; top: 22px; right: 0;
+        width: ${PHOTO_W}; height: ${PHOTO_H};
+        border: 1.2px solid #222; background: #fafafa;
+        display: flex; align-items: center; justify-content: center;
+        text-align: center; font-size: 8px; line-height: 1.3; color: #666; padding: 2px;
+        overflow: hidden;
       }
+      .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .title { position: absolute; left: 0; right: 0; top: 50px; padding-right: 16px; text-align: center; }
+      .title span { display: inline-block; font-size: 13.5px; font-weight: bold; color: #044D3A; letter-spacing: 0.6px; text-decoration: underline; text-underline-offset: 3px; }
+
+      .content { position: relative; z-index: 1; margin-top: 2px; font-size: 13px; line-height: 1.9; text-align: left; }
+      .content p { margin: 0; }
+      .content .line { white-space: nowrap; display: block; }
+      .fill { display: inline-block; border-bottom: 1px dotted #444; padding: 0 6px; font-weight: bold; color: #000; text-align: center; }
+
+      /* Place on its own row; signature lines pinned to the bottom-right */
+      .place-row { position: relative; z-index: 1; margin-top: 14px; font-weight: bold; font-size: 12px; white-space: nowrap; }
+      .place-row .fill { min-width: 110px; font-weight: bold; }
+      .sigs-row { position: relative; z-index: 1; margin-top: auto; padding-top: 24px; margin-right: 14px; display: flex; justify-content: flex-end; gap: 130px; font-size: 12px; }
+      .sig { width: 170px; text-align: center; border-top: 1px solid #333; padding-top: 5px; font-weight: bold; }
     </style>
   </head>
   <body>
-    <div class="cert-container">
+    <div class="cert">
       <div class="watermark">HMYMES</div>
-      
+
       <div class="header">
         <h2>H. M. Y. MATRU ENGLISH SCHOOL</h2>
         <p>Hafiz Nagar, Dargah Diwan Shah, Narpoli, Bhiwandi-421305, Dist. Thane</p>
-        <p style="font-size: 11px; font-style: italic; margin-top: 2px;">(Recognised by Government of Maharashtra)</p>
-      </div>
-      
-      <div class="meta-row">
-        <span>Ref. No.: ${refNo}</span>
-        <span>Date: ${issueDate}</span>
+        <p class="rec">(Recognised by Government of Maharashtra)</p>
       </div>
 
-      <div class="title-box">
-        <div class="title">BONAFIDE AND CHARACTER CERTIFICATE</div>
+      <div class="top">
+        <div class="meta-left">
+          <div>Ref. No.: <span class="dots">${refNo}</span></div>
+          <div>Gr. No.: <span class="dots">${grNo}</span></div>
+        </div>
+        <div class="date">Date: ${issueDate}</div>
+        <div class="photo">${photoSrc ? `<img src="${photoSrc}" alt="" />` : 'Affix Passport Photo<br>(3.5 &times; 4.5 cm)'}</div>
+        <div class="title"><span>BONAFIDE AND CHARACTER CERTIFICATE</span></div>
       </div>
 
       <div class="content">
-        <p>This is to certify that Master / Kumari <span class="fill" style="min-width: 320px;">${studentName}</span><br>
-        is a bonafide student of this institute. He / She is studying in the standard <span class="fill" style="min-width: 90px;">${std}</span><br>
-        during the academic year <span class="fill" style="min-width: 140px;">${academicYear}</span>.<br>
-        His / Her Date of Birth according to the school general register is <span class="fill" style="min-width: 180px;">${formattedDob}</span>.<br>
-        His / Her Place of Birth as per record is <span class="fill" style="min-width: 220px;">${birthPlace}</span>.<br>
-        His / Her Caste / Category as per record is <span class="fill" style="min-width: 180px;">${caste}</span>.<br>
-        During his / her stay in this school, he / she bears a good moral character.</p>
+        <p>
+          <span class="line">This is to certify that Master / Kumari <span class="fill" style="min-width: 230px;">${studentName}</span></span>
+          <span class="line">is a bonafide student of this institute. He / She is studying in the standard <span class="fill" style="min-width: 60px;">${std}</span></span>
+          <span class="line">during the academic year <span class="fill" style="min-width: 100px;">${academicYear}</span>.</span>
+          <span class="line">His / Her Date of Birth according to the school general register is <span class="fill" style="min-width: 110px;">${formattedDob}</span>.</span>
+          <span class="line">His / Her Place of Birth as per record is <span class="fill" style="min-width: 140px;">${birthPlace}</span>.</span>
+          <span class="line">His / Her Caste / Category as per record is <span class="fill" style="min-width: 130px;">${caste}</span>.</span>
+          <span class="line">During his / her stay in this school, he / she bears a good moral character.</span>
+        </p>
       </div>
 
-      <div class="place-date">
-        <strong>Place:</strong> <span class="fill" style="min-width: 150px;">${place}</span>
-      </div>
+      <div class="place-row">Place: <span class="fill">${place}</span></div>
 
-      <div class="footer">
-        <div>Clerk / Office Seal</div>
-        <div>Principal Signature</div>
+      <div class="sigs-row">
+        <div class="sig">Clerk / Office Seal</div>
+        <div class="sig">Principal Signature</div>
       </div>
     </div>
   </body>
 </html>`;
 }
 
+function waitForImages(doc, timeoutMs = 3000) {
+    return new Promise((resolve) => {
+        const pending = Array.from(doc.images || []).filter((img) => !img.complete);
+        if (pending.length === 0) return resolve();
+        let left = pending.length;
+        const done = () => { left -= 1; if (left <= 0) resolve(); };
+        pending.forEach((img) => {
+            img.addEventListener('load', done);
+            img.addEventListener('error', done);
+        });
+        setTimeout(resolve, timeoutMs); // never block printing for long
+    });
+}
+
 function printHtmlQuietly(htmlContent) {
     const iframe = document.createElement('iframe');
+    iframe.setAttribute('aria-hidden', 'true');
     iframe.style.position = 'fixed';
     iframe.style.width = '0px';
     iframe.style.height = '0px';
@@ -172,10 +213,11 @@ function printHtmlQuietly(htmlContent) {
 
     win.onafterprint = cleanup;
 
-    setTimeout(() => {
+    setTimeout(async () => {
+        await waitForImages(doc); // so the student photo is loaded before the print dialog
         win.focus();
         win.print();
-    }, 250);
+    }, 150);
 
     setTimeout(cleanup, 5 * 60 * 1000);
 }
@@ -306,11 +348,12 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
         }
     };
 
-    // Dedicated Re-Print handler (does NOT call /issue or modify sequence)
+    // Dedicated Re-Print handler
     const handleReprint = (row) => {
         const html = buildCertificateHtml({
             full_name: row.full_name,
             ref_no: row.ref_no,
+            gr_no: row.gr_no,
             issue_date: row.issue_date,
             academic_year: row.academic_year,
             std: row.std,
@@ -319,6 +362,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
             birth_place: row.birth_place,
             caste: row.caste,
             place: row.place,
+            photo_filename: row.photo_filename,
         });
         printHtmlQuietly(html);
     };
@@ -335,7 +379,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
                             Certificate Issuance &amp; Registry
                         </h2>
                         <p className="text-xs text-slate-500 font-medium mt-0.5">
-                            Issue official Bonafide &amp; Character certificates with automated serial tracking
+                            Issue official Bonafide &amp; Character certificates formatted for A5 paper
                         </p>
                     </div>
                 </div>
@@ -465,7 +509,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
                         <div className="space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                                 <FileText className="w-4 h-4 text-[#044D3A]" />
-                                2. Certificate Details &amp; Preview Settings
+                                2. Certificate Details &amp; Preview Settings (A5 Format)
                             </h3>
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -506,9 +550,21 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
                                     <p className="text-[10px] text-slate-600">Hafiz Nagar, Dargah Diwan Shah, Narpoli, Bhiwandi-421305</p>
                                 </div>
 
-                                <div className="flex justify-between text-xs font-bold font-sans">
-                                    <span>Ref. No.: {nextRefNo}</span>
-                                    <span>Date: {issueDate}</span>
+                                <div className="flex justify-between items-start text-xs font-bold font-sans">
+                                    <div>
+                                        <div className="mb-1">Ref. No.: <span className="font-normal font-mono underline">{nextRefNo}</span></div>
+                                        <div>Gr. No.: <span className="font-normal font-mono underline">{selectedStudent?.gr_no || '______'}</span></div>
+                                    </div>
+                                    <div className="text-right flex flex-col items-end gap-2">
+                                        <div>Date: <span className="font-normal">{issueDate}</span></div>
+                                        <div className="w-[3.5cm] h-[4.5cm] border border-slate-400 bg-white flex items-center justify-center text-[9px] text-slate-400 text-center p-1 leading-tight">
+                                            {selectedStudent?.photo_filename ? (
+                                                <img src={photoUrl(selectedStudent.photo_filename)} alt="Student" className="w-full h-full object-cover" />
+                                            ) : (
+                                                <span>Affix Passport Photo<br/>(3.5 × 4.5 cm)</span>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div className="text-center font-bold underline text-xs tracking-wide">
@@ -531,6 +587,12 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
                                     </p>
                                     <p>He / She bears a good moral character.</p>
                                 </div>
+
+                                <div className="pt-2">
+                                    <div className="text-xs font-sans font-bold">
+                                        Place: <span className="underline font-normal">{place}</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -542,7 +604,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
                                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#044D3A] hover:bg-[#06634b] text-white text-xs font-bold shadow-md transition cursor-pointer disabled:opacity-50"
                             >
                                 {issuing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
-                                <span>Print &amp; Issue Certificate</span>
+                                <span>Print A5 &amp; Issue Certificate</span>
                             </button>
                         </div>
                     </div>

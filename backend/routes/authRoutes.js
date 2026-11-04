@@ -1,0 +1,161 @@
+import express from 'express';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import pool from '../config/db.js';
+import { logAudit } from '../utils/auditLogger.js';
+
+const router = express.Router();
+const JWT_SECRET = process.env.JWT_SECRET || 'hmy_school_erp_secure_key_2026';
+
+// Middleware to verify JWT & Role
+export function authenticateToken(req, res, next) {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ error: 'Access token required' });
+
+  jwt.verify(token, JWT_SECRET, (err, user) => {
+    if (err) return res.status(403).json({ error: 'Session expired or invalid. Please log in again.' });
+    req.user = user;
+    next();
+  });
+}
+
+export function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Access denied: Insufficient permissions.' });
+    }
+    next();
+  };
+}
+
+// 1. Login Endpoint (8-hour session)
+router.post('/login', async (req, res, next) => {
+  try {
+    const { username, password } = req.body;
+    if (!username || !password) {
+      return res.status(400).json({ error: 'Username and password are required' });
+    }
+
+    const [rows] = await pool.query('SELECT * FROM users WHERE username = ?', [username.trim()]);
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Invalid username or password' });
+    }
+
+    const user = rows[0];
+    const validPassword = await bcrypt.compare(password, user.password_hash);
+    if (!validPassword) {
+      await logAudit({ userId: user.user_id, username: user.username, actionType: 'LOGIN_FAILED', req });
+      return res.status(401).json({ error: 'Invalid username or password' });
+    }
+
+    // Generate token valid for 8 hours
+    const token = jwt.sign(
+      { user_id: user.user_id, username: user.username, role: user.role, full_name: user.full_name },
+      JWT_SECRET,
+      { expiresIn: '8h' }
+    );
+
+    await logAudit({ userId: user.user_id, username: user.username, actionType: 'LOGIN_SUCCESS', req });
+
+    res.json({
+      success: true,
+      token,
+      user: { user_id: user.user_id, username: user.username, role: user.role, full_name: user.full_name }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 2. Get All Users (Admin Only)
+router.get('/users', authenticateToken, requireRole('admin'), async (req, res, next) => {
+  try {
+    const [rows] = await pool.query('SELECT user_id, username, role, full_name, created_at FROM users ORDER BY user_id DESC');
+    res.json(rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 3. Create User (Admin Only)
+router.post('/users', authenticateToken, requireRole('admin'), async (req, res, next) => {
+  try {
+    const { username, password, role, full_name } = req.body;
+    if (!username || !password || !role || !full_name) {
+      return res.status(400).json({ error: 'All fields are required' });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const password_hash = await bcrypt.hash(password, salt);
+
+    const [result] = await pool.execute(
+      'INSERT INTO users (username, password_hash, role, full_name) VALUES (?, ?, ?, ?)',
+      [username.trim(), password_hash, role, full_name.trim()]
+    );
+
+    await logAudit({
+      userId: req.user.user_id,
+      username: req.user.username,
+      actionType: 'CREATE_USER',
+      targetEntity: 'user',
+      targetId: result.insertId,
+      afterData: { username, role, full_name },
+      req
+    });
+
+    res.status(201).json({ success: true, user_id: result.insertId });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'Username already exists.' });
+    }
+    next(err);
+  }
+});
+
+// 4. Get Audit Logs (Admin Only)
+router.get('/audit-logs', authenticateToken, requireRole('admin'), async (req, res, next) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM audit_logs ORDER BY log_id DESC LIMIT 200');
+    res.json(rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// PUT /api/auth/users/:id/reset-password (Admin Only)
+router.put('/users/:id/reset-password', authenticateToken, requireRole('admin'), async (req, res, next) => {
+  try {
+    const { new_password } = req.body;
+    if (!new_password || new_password.trim().length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const password_hash = await bcrypt.hash(new_password.trim(), salt);
+
+    const [result] = await pool.execute(
+      'UPDATE users SET password_hash = ? WHERE user_id = ?',
+      [password_hash, req.params.id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    await logAudit({
+      userId: req.user.user_id,
+      username: req.user.username,
+      actionType: 'RESET_USER_PASSWORD',
+      targetEntity: 'user',
+      targetId: req.params.id,
+      req,
+    });
+
+    res.json({ success: true, message: 'Password reset successfully.' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;

@@ -1,18 +1,20 @@
-import { useState, lazy, Suspense } from 'react';
+import { useState, lazy, Suspense, useEffect } from 'react';
 import {
   GraduationCap,
   Users,
   Building2,
   CreditCard,
-  ShieldCheck,
-  Sparkles,
-  ChevronDown,
-  Menu,
-  X,
   Wallet,
   Receipt,
-  Award, // <-- Added Award Icon
+  Award,
+  Shield,
+  FileSpreadsheet,
+  LogOut,
+  Menu,
+  X,
+  Loader2,
 } from 'lucide-react';
+import Login from './components/Login';
 
 const Dashboard = lazy(() => import('./components/Dashboard'));
 const StudentDirectory = lazy(() => import('./components/StudentDirectory'));
@@ -20,234 +22,217 @@ const ExportHub = lazy(() => import('./components/ExportHub'));
 const MarksEntry = lazy(() => import('./components/MarksEntry'));
 const FeesManagement = lazy(() => import('./components/FeesManagement'));
 const FeeCollectionsHistory = lazy(() => import('./components/FeeCollectionsHistory'));
-const CertificateHub = lazy(() => import('./components/CertificateHub')); // <-- Added CertificateHub
+const CertificateHub = lazy(() => import('./components/CertificateHub'));
+const UserManagement = lazy(() => import('./components/UserManagement')); // Admin only
+const AuditLogViewer = lazy(() => import('./components/AuditLogViewer')); // Admin only
 
-const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: Building2, desc: 'School overview & metrics' },
-  { id: 'students', label: 'Student Directory', icon: Users, desc: 'Master records & admission' },
-  { id: 'fees', label: 'Fees & Collections', icon: Wallet, desc: 'Ledgers, installments & receipts' },
-  { id: 'history', label: 'Sales / Fee Register', icon: Receipt, desc: 'Audit log, re-print & void' },
-  { id: 'certificates', label: 'Certificates', icon: Award, desc: 'Bonafide & character issuance' }, // <-- Added Navigation Item
-  { id: 'exports', label: 'ID Cards & Exports', icon: CreditCard, desc: 'Direct Excel downloads' },
-  { id: 'marks', label: 'Marks Entry Grid', icon: GraduationCap, desc: 'Grading & subject results' },
+const ALL_NAV_ITEMS = [
+  { id: 'dashboard', label: 'Dashboard', icon: Building2, desc: 'School overview & metrics', roles: ['admin', 'staff', 'accountant'] },
+  { id: 'students', label: 'Student Directory', icon: Users, desc: 'Master records & admission', roles: ['admin', 'staff'] },
+  { id: 'fees', label: 'Fees & Collections', icon: Wallet, desc: 'Ledgers, installments & receipts', roles: ['admin', 'accountant'] },
+  { id: 'history', label: 'Sales / Fee Register', icon: Receipt, desc: 'Audit log, re-print & void', roles: ['admin', 'accountant'] },
+  { id: 'certificates', label: 'Certificates', icon: Award, desc: 'Bonafide & character issuance', roles: ['admin', 'accountant', 'staff'] }, // Added staff per latest prompt review
+  { id: 'exports', label: 'ID Cards & Exports', icon: CreditCard, desc: 'Direct Excel downloads', roles: ['admin', 'staff'] },
+  { id: 'marks', label: 'Marks Entry Grid', icon: GraduationCap, desc: 'Grading & subject results', roles: ['admin', 'staff'] },
+  { id: 'users', label: 'User Management', icon: Shield, desc: 'Manage ERP accounts & roles', roles: ['admin'] },
+  { id: 'audit', label: 'Audit Logs', icon: FileSpreadsheet, desc: 'Activity & login tracking', roles: ['admin'] },
 ];
 
 export default function App() {
+  const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [academicYear, setAcademicYear] = useState('2026-2027');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Check existing session on mount & enforce 8-hour expiry
+  useEffect(() => {
+    const token = localStorage.getItem('hmy_token');
+    const storedUser = localStorage.getItem('hmy_user');
+    const expiry = localStorage.getItem('hmy_session_expiry');
+
+    if (token && storedUser && expiry) {
+      if (Date.now() > parseInt(expiry, 10)) {
+        // Session expired
+        handleLogout();
+      } else {
+        setUser(JSON.parse(storedUser));
+      }
+    }
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('hmy_token');
+    localStorage.removeItem('hmy_user');
+    localStorage.removeItem('hmy_session_expiry');
+    setUser(null);
+    setActiveTab('dashboard');
+  };
+
+  if (!user) {
+    return <Login onLoginSuccess={(u) => { setUser(u); setActiveTab('dashboard'); }} />;
+  }
+
+  // Filter navigation items based on logged-in user role
+  const permittedNavItems = ALL_NAV_ITEMS.filter((item) => item.roles.includes(user.role));
 
   const closeDrawer = () => setMobileMenuOpen(false);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col antialiased w-full max-w-full overflow-x-hidden">
-
-      {/* ── Mobile-only top bar ────────────────────────────────────── */}
-      <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-        <div className="flex items-center justify-between gap-2.5 px-3.5 sm:px-4 h-14">
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer"
-            aria-label="Open navigation"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <div className="w-7 h-7 rounded-lg bg-[#044D3A] flex items-center justify-center shrink-0 shadow-xs">
-              <GraduationCap className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-xs sm:text-sm font-bold tracking-tight text-[#1E293B] truncate">
-              H.M.Y. Matru English School
-            </span>
-            <span className="shrink-0 inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20">
-              {academicYear}
-            </span>
+      {/* Mobile top bar */}
+      <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-[#044D3A] text-white flex items-center justify-center font-black text-sm">
+            H
           </div>
-
-          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200/90 rounded-full px-2.5 py-1 shadow-2xs shrink-0">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
-            </span>
-            <span className="text-xs font-bold text-[#1E293B]">Admin</span>
+          <div>
+            <h1 className="text-xs font-bold text-slate-800 leading-tight">H.M.Y. Matru English</h1>
+            <p className="text-[10px] text-slate-400 capitalize">{user.role} Portal</p>
           </div>
         </div>
-      </header>
-
-      {/* ── Body: sidebar + main ─────────────────────────────────────── */}
-      <div className="flex-1 flex w-full max-w-[1700px] mx-auto">
-
-        {mobileMenuOpen && (
-          <div
-            onClick={closeDrawer}
-            className="fixed inset-0 bg-black/50 z-40 md:hidden"
-            aria-hidden="true"
-          />
-        )}
-
-        <aside
-          className={`
-            fixed top-0 left-0 bottom-0 z-50 w-72
-            bg-white border-r border-slate-200
-            flex flex-col justify-between
-            transition-transform duration-300 ease-in-out
-            ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
-            md:static md:translate-x-0 md:h-auto md:z-auto
-          `}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
         >
-          <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-slate-100">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-[#044D3A] flex items-center justify-center">
-                <GraduationCap className="w-4 h-4 text-white" />
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
+
+      <div className="flex-1 flex w-full">
+        {/* Sidebar */}
+        <aside
+          className={`fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200/90 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+            }`}
+        >
+          {/* Logo header */}
+          <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#044D3A] text-white flex items-center justify-center font-black text-lg shadow-md">
+                H
               </div>
-              <span className="text-sm font-bold text-[#1E293B]">H.M.Y. Matru English School</span>
+              <div>
+                <h1 className="text-xs font-bold tracking-tight text-slate-800">H.M.Y. MATRU ENGLISH</h1>
+                <p className="text-[10px] font-semibold text-[#044D3A] uppercase tracking-wider mt-0.5">
+                  {user.role} Portal
+                </p>
+              </div>
             </div>
             <button
-              onClick={closeDrawer}
-              className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer"
-              aria-label="Close navigation"
+              onClick={() => setMobileMenuOpen(false)}
+              className="lg:hidden text-slate-400 hover:text-slate-600 p-1"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="hidden md:flex items-center gap-3 px-4 py-5 border-b border-slate-100">
-            <div className="w-10 h-10 rounded-xl bg-[#044D3A] flex items-center justify-center text-white shadow-md shadow-[#044D3A]/20 shrink-0">
-              <GraduationCap className="w-5 h-5 text-white" />
+          {/* Navigation Links */}
+          <div className="flex-1 overflow-y-auto px-4 py-6 space-y-1.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">
+              Modules ({user.role})
             </div>
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-[#1E293B] truncate">H.M.Y. Matru English School</div>
-              <div className="text-[11px] text-slate-500 font-medium truncate">Bhiwandi • Govt. Recognised</div>
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-4 space-y-5">
-            <div className="hidden md:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 shadow-2xs">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 shrink-0">
-                Year:
-              </span>
-              <div className="relative flex-1">
-                <select
-                  value={academicYear}
-                  onChange={(e) => setAcademicYear(e.target.value)}
-                  className="w-full bg-transparent text-xs font-bold text-[#044D3A] pr-5 focus:outline-none cursor-pointer appearance-none"
+            {permittedNavItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    closeDrawer();
+                  }}
+                  className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-left transition-all duration-200 cursor-pointer ${isActive
+                      ? 'bg-[#044D3A] text-white shadow-md shadow-[#044D3A]/20 font-bold'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold'
+                    }`}
                 >
-                  <option value="2025-2026">2025–26</option>
-                  <option value="2026-2027">2026–27</option>
-                  <option value="2027-2028">2027–28</option>
-                </select>
-                <ChevronDown className="w-3 h-3 text-[#044D3A] absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-              <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 rounded-full px-2 py-1 shadow-2xs shrink-0">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
-                </span>
-                <span className="text-[11px] font-bold text-[#1E293B]">Admin</span>
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                School Modules
-              </p>
-              <nav className="space-y-1.5 pt-1">
-                {NAV_ITEMS.map(({ id, label, icon: Icon, desc }) => {
-                  const isActive = activeTab === id;
-                  return (
-                    <button
-                      key={id}
-                      onClick={() => {
-                        setActiveTab(id);
-                        closeDrawer();
-                      }}
-                      className={`
-                        w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-left transition-all cursor-pointer font-medium text-sm
-                        ${isActive
-                          ? 'bg-[#EAF8F4] text-[#044D3A] font-semibold shadow-2xs'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                        }
-                      `}
-                    >
-                      <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${isActive
-                          ? 'bg-[#044D3A] text-white shadow-xs'
-                          : 'bg-slate-100 text-slate-600'
-                          }`}
-                      >
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="truncate">{label}</div>
-                        <div className="text-[11px] text-slate-400 font-normal truncate">{desc}</div>
-                      </div>
-                      {isActive && (
-                        <div className="w-1.5 h-6 rounded-full bg-[#044D3A]" />
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
+                  <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                  <div>
+                    <div className="text-xs">{item.label}</div>
+                    <div className={`text-[10px] mt-0.5 line-clamp-1 ${isActive ? 'text-emerald-100' : 'text-slate-400'}`}>
+                      {item.desc}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="p-4 pt-0">
-            <div className="bg-gradient-to-br from-[#EAF8F4] to-emerald-50/70 border border-[#044D3A]/20 rounded-2xl p-4 shadow-2xs relative overflow-hidden">
-              <div className="absolute top-0 right-0 -mt-2 -mr-2 w-16 h-16 bg-[#044D3A]/5 rounded-full pointer-events-none" />
-              <div className="flex items-start gap-3">
-                <div className="p-2 rounded-xl bg-[#044D3A] text-white shadow-xs shrink-0">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#044D3A] uppercase tracking-wide">
-                    Aadhaar Compliance
-                  </h4>
-                  <p className="text-[11px] text-slate-600 font-medium mt-1 leading-snug">
-                    Student identity records are AES-256 encrypted per UIDAI & DPDP standards.
-                  </p>
-                </div>
+          {/* User profile & Logout footer */}
+          <div className="p-4 border-t border-slate-100 bg-slate-50/50">
+            <div className="flex items-center justify-between mb-3 px-2">
+              <div>
+                <div className="text-xs font-bold text-slate-800">{user.full_name}</div>
+                <div className="text-[10px] text-slate-400 font-medium capitalize">Role: {user.role}</div>
               </div>
-              <div className="mt-3 pt-2.5 border-t border-[#044D3A]/10 flex items-center justify-between text-[10px] text-[#044D3A] font-semibold">
-                <span className="flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" /> AES-256-CBC Encrypted
-                </span>
-                <span className="bg-white/80 px-2 py-0.5 rounded-full border border-[#044D3A]/20">
-                  Protected
-                </span>
-              </div>
+              <button
+                onClick={handleLogout}
+                title="Sign out"
+                className="p-2 rounded-xl bg-white border border-slate-200 text-red-600 hover:bg-red-50 transition cursor-pointer shadow-xs"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </aside>
 
-        {/* ── Main content ──────────────────────────────────────────── */}
-        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 min-w-0 max-w-full overflow-x-hidden">
-          <Suspense fallback={<div className="flex items-center justify-center h-64 text-slate-400 text-sm">Loading...</div>}>
-            {activeTab === 'dashboard' && (
-              <Dashboard
-                academicYear={academicYear}
-                onNavigate={(tab) => setActiveTab(tab)}
-              />
-            )}
-            {activeTab === 'students' && (
-              <StudentDirectory academicYear={academicYear} />
-            )}
-            {activeTab === 'fees' && (
-              <FeesManagement academicYear={academicYear} />
-            )}
-            {activeTab === 'history' && (
-              <FeeCollectionsHistory academicYear={academicYear} />
-            )}
-            {activeTab === 'certificates' && (
-              <CertificateHub academicYear={academicYear} />
-            )}
-            {activeTab === 'exports' && (
-              <ExportHub academicYear={academicYear} />
-            )}
-            {activeTab === 'marks' && (
-              <MarksEntry academicYear={academicYear} />
-            )}
-          </Suspense>
+        {/* Main Content Area */}
+        <main className="flex-1 min-w-0 flex flex-col bg-[#F8FAFC]">
+          {/* Top header bar */}
+          <header className="hidden lg:flex bg-white border-b border-slate-200/90 h-18 px-8 items-center justify-between sticky top-0 z-20 shadow-xs">
+            <div className="flex items-center gap-4">
+              <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                {permittedNavItems.find((i) => i.id === activeTab)?.label || 'Dashboard'}
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700">
+                <span>Academic Year:</span>
+                <select
+                  value={academicYear}
+                  onChange={(e) => setAcademicYear(e.target.value)}
+                  className="bg-transparent text-[#044D3A] focus:outline-none cursor-pointer"
+                >
+                  <option value="2026-2027">2026–2027</option>
+                  <option value="2025-2026">2025–2026</option>
+                </select>
+              </div>
+
+              <div className="h-6 w-[1px] bg-slate-200" />
+
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#044D3A]/10 text-[#044D3A] font-bold text-xs flex items-center justify-center uppercase">
+                  {user.username.slice(0, 2)}
+                </div>
+                <div className="text-left">
+                  <div className="text-xs font-bold text-slate-800">{user.full_name}</div>
+                  <div className="text-[10px] text-slate-400 capitalize">{user.role}</div>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Active Tab View */}
+          <div className="p-4 sm:p-8 max-w-7xl w-full mx-auto flex-1">
+            <Suspense
+              fallback={
+                <div className="py-24 text-center">
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#044D3A]" />
+                  <span className="text-xs text-slate-400 mt-2 block font-medium">Loading module...</span>
+                </div>
+              }
+            >
+              {activeTab === 'dashboard' && <Dashboard academicYear={academicYear} />}
+              {activeTab === 'students' && <StudentDirectory academicYear={academicYear} currentUser={user} />}
+              {activeTab === 'fees' && <FeesManagement academicYear={academicYear} currentUser={user} />}
+              {activeTab === 'history' && <FeeCollectionsHistory academicYear={academicYear} />}
+              {activeTab === 'certificates' && <CertificateHub academicYear={academicYear} />}
+              {activeTab === 'exports' && <ExportHub academicYear={academicYear} />}
+              {activeTab === 'marks' && <MarksEntry academicYear={academicYear} />}
+              {activeTab === 'users' && user.role === 'admin' && <UserManagement />}
+              {activeTab === 'audit' && user.role === 'admin' && <AuditLogViewer />}
+            </Suspense>
+          </div>
         </main>
       </div>
     </div>

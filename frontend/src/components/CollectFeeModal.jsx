@@ -161,6 +161,15 @@ export default function CollectFeeModal({
 
   // Submission & Flow State
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
   const [formError, setFormError] = useState('');
   const [successToast, setSuccessToast] = useState('');
   const [generatedReceipt, setGeneratedReceipt] = useState(null);
@@ -520,7 +529,7 @@ export default function CollectFeeModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-6 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+      <div role="dialog" aria-modal="true" aria-labelledby="collect-fee-title" className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-6 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
         {/* Header - Sticky */}
         <div className="sticky top-0 z-20 px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-[#044D3A] to-[#06634b] text-white flex items-center justify-between no-print shadow-xs shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -529,7 +538,7 @@ export default function CollectFeeModal({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-bold tracking-tight truncate">
+                <h3 id="collect-fee-title" className="text-base sm:text-lg font-bold tracking-tight truncate">
                   Collect Fee / Add Payment
                 </h3>
                 <span className="shrink-0 px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-white/20 text-emerald-100 border border-white/10">
@@ -608,11 +617,12 @@ export default function CollectFeeModal({
             {/* Date & Receipt Preview */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 shadow-2xs">
-                <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                <label htmlFor="collect-payment-date" className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                   <Calendar className="w-3.5 h-3.5 text-[#044D3A]" />
                   Payment Date <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="collect-payment-date"
                   type="date"
                   value={paymentDate}
                   onChange={(e) => setPaymentDate(e.target.value)}
@@ -654,10 +664,11 @@ export default function CollectFeeModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label htmlFor="collect-std" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                     Standard <span className="text-red-500">*</span>
                   </label>
                   <select
+                    id="collect-std"
                     value={std}
                     onChange={(e) => setStd(e.target.value)}
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] cursor-pointer"
@@ -672,10 +683,11 @@ export default function CollectFeeModal({
 
                 {/* Division Dropdown (Includes A, B, C, D) */}
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label htmlFor="collect-division" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                     Division <span className="text-red-500">*</span>
                   </label>
                   <select
+                    id="collect-division"
                     value={division}
                     onChange={(e) => setDivision(e.target.value)}
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] cursor-pointer"
@@ -690,7 +702,7 @@ export default function CollectFeeModal({
 
                 <div className="sm:col-span-2 lg:col-span-1">
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <label htmlFor="collect-student" className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       Pupil (Student) <span className="text-red-500">*</span>
                     </label>
                     {loadingStudents && (
@@ -698,6 +710,7 @@ export default function CollectFeeModal({
                     )}
                   </div>
                   <select
+                    id="collect-student"
                     value={selectedStudentId}
                     onChange={(e) => setSelectedStudentId(e.target.value)}
                     disabled={loadingStudents || studentList.length === 0}
@@ -1115,7 +1128,7 @@ export default function CollectFeeModal({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
               <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 shadow-2xs">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-emerald-950">
+                  <label htmlFor="collect-amount-paying" className="text-xs font-bold uppercase tracking-wider text-emerald-950">
                     Amount Paying Now <span className="text-red-500">*</span>
                   </label>
                   <span className="text-[10px] font-semibold text-emerald-700">
@@ -1127,6 +1140,7 @@ export default function CollectFeeModal({
                     ₹
                   </span>
                   <input
+                    id="collect-amount-paying"
                     type="number"
                     min="0"
                     step="any"
@@ -1144,10 +1158,11 @@ export default function CollectFeeModal({
               </div>
 
               <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 shadow-2xs">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label htmlFor="collect-payment-mode" className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                   Payment Mode <span className="text-red-500">*</span>
                 </label>
                 <select
+                  id="collect-payment-mode"
                   value={paymentMode}
                   onChange={(e) => setPaymentMode(e.target.value)}
                   className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] cursor-pointer"
@@ -1164,10 +1179,11 @@ export default function CollectFeeModal({
               </div>
 
               <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 shadow-2xs">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label htmlFor="collect-remarks" className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                   Remarks / Notes
                 </label>
                 <input
+                  id="collect-remarks"
                   type="text"
                   value={remarks}
                   onChange={(e) => setRemarks(e.target.value)}

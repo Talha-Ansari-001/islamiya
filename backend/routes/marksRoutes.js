@@ -338,6 +338,30 @@ router.post('/marks/batch', async (req, res, next) => {
       );
     }
 
+    // Keep student_marks synchronized for backwards compatibility and UI grid
+    if (affectedEnrollments.length > 0) {
+      const [enrollmentRows] = await conn.query(
+        'SELECT enrollment_id, student_id FROM academic_enrollments WHERE enrollment_id IN (?)',
+        [affectedEnrollments]
+      );
+      const enrollmentToStudent = new Map(enrollmentRows.map((r) => [r.enrollment_id, r.student_id]));
+      for (const m of marks) {
+        const studentId = enrollmentToStudent.get(m.enrollment_id);
+        if (studentId) {
+          const maxM = subjectMaxMarks.get(m.subject_id) ?? 100;
+          const marksVal = Math.max(0, Math.min(maxM, parseFloat(m.marks_obtained) || 0));
+          await conn.execute(
+            `INSERT INTO student_marks (student_id, exam_id, subject_id, marks_obtained)
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+               marks_obtained = VALUES(marks_obtained),
+               updated_at = CURRENT_TIMESTAMP`,
+            [studentId, exam_id, m.subject_id, marksVal]
+          );
+        }
+      }
+    }
+
     await conn.commit();
     res.json({ message: 'Marks saved successfully', updated: marks.length });
   } catch (err) {
@@ -397,14 +421,29 @@ router.get('/marks-grid', async (req, res, next) => {
 
     const [students] = await pool.query(studentSql, studentParams);
 
-    // 3. Fetch existing marks from the student_marks table for the specified exam
+    // 3. Fetch existing marks (unifying exam_marks and student_marks)
     let marks = [];
     if (exam_id) {
       const [marksRows] = await pool.query(
-        `SELECT mark_id, student_id, exam_id, subject_id, marks_obtained
-         FROM student_marks
-         WHERE exam_id = ?`,
-        [exam_id]
+        `SELECT 
+           COALESCE(em.mark_id, sm.mark_id) AS mark_id,
+           COALESCE(ae.student_id, sm.student_id) AS student_id,
+           COALESCE(em.exam_id, sm.exam_id) AS exam_id,
+           COALESCE(em.subject_id, sm.subject_id) AS subject_id,
+           COALESCE(em.marks_obtained, sm.marks_obtained) AS marks_obtained
+         FROM exam_marks em
+         JOIN academic_enrollments ae ON em.enrollment_id = ae.enrollment_id
+         LEFT JOIN student_marks sm ON sm.student_id = ae.student_id AND sm.exam_id = em.exam_id AND sm.subject_id = em.subject_id
+         WHERE em.exam_id = ?
+         UNION
+         SELECT sm.mark_id, sm.student_id, sm.exam_id, sm.subject_id, sm.marks_obtained
+         FROM student_marks sm
+         WHERE sm.exam_id = ? AND NOT EXISTS (
+           SELECT 1 FROM exam_marks em2 
+           JOIN academic_enrollments ae2 ON em2.enrollment_id = ae2.enrollment_id 
+           WHERE ae2.student_id = sm.student_id AND em2.exam_id = sm.exam_id AND em2.subject_id = sm.subject_id
+         )`,
+        [exam_id, exam_id]
       );
       marks = marksRows.map((m) => ({
         mark_id: m.mark_id,

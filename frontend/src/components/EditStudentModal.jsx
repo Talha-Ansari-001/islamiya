@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Loader2, Edit, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { updateStudent, getStudentAadhaar } from '../api';
 
@@ -40,6 +40,14 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
   const [error, setError] = useState('');
   const [revealed, setRevealed] = useState(null);   // { aadhaar, father_aadhaar, mother_aadhaar }
   const [revealing, setRevealing] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   async function handleReveal() {
     setRevealing(true);
@@ -94,7 +102,7 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-6 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+      <div role="dialog" aria-modal="true" aria-labelledby="edit-student-title" className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-6 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
         {/* Header - Sticky */}
         <div className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-200/80 bg-[#EAF8F4] shrink-0 shadow-xs">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -102,7 +110,7 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
               <Edit className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-bold text-[#044D3A] truncate">
+              <h3 id="edit-student-title" className="text-base sm:text-lg font-bold text-[#044D3A] truncate">
                 Edit Student: {student.student_name}
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 font-mono truncate">GR No: {student.gr_no}</p>
@@ -131,24 +139,25 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
             </legend>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
               <div className="flex flex-col">
-                <label className={labelClass}>Standard *</label>
-                <select name="std" value={form.std} onChange={handleChange} className={inputClass}>
+                <label htmlFor="edit-std" className={labelClass}>Standard *</label>
+                <select id="edit-std" name="std" value={form.std} onChange={handleChange} className={inputClass}>
                   {STANDARDS.map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Division *</label>
-                <select name="division" value={form.division} onChange={handleChange} className={inputClass}>
+                <label htmlFor="edit-division" className={labelClass}>Division *</label>
+                <select id="edit-division" name="division" value={form.division} onChange={handleChange} className={inputClass}>
                   {DIVISIONS.map((d) => (
                     <option key={d} value={d}>{d}</option>
                   ))}
                 </select>
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Roll No *</label>
+                <label htmlFor="edit-roll-no" className={labelClass}>Roll No *</label>
                 <input
+                  id="edit-roll-no"
                   type="number"
                   name="roll_no"
                   value={form.roll_no}
@@ -158,8 +167,8 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
                 />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Status</label>
-                <select name="status" value={form.status} onChange={handleChange} className={inputClass}>
+                <label htmlFor="edit-status" className={labelClass}>Status</label>
+                <select id="edit-status" name="status" value={form.status} onChange={handleChange} className={inputClass}>
                   <option value="Active">Active</option>
                   <option value="Promoted">Promoted</option>
                   <option value="Retained">Retained</option>
@@ -176,32 +185,32 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="flex flex-col">
-                <label className={labelClass}>First Name *</label>
-                <input name="first_name" value={form.first_name} onChange={handleChange} className={inputClass} />
+                <label htmlFor="edit-first-name" className={labelClass}>First Name *</label>
+                <input id="edit-first-name" name="first_name" value={form.first_name} onChange={handleChange} className={inputClass} />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Middle Name</label>
-                <input name="middle_name" value={form.middle_name} onChange={handleChange} className={inputClass} />
+                <label htmlFor="edit-middle-name" className={labelClass}>Middle Name</label>
+                <input id="edit-middle-name" name="middle_name" value={form.middle_name} onChange={handleChange} className={inputClass} />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Last Name *</label>
-                <input name="last_name" value={form.last_name} onChange={handleChange} className={inputClass} />
+                <label htmlFor="edit-last-name" className={labelClass}>Last Name *</label>
+                <input id="edit-last-name" name="last_name" value={form.last_name} onChange={handleChange} className={inputClass} />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Gender</label>
-                <select name="gender" value={form.gender} onChange={handleChange} className={inputClass}>
+                <label htmlFor="edit-gender" className={labelClass}>Gender</label>
+                <select id="edit-gender" name="gender" value={form.gender} onChange={handleChange} className={inputClass}>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
                 </select>
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>DOB</label>
-                <input type="date" name="dob" value={form.dob} onChange={handleChange} className={inputClass} />
+                <label htmlFor="edit-dob" className={labelClass}>DOB</label>
+                <input id="edit-dob" type="date" name="dob" value={form.dob} onChange={handleChange} className={inputClass} />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Blood Group</label>
-                <select name="blood_group" value={form.blood_group} onChange={handleChange} className={inputClass}>
+                <label htmlFor="edit-blood-group" className={labelClass}>Blood Group</label>
+                <select id="edit-blood-group" name="blood_group" value={form.blood_group} onChange={handleChange} className={inputClass}>
                   <option value="">–</option>
                   {BLOOD_GROUPS.map((bg) => (
                     <option key={bg} value={bg}>{bg}</option>
@@ -214,7 +223,7 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
           {/* Aadhaar Security Field */}
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#044D3A] flex items-center gap-1.5">
+              <label htmlFor="edit-aadhaar" className="text-xs font-bold text-[#044D3A] flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4" /> Update Aadhaar (Re-encrypts with AES-256-CBC)
               </label>
               <div className="flex items-center gap-2">
@@ -232,6 +241,7 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
             
             <div className="relative mt-2">
               <input
+                id="edit-aadhaar"
                 type={showAadhaar ? "text" : "password"}
                 name="aadhaar"
                 value={form.aadhaar}
@@ -255,11 +265,12 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex flex-col relative">
                 <div className="flex items-center justify-between">
-                  <label className={labelClass}>Father's Aadhaar</label>
+                  <label htmlFor="edit-father-aadhaar" className={labelClass}>Father's Aadhaar</label>
                   <span className="text-[11px] text-slate-400 font-mono">Current: {revealed ? revealed.father_aadhaar || 'Unset' : (student.father_aadhaar_masked || 'Unset')}</span>
                 </div>
                 <div className="relative">
                   <input
+                    id="edit-father-aadhaar"
                     type={showFatherAadhaar ? "text" : "password"}
                     name="father_aadhaar" value={form.father_aadhaar} onChange={handleAadhaarChange}
                     placeholder="Unchanged (masked)"
@@ -272,11 +283,12 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
               </div>
               <div className="flex flex-col relative">
                 <div className="flex items-center justify-between">
-                  <label className={labelClass}>Mother's Aadhaar</label>
+                  <label htmlFor="edit-mother-aadhaar" className={labelClass}>Mother's Aadhaar</label>
                   <span className="text-[11px] text-slate-400 font-mono">Current: {revealed ? revealed.mother_aadhaar || 'Unset' : (student.mother_aadhaar_masked || 'Unset')}</span>
                 </div>
                 <div className="relative">
                   <input
+                    id="edit-mother-aadhaar"
                     type={showMotherAadhaar ? "text" : "password"}
                     name="mother_aadhaar" value={form.mother_aadhaar} onChange={handleAadhaarChange}
                     placeholder="Unchanged (masked)"
@@ -297,24 +309,24 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="flex flex-col sm:col-span-2">
-                <label className={labelClass}>Residential Address *</label>
-                <input name="address_line" value={form.address_line} onChange={handleChange} className={inputClass} />
+                <label htmlFor="edit-address-line" className={labelClass}>Residential Address *</label>
+                <input id="edit-address-line" name="address_line" value={form.address_line} onChange={handleChange} className={inputClass} />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>City</label>
-                <input name="city" value={form.city} onChange={handleChange} className={inputClass} />
+                <label htmlFor="edit-city" className={labelClass}>City</label>
+                <input id="edit-city" name="city" value={form.city} onChange={handleChange} className={inputClass} />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Contact No *</label>
-                <input name="contact_no" value={form.contact_no} onChange={handleChange} className={inputClass} />
+                <label htmlFor="edit-contact-no" className={labelClass}>Contact No *</label>
+                <input id="edit-contact-no" name="contact_no" value={form.contact_no} onChange={handleChange} className={inputClass} />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Emergency Contact</label>
-                <input name="emergency_contact_no" value={form.emergency_contact_no} onChange={handleChange} className={inputClass} />
+                <label htmlFor="edit-emergency-contact-no" className={labelClass}>Emergency Contact</label>
+                <input id="edit-emergency-contact-no" name="emergency_contact_no" value={form.emergency_contact_no} onChange={handleChange} className={inputClass} />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Guardian Email</label>
-                <input type="email" name="guardian_email" value={form.guardian_email} onChange={handleChange} className={inputClass} />
+                <label htmlFor="edit-guardian-email" className={labelClass}>Guardian Email</label>
+                <input id="edit-guardian-email" type="email" name="guardian_email" value={form.guardian_email} onChange={handleChange} className={inputClass} />
               </div>
             </div>
           </fieldset>

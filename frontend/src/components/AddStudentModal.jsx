@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import {
   X, Loader2, ShieldCheck, UserPlus, Eye, EyeOff,
   UploadCloud, ImagePlus, Trash2, CheckCircle2, AlertCircle,
@@ -53,6 +53,14 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
   const [error,  setError]  = useState('');
 
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   // ── Shared class helpers ───────────────────────────────────────────────────
   const inputClass =
@@ -218,7 +226,7 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
   // ─────────────────────────────────────────────────────────────────────────
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-6 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+      <div role="dialog" aria-modal="true" aria-labelledby="add-student-title" className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-6 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
 
         {/* ── Header - Sticky ──────────────────────────────────────────────── */}
         <div className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-200/80 bg-[#EAF8F4] shrink-0 shadow-xs">
@@ -227,7 +235,7 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
               <UserPlus className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-bold text-[#044D3A] truncate">
+              <h3 id="add-student-title" className="text-base sm:text-lg font-bold text-[#044D3A] truncate">
                 New Student Admission &amp; Enrollment
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 truncate sm:whitespace-normal">
@@ -259,29 +267,29 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
             </legend>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
               <div className="flex flex-col">
-                <label className={labelClass}>Standard *</label>
-                <select name="std" value={form.std} onChange={handleChange} className={inputClass}>
+                <label htmlFor="add-std" className={labelClass}>Standard *</label>
+                <select id="add-std" name="std" value={form.std} onChange={handleChange} className={inputClass}>
                   {STANDARDS.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Division *</label>
-                <select name="division" value={form.division} onChange={handleChange} className={inputClass}>
+                <label htmlFor="add-division" className={labelClass}>Division *</label>
+                <select id="add-division" name="division" value={form.division} onChange={handleChange} className={inputClass}>
                   {DIVISIONS.map((d) => <option key={d} value={d}>Division {d}</option>)}
                 </select>
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Roll No *</label>
+                <label htmlFor="add-roll-no" className={labelClass}>Roll No *</label>
                 <input
-                  type="number" name="roll_no" value={form.roll_no}
+                  id="add-roll-no" type="number" name="roll_no" value={form.roll_no}
                   onChange={handleChange} min="1" placeholder="e.g. 1"
                   className={inputClass}
                 />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Academic Year</label>
+                <label htmlFor="add-academic-year" className={labelClass}>Academic Year</label>
                 <input
-                  name="academic_year" value={form.academic_year}
+                  id="add-academic-year" name="academic_year" value={form.academic_year}
                   onChange={handleChange} className={inputClass}
                 />
               </div>
@@ -407,48 +415,48 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
               {/* ── Name / Identity Fields ────────────────────────────────── */}
               <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex flex-col sm:col-span-2">
-                  <label className={labelClass}>General Register (GR) No *</label>
+                  <label htmlFor="add-gr-no" className={labelClass}>General Register (GR) No *</label>
                   <input
-                    name="gr_no" value={form.gr_no} onChange={handleChange}
+                    id="add-gr-no" name="gr_no" value={form.gr_no} onChange={handleChange}
                     placeholder="e.g. HMY-2026-009" className={inputClass}
                   />
                 </div>
                 <div className="flex flex-col">
-                  <label className={labelClass}>First Name *</label>
+                  <label htmlFor="add-first-name" className={labelClass}>First Name *</label>
                   <input
-                    name="first_name" value={form.first_name} onChange={handleChange}
+                    id="add-first-name" name="first_name" value={form.first_name} onChange={handleChange}
                     placeholder="Given name" className={inputClass}
                   />
                 </div>
                 <div className="flex flex-col">
-                  <label className={labelClass}>Middle Name</label>
+                  <label htmlFor="add-middle-name" className={labelClass}>Middle Name</label>
                   <input
-                    name="middle_name" value={form.middle_name} onChange={handleChange}
+                    id="add-middle-name" name="middle_name" value={form.middle_name} onChange={handleChange}
                     placeholder="Father's name" className={inputClass}
                   />
                 </div>
                 <div className="flex flex-col">
-                  <label className={labelClass}>Last Name / Surname *</label>
+                  <label htmlFor="add-last-name" className={labelClass}>Last Name / Surname *</label>
                   <input
-                    name="last_name" value={form.last_name} onChange={handleChange}
+                    id="add-last-name" name="last_name" value={form.last_name} onChange={handleChange}
                     placeholder="Family name" className={inputClass}
                   />
                 </div>
                 <div className="flex flex-col">
-                  <label className={labelClass}>Gender *</label>
-                  <select name="gender" value={form.gender} onChange={handleChange} className={inputClass}>
+                  <label htmlFor="add-gender" className={labelClass}>Gender *</label>
+                  <select id="add-gender" name="gender" value={form.gender} onChange={handleChange} className={inputClass}>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>
                 <div className="flex flex-col">
-                  <label className={labelClass}>Date of Birth *</label>
-                  <input type="date" name="dob" value={form.dob} onChange={handleChange} className={inputClass} />
+                  <label htmlFor="add-dob" className={labelClass}>Date of Birth *</label>
+                  <input id="add-dob" type="date" name="dob" value={form.dob} onChange={handleChange} className={inputClass} />
                 </div>
                 <div className="flex flex-col sm:col-span-2">
-                  <label className={labelClass}>Blood Group</label>
-                  <select name="blood_group" value={form.blood_group} onChange={handleChange} className={inputClass}>
+                  <label htmlFor="add-blood-group" className={labelClass}>Blood Group</label>
+                  <select id="add-blood-group" name="blood_group" value={form.blood_group} onChange={handleChange} className={inputClass}>
                     <option value="">Select (Optional)</option>
                     {BLOOD_GROUPS.map((bg) => <option key={bg} value={bg}>{bg}</option>)}
                   </select>
@@ -473,10 +481,10 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
             
             {/* Student Aadhaar */}
             <div className="flex flex-col">
-              <label className={labelClass}>Student's Identity Number</label>
+              <label htmlFor="add-aadhaar" className={labelClass}>Student's Identity Number</label>
               <div className="relative">
                 <input
-                  type={showAadhaar ? "text" : "password"}
+                  id="add-aadhaar" type={showAadhaar ? "text" : "password"}
                   name="aadhaar" value={form.aadhaar} onChange={handleAadhaarChange}
                   placeholder="Enter 12-digit number (e.g. 1234 5678 9012)"
                   maxLength={14} className={inputClass + ' pr-10'}
@@ -490,10 +498,10 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
             {/* Parent Identity Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#044D3A]/10">
               <div className="flex flex-col">
-                <label className={labelClass}>Father's Identity Number</label>
+                <label htmlFor="add-father-aadhaar" className={labelClass}>Father's Identity Number</label>
                 <div className="relative">
                   <input
-                    type={showFatherAadhaar ? "text" : "password"}
+                    id="add-father-aadhaar" type={showFatherAadhaar ? "text" : "password"}
                     name="father_aadhaar"
                     value={form.father_aadhaar}
                     onChange={handleAadhaarChange}
@@ -511,10 +519,10 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
                 </div>
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Mother's Identity Number</label>
+                <label htmlFor="add-mother-aadhaar" className={labelClass}>Mother's Identity Number</label>
                 <div className="relative">
                   <input
-                    type={showMotherAadhaar ? "text" : "password"}
+                    id="add-mother-aadhaar" type={showMotherAadhaar ? "text" : "password"}
                     name="mother_aadhaar"
                     value={form.mother_aadhaar}
                     onChange={handleAadhaarChange}
@@ -541,34 +549,34 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="flex flex-col sm:col-span-2">
-                <label className={labelClass}>Residential Address *</label>
+                <label htmlFor="add-address-line" className={labelClass}>Residential Address *</label>
                 <input
-                  name="address_line" value={form.address_line} onChange={handleChange}
+                  id="add-address-line" name="address_line" value={form.address_line} onChange={handleChange}
                   placeholder="House/Building, Mohalla, Area" className={inputClass}
                 />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>City</label>
-                <input name="city" value={form.city} onChange={handleChange} className={inputClass} />
+                <label htmlFor="add-city" className={labelClass}>City</label>
+                <input id="add-city" name="city" value={form.city} onChange={handleChange} className={inputClass} />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Contact No *</label>
+                <label htmlFor="add-contact-no" className={labelClass}>Contact No *</label>
                 <input
-                  name="contact_no" value={form.contact_no} onChange={handleChange}
+                  id="add-contact-no" name="contact_no" value={form.contact_no} onChange={handleChange}
                   placeholder="Primary parent mobile" className={inputClass}
                 />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Emergency Contact</label>
+                <label htmlFor="add-emergency-contact-no" className={labelClass}>Emergency Contact</label>
                 <input
-                  name="emergency_contact_no" value={form.emergency_contact_no} onChange={handleChange}
+                  id="add-emergency-contact-no" name="emergency_contact_no" value={form.emergency_contact_no} onChange={handleChange}
                   placeholder="Secondary phone" className={inputClass}
                 />
               </div>
               <div className="flex flex-col">
-                <label className={labelClass}>Guardian Email</label>
+                <label htmlFor="add-guardian-email" className={labelClass}>Guardian Email</label>
                 <input
-                  type="email" name="guardian_email" value={form.guardian_email} onChange={handleChange}
+                  id="add-guardian-email" type="email" name="guardian_email" value={form.guardian_email} onChange={handleChange}
                   placeholder="parent@example.com" className={inputClass}
                 />
               </div>

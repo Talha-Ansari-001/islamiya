@@ -9,10 +9,10 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  // SSL for production (e.g. Aiven): rejectUnauthorized defaults to true unless DB_SSL_REJECT_UNAUTHORIZED is explicitly false
+  // ── FIX: Explicitly bypass strict self-signed certificate rejection for Aiven ──
   ssl:
     process.env.NODE_ENV === 'production'
-      ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' }
+      ? { rejectUnauthorized: false }
       : false,
 });
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X, Loader2, Edit, ShieldCheck, Eye, EyeOff } from 'lucide-react';
-import { updateStudent } from '../api';
+import { updateStudent, getStudentAadhaar } from '../api';
 
 const STANDARDS = [
   'Jr. KG', 'Sr. KG',
@@ -10,7 +10,7 @@ const STANDARDS = [
 const DIVISIONS = ['A', 'B', 'C', 'D'];
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
-export default function EditStudentModal({ student, onClose, onSuccess }) {
+export default function EditStudentModal({ student, onClose, onSuccess, currentUser }) {
   const [form, setForm] = useState({
     first_name: student.first_name || '',
     middle_name: student.middle_name || '',
@@ -38,6 +38,19 @@ export default function EditStudentModal({ student, onClose, onSuccess }) {
   const [showFatherAadhaar, setShowFatherAadhaar] = useState(false);
   const [showMotherAadhaar, setShowMotherAadhaar] = useState(false);
   const [error, setError] = useState('');
+  const [revealed, setRevealed] = useState(null);   // { aadhaar, father_aadhaar, mother_aadhaar }
+  const [revealing, setRevealing] = useState(false);
+
+  async function handleReveal() {
+    setRevealing(true);
+    try {
+      setRevealed(await getStudentAadhaar(student.student_id));
+    } catch {
+      /* noop */
+    } finally {
+      setRevealing(false);
+    }
+  }
 
   
   const handleAadhaarChange = (e) => {
@@ -204,7 +217,17 @@ export default function EditStudentModal({ student, onClose, onSuccess }) {
               <label className="text-xs font-bold text-[#044D3A] flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4" /> Update Aadhaar (Re-encrypts with AES-256-CBC)
               </label>
-              <span className="text-[11px] text-slate-400 font-mono">Current: {student.aadhaar_masked}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-slate-400 font-mono">
+                  Current: {revealed ? revealed.aadhaar : student.aadhaar_masked}
+                </span>
+                {currentUser?.role === 'admin' && !revealed && (
+                  <button type="button" onClick={handleReveal} disabled={revealing}
+                    className="text-[11px] font-bold text-white bg-[#044D3A] px-2 py-0.5 rounded-full hover:bg-[#06634b] disabled:opacity-50 transition-colors">
+                    {revealing ? '…' : 'Reveal'}
+                  </button>
+                )}
+              </div>
             </div>
             
             <div className="relative mt-2">
@@ -213,7 +236,7 @@ export default function EditStudentModal({ student, onClose, onSuccess }) {
                 name="aadhaar"
                 value={form.aadhaar}
                 onChange={handleAadhaarChange}
-                placeholder="Leave blank to preserve existing encrypted Aadhaar"
+                placeholder="Unchanged (masked)"
                 className={inputClass + ' pr-10'}
                 maxLength={14}
               />
@@ -233,13 +256,13 @@ export default function EditStudentModal({ student, onClose, onSuccess }) {
               <div className="flex flex-col relative">
                 <div className="flex items-center justify-between">
                   <label className={labelClass}>Father's Aadhaar</label>
-                  <span className="text-[11px] text-slate-400 font-mono">Current: {student.father_aadhaar_masked || 'Unset'}</span>
+                  <span className="text-[11px] text-slate-400 font-mono">Current: {revealed ? revealed.father_aadhaar || 'Unset' : (student.father_aadhaar_masked || 'Unset')}</span>
                 </div>
                 <div className="relative">
                   <input
                     type={showFatherAadhaar ? "text" : "password"}
                     name="father_aadhaar" value={form.father_aadhaar} onChange={handleAadhaarChange}
-                    placeholder="Leave blank to preserve existing"
+                    placeholder="Unchanged (masked)"
                     maxLength={14} className={inputClass + ' pr-10'}
                   />
                   <button type="button" onClick={() => setShowFatherAadhaar(!showFatherAadhaar)} className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
@@ -250,13 +273,13 @@ export default function EditStudentModal({ student, onClose, onSuccess }) {
               <div className="flex flex-col relative">
                 <div className="flex items-center justify-between">
                   <label className={labelClass}>Mother's Aadhaar</label>
-                  <span className="text-[11px] text-slate-400 font-mono">Current: {student.mother_aadhaar_masked || 'Unset'}</span>
+                  <span className="text-[11px] text-slate-400 font-mono">Current: {revealed ? revealed.mother_aadhaar || 'Unset' : (student.mother_aadhaar_masked || 'Unset')}</span>
                 </div>
                 <div className="relative">
                   <input
                     type={showMotherAadhaar ? "text" : "password"}
                     name="mother_aadhaar" value={form.mother_aadhaar} onChange={handleAadhaarChange}
-                    placeholder="Leave blank to preserve existing"
+                    placeholder="Unchanged (masked)"
                     maxLength={14} className={inputClass + ' pr-10'}
                   />
                   <button type="button" onClick={() => setShowMotherAadhaar(!showMotherAadhaar)} className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">

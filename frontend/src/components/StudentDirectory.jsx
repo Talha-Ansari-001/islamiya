@@ -26,7 +26,7 @@ const STANDARDS = [
 ];
 const DIVISIONS = ['A', 'B', 'C', 'D'];
 
-export default function StudentDirectory({ academicYear = '2026-2027' }) {
+export default function StudentDirectory({ academicYear = '2026-2027', currentUser }) {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -400,6 +400,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
         <StudentDetailModal
           student={selectedStudentForView}
           onClose={() => setSelectedStudentForView(null)}
+          currentUser={currentUser}
         />
       )}
 
@@ -414,6 +415,7 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
             setTimeout(() => setNotification(''), 4000);
             fetchStudents();
           }}
+          currentUser={currentUser}
         />
       )}
 

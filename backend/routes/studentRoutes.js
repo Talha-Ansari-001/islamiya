@@ -127,18 +127,51 @@ router.get('/students', authenticateToken, requireRole('admin', 'staff'), async 
         identity_status: r.aadhaar_encrypted ? 'Encrypted (AES-256)' : 'Unset',
       };
 
-      // Allow both admin and staff roles to view decrypted numbers (optionally log this view event if required)
-      // Aadhaar numbers are masked in bulk directory listings per privacy compliance
-      if (false) {
-        resData.aadhaar = decrypted;
-        resData.father_aadhaar = father_decrypted;
-        resData.mother_aadhaar = mother_decrypted;
-      }
-
       return resData;
     });
 
     res.json(mapped);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// GET /api/students/:id/aadhaar  — Reveal decrypted Aadhaar (Admin only)
+// Writes an audit log entry on each access.
+// ---------------------------------------------------------------------------
+router.get('/students/:id/aadhaar', authenticateToken, requireRole('admin'), async (req, res, next) => {
+  try {
+    const studentId = parseInt(req.params.id, 10);
+    if (!studentId || Number.isNaN(studentId)) {
+      return res.status(400).json({ error: 'Valid student ID is required' });
+    }
+
+    const [rows] = await pool.query(
+      `SELECT student_id, first_name, last_name, aadhaar_encrypted, father_aadhaar_encrypted, mother_aadhaar_encrypted
+       FROM students WHERE student_id = ?`,
+      [studentId]
+    );
+
+    if (rows.length === 0) return res.status(404).json({ error: 'Student not found' });
+
+    const student = rows[0];
+    await logAudit({
+      userId: req.user.user_id,
+      username: req.user.username,
+      actionType: 'VIEW_AADHAAR',
+      targetEntity: 'students',
+      targetId: studentId,
+      afterData: { student_id: studentId, student_name: `${student.first_name} ${student.last_name}` },
+      req,
+    });
+
+    res.json({
+      student_id: studentId,
+      aadhaar: decryptAadhaar(student.aadhaar_encrypted) || '',
+      father_aadhaar: decryptAadhaar(student.father_aadhaar_encrypted) || '',
+      mother_aadhaar: decryptAadhaar(student.mother_aadhaar_encrypted) || '',
+    });
   } catch (err) {
     next(err);
   }

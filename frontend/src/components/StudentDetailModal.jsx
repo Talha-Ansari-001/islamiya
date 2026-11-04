@@ -1,7 +1,23 @@
+import { useState } from 'react';
 import { X, ShieldCheck, User, Calendar, Phone, MapPin, Mail, Award, Hash } from 'lucide-react';
+import { getStudentAadhaar } from '../api';
 
-export default function StudentDetailModal({ student, onClose }) {
+export default function StudentDetailModal({ student, onClose, currentUser }) {
   if (!student) return null;
+
+  const [revealed, setRevealed] = useState(null);   // { aadhaar, father_aadhaar, mother_aadhaar }
+  const [revealing, setRevealing] = useState(false);
+
+  async function handleReveal() {
+    setRevealing(true);
+    try {
+      setRevealed(await getStudentAadhaar(student.student_id));
+    } catch {
+      /* noop – API error shown by axios interceptor */
+    } finally {
+      setRevealing(false);
+    }
+  }
 
   const initials = `${student.first_name?.charAt(0) || student.student_name?.charAt(0) || 'S'}${
     student.last_name?.charAt(0) || ''
@@ -45,19 +61,30 @@ export default function StudentDetailModal({ student, onClose }) {
                   Identity Protection Status
                 </p>
                 <p className="text-sm font-bold text-[#1E293B] font-mono mt-0.5">
-                  Aadhaar: {student.aadhaar_masked || '•••• •••• ••••'}
+                  Aadhaar: {revealed ? revealed.aadhaar : (student.aadhaar_masked || '•••• •••• ••••')}
                 </p>
                 <p className="text-sm font-bold text-[#1E293B] font-mono mt-0.5">
-                  Father's Aadhaar: {student.father_aadhaar_masked || 'Unset'}
+                  Father's Aadhaar: {revealed ? revealed.father_aadhaar || 'Unset' : (student.father_aadhaar_masked || 'Unset')}
                 </p>
                 <p className="text-sm font-bold text-[#1E293B] font-mono mt-0.5">
-                  Mother's Aadhaar: {student.mother_aadhaar_masked || 'Unset'}
+                  Mother's Aadhaar: {revealed ? revealed.mother_aadhaar || 'Unset' : (student.mother_aadhaar_masked || 'Unset')}
                 </p>
               </div>
             </div>
-            <span className="text-[11px] font-bold text-[#044D3A] bg-white px-3 py-1 rounded-full border border-[#044D3A]/20">
-              AES-256 Encrypted
-            </span>
+            <div className="flex flex-col items-end gap-2">
+              <span className="text-[11px] font-bold text-[#044D3A] bg-white px-3 py-1 rounded-full border border-[#044D3A]/20">
+                AES-256 Encrypted
+              </span>
+              {currentUser?.role === 'admin' && !revealed && (
+                <button
+                  onClick={handleReveal}
+                  disabled={revealing}
+                  className="text-[11px] font-bold text-white bg-[#044D3A] px-3 py-1 rounded-full hover:bg-[#06634b] disabled:opacity-50 transition-colors"
+                >
+                  {revealing ? 'Loading…' : 'Reveal'}
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Academic Information */}

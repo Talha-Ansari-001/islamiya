@@ -29,6 +29,7 @@ export const getStudentStats = (academic_year) =>
 export const createStudent = (data) => api.post('/students', data).then(r => r.data);
 export const updateStudent = (id, data) => api.put(`/students/${id}`, data).then(r => r.data);
 export const deleteStudent = (id) => api.delete(`/students/${id}`).then(r => r.data);
+export const getStudentAadhaar = (id) => api.get(`/students/${id}/aadhaar`).then(r => r.data);
 
 // ── Photo Upload ─────────────────────────────────────────────────────────────
 export const uploadStudentPhoto = (file, grNo, onProgress) => {

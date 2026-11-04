@@ -1704,7 +1704,7 @@ export const getFeeReceiptById = async (req, res, next) => {
       FROM fee_receipts fr
       JOIN students s ON fr.student_id = s.student_id
       LEFT JOIN academic_enrollments ae
-        ON s.student_id = ae.student_id AND ae.status IN ('Active', 'Promoted')
+        ON s.student_id = ae.student_id AND ae.academic_year = fr.academic_year AND ae.status IN ('Active', 'Promoted')
       LEFT JOIN student_fee_schedules sfs
         ON s.student_id = sfs.student_id AND sfs.academic_year = ae.academic_year
       WHERE ${isNumeric ? 'fr.receipt_id = ? OR fr.receipt_no = ?' : 'fr.receipt_no = ?'}

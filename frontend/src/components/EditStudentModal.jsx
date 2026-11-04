@@ -43,11 +43,11 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !saving) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, saving]);
 
   async function handleReveal() {
     setRevealing(true);

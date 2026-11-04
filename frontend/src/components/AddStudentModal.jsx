@@ -56,11 +56,11 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !saving && !photo.uploading) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, saving, photo.uploading]);
 
   // ── Shared class helpers ───────────────────────────────────────────────────
   const inputClass =

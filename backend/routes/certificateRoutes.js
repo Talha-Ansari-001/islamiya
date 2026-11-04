@@ -1,7 +1,12 @@
 import express from 'express';
 import pool from '../config/db.js';
 
+import { authenticateToken, requireRole } from './authRoutes.js';
+
 const router = express.Router();
+
+router.use(authenticateToken);
+router.use(requireRole('admin', 'staff', 'accountant'));
 
 // Get next certificate reference number
 router.get('/next-ref', async (req, res, next) => {

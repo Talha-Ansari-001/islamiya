@@ -104,6 +104,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
         std: filters.std,
         div: filters.div,
         exam_id: filters.exam_id,
+        academic_year: academicYear,
       });
 
       const fetchedSubjects = data.subjects || [];
@@ -198,6 +199,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
       const response = await saveMarksGrid({
         exam_id: parseInt(filters.exam_id, 10),
         marksData,
+        academic_year: academicYear,
       });
 
       setInitialMarksMap({ ...marksMap });

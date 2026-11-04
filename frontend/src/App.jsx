@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense, useEffect } from 'react';
+import { useState, lazy, Suspense, useEffect, useMemo } from 'react';
 import {
   GraduationCap,
   Users,
@@ -41,8 +41,23 @@ const ALL_NAV_ITEMS = [
 export default function App() {
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [academicYear, setAcademicYear] = useState('2026-2027');
+  const [academicYear, setAcademicYear] = useState(() => {
+    const d = new Date();
+    const start = d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1;
+    return `${start}-${start + 1}`;
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const academicYearOptions = useMemo(() => {
+    const d = new Date();
+    const currentStart = d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1;
+    const years = [];
+    for (let offset = 1; offset >= -2; offset--) {
+      const y = currentStart + offset;
+      years.push(`${y}-${y + 1}`);
+    }
+    return years;
+  }, []);
 
   // Check existing session on mount & enforce 8-hour expiry
   useEffect(() => {
@@ -193,8 +208,11 @@ export default function App() {
                   onChange={(e) => setAcademicYear(e.target.value)}
                   className="bg-transparent text-[#044D3A] focus:outline-none cursor-pointer"
                 >
-                  <option value="2026-2027">2026–2027</option>
-                  <option value="2025-2026">2025–2026</option>
+                  {academicYearOptions.map((yr) => (
+                    <option key={yr} value={yr}>
+                      {yr.replace('-', '–')}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -222,7 +240,7 @@ export default function App() {
                 </div>
               }
             >
-              {activeTab === 'dashboard' && <Dashboard academicYear={academicYear} />}
+              {activeTab === 'dashboard' && <Dashboard academicYear={academicYear} onNavigate={setActiveTab} />}
               {activeTab === 'students' && <StudentDirectory academicYear={academicYear} currentUser={user} />}
               {activeTab === 'fees' && <FeesManagement academicYear={academicYear} currentUser={user} />}
               {activeTab === 'history' && <FeeCollectionsHistory academicYear={academicYear} />}

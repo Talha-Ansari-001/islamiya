@@ -4,7 +4,12 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 
+import { authenticateToken, requireRole } from './authRoutes.js';
+
 const router = Router();
+
+router.use(authenticateToken);
+router.use(requireRole('admin', 'staff'));
 
 // ---------------------------------------------------------------------------
 // Resolve __dirname in ES module context

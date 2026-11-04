@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Receipt,
   Search,
@@ -43,8 +43,10 @@ export default function FeeCollectionsHistory({ academicYear = '2026-2027' }) {
   const [receiptToVoid, setReceiptToVoid] = useState(null);
   const [voidReason, setVoidReason] = useState('');
   const [voiding, setVoiding] = useState(false);
+  const requestIdRef = useRef(0);
 
   const fetchHistory = useCallback(async () => {
+    const currentId = ++requestIdRef.current;
     setLoading(true);
     setError('');
     try {
@@ -60,12 +62,16 @@ export default function FeeCollectionsHistory({ academicYear = '2026-2027' }) {
       };
 
       const data = await getReceiptHistory(params);
-      setReceipts(Array.isArray(data) ? data : data.receipts || []);
+      if (currentId === requestIdRef.current) {
+        setReceipts(Array.isArray(data) ? data : data.receipts || []);
+      }
     } catch (err) {
       console.error('Failed to fetch fee collection history:', err);
       setError('Failed to load transaction sales log. Please retry.');
     } finally {
-      setLoading(false);
+      if (currentId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [academicYear, datePreset, startDate, endDate, paymentModeFilter, stdFilter, divFilter, searchQuery]);
 

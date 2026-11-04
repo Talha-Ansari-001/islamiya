@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Search,
   Plus,
@@ -37,7 +37,9 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
   const [studentToDelete, setStudentToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [notification, setNotification] = useState('');
+  const [error, setError] = useState(null);
   const [downloadingId, setDownloadingId] = useState(false);
+  const requestIdRef = useRef(0);
 
   const [filters, setFilters] = useState({
     std: '',
@@ -46,18 +48,27 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
   });
 
   const fetchStudents = useCallback(async () => {
+    const currentId = ++requestIdRef.current;
     setLoading(true);
+    setError(null);
     try {
       const params = { academic_year: academicYear };
       if (filters.std && filters.std !== 'All') params.std = filters.std;
       if (filters.division && filters.division !== 'All') params.division = filters.division;
       if (filters.search) params.search = filters.search;
       const data = await getStudents(params);
-      setStudents(data);
+      if (currentId === requestIdRef.current) {
+        setStudents(data);
+      }
     } catch (err) {
-      console.error('Failed to fetch students:', err);
+      if (currentId === requestIdRef.current) {
+        console.error('Failed to fetch students:', err);
+        setError(err.response?.data?.error || 'Failed to load students. Please check your connection and retry.');
+      }
     } finally {
-      setLoading(false);
+      if (currentId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [academicYear, filters]);
 
@@ -146,6 +157,21 @@ export default function StudentDirectory({ academicYear = '2026-2027' }) {
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           {notification}
+        </div>
+      )}
+
+      {error && (
+        <div className="flex items-center justify-between px-4 py-3 rounded-xl text-xs sm:text-sm font-medium bg-red-50 text-red-700 border border-red-200">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+            <span>{error}</span>
+          </div>
+          <button
+            onClick={fetchStudents}
+            className="px-3 py-1 bg-red-100 hover:bg-red-200 text-red-800 text-xs font-bold rounded-lg cursor-pointer"
+          >
+            Retry
+          </button>
         </div>
       )}
 

@@ -1,4 +1,5 @@
 import pool from '../config/db.js';
+import { logAudit } from '../utils/auditLogger.js';
 
 // The 12 individual month fields in academic order
 export const MONTH_FIELDS = [
@@ -372,6 +373,13 @@ export async function ensureFeeTablesExist(targetYear = '2026-2027') {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
       INDEX idx_receipt_student (student_id),
+      status VARCHAR(20) DEFAULT 'ACTIVE',
+      academic_year VARCHAR(20) DEFAULT '2026-2027',
+      previous_year_balance DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+      previous_year_paid DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+      previous_year_remaining DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+      previous_year_label VARCHAR(60) DEFAULT NULL,
+      arrears_allocations LONGTEXT DEFAULT NULL,
       INDEX idx_receipt_date (payment_date)
     ) ENGINE=InnoDB;
   `;
@@ -1899,6 +1907,11 @@ export const getReceiptHistory = async (req, res, next) => {
 
     const params = [academic_year];
 
+    if (academic_year && academic_year !== 'All') {
+      query += ` AND (r.academic_year = ? OR r.academic_year IS NULL)`;
+      params.push(academic_year);
+    }
+
     // Filter by Date Preset
     if (preset === 'today') {
       query += ` AND DATE(r.created_at) = CURDATE()`;
@@ -1941,7 +1954,9 @@ export const getReceiptHistory = async (req, res, next) => {
       params.push(pattern, pattern, pattern);
     }
 
-    query += ` ORDER BY r.created_at DESC`;
+    query += ` ORDER BY r.created_at DESC LIMIT ?`;
+    const limit = Math.min(Math.max(1, parseInt(req.query.limit, 10) || 500), 2000);
+    params.push(limit);
 
     const [rows] = await pool.query(query, params);
 
@@ -1993,6 +2008,12 @@ export const voidReceiptEntry = async (req, res, next) => {
       return res.status(400).json({ error: 'Receipt has already been voided' });
     }
 
+    // Lock student schedule rows for concurrent safety
+    await connection.query(
+      `SELECT id FROM student_fee_schedules WHERE student_id = ? FOR UPDATE`,
+      [receipt.student_id]
+    );
+
     // Mark receipt as VOIDED
     await connection.query(
       `UPDATE fee_receipts SET status = 'VOIDED', remarks = CONCAT(IFNULL(remarks, ''), ' [VOID REASON: ', ?, ']') WHERE receipt_id = ?`,
@@ -2034,6 +2055,17 @@ export const voidReceiptEntry = async (req, res, next) => {
         );
       }
     }
+
+    await logAudit({
+      userId: req.user?.user_id,
+      username: req.user?.username,
+      actionType: 'VOID_RECEIPT',
+      targetEntity: 'fee_receipts',
+      targetId: receiptId,
+      beforeData: { status: receipt.status, amount_paid: receipt.amount_paid, receipt_no: receipt.receipt_no },
+      afterData: { status: 'VOIDED', void_reason: void_reason.trim() },
+      req,
+    });
 
     await connection.commit();
     res.json({ success: true, message: 'Receipt successfully voided and student ledger restored.' });

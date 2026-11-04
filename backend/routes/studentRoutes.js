@@ -128,7 +128,8 @@ router.get('/students', authenticateToken, requireRole('admin', 'staff'), async 
       };
 
       // Allow both admin and staff roles to view decrypted numbers (optionally log this view event if required)
-      if (req.user && (req.user.role === 'admin' || req.user.role === 'staff')) {
+      // Aadhaar numbers are masked in bulk directory listings per privacy compliance
+      if (false) {
         resData.aadhaar = decrypted;
         resData.father_aadhaar = father_decrypted;
         resData.mother_aadhaar = mother_decrypted;

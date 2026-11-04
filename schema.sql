@@ -1,4 +1,4 @@
-﻿-- ============================================================================
+-- ============================================================================
 -- H.M.Y. MATRU ENGLISH SCHOOL - DATABASE SCHEMA (MySQL 8.0+)
 -- ============================================================================
 
@@ -231,6 +231,13 @@ CREATE TABLE IF NOT EXISTS fee_receipts (
     
     FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
     INDEX idx_receipt_student (student_id),
+    status VARCHAR(20) DEFAULT 'ACTIVE',
+    academic_year VARCHAR(20) DEFAULT '2026-2027',
+    previous_year_balance DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    previous_year_paid DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    previous_year_remaining DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    previous_year_label VARCHAR(60) DEFAULT NULL,
+    arrears_allocations LONGTEXT DEFAULT NULL,
     INDEX idx_receipt_date (payment_date)
 ) ENGINE=InnoDB;
 
@@ -281,4 +288,72 @@ CREATE TABLE IF NOT EXISTS student_marks (
     CONSTRAINT fk_sm_student FOREIGN KEY (student_id) REFERENCES students (student_id) ON DELETE CASCADE,
     CONSTRAINT fk_sm_exam FOREIGN KEY (exam_id) REFERENCES examinations (exam_id) ON DELETE CASCADE,
     CONSTRAINT fk_sm_subject FOREIGN KEY (subject_id) REFERENCES subjects (subject_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 12. USERS TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'staff', 'accountant') NOT NULL DEFAULT 'staff',
+    full_name VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 13. AUDIT LOGS TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS audit_logs (
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT DEFAULT NULL,
+    username VARCHAR(50) DEFAULT NULL,
+    action_type VARCHAR(50) NOT NULL,
+    target_entity VARCHAR(100) DEFAULT NULL,
+    target_id INT DEFAULT NULL,
+    before_data LONGTEXT DEFAULT NULL CHECK (json_valid(before_data) OR before_data IS NULL),
+    after_data LONGTEXT DEFAULT NULL CHECK (json_valid(after_data) OR after_data IS NULL),
+    ip_address VARCHAR(45) DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_audit_user (user_id),
+    CONSTRAINT fk_audit_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 14. CERTIFICATE RECORDS TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS certificate_records (
+    certificate_id INT AUTO_INCREMENT PRIMARY KEY,
+    ref_no VARCHAR(100) NOT NULL UNIQUE,
+    student_id INT NOT NULL,
+    certificate_type VARCHAR(50) NOT NULL DEFAULT 'Bonafide & Character',
+    academic_year VARCHAR(20) NOT NULL,
+    issue_date DATE NOT NULL,
+    place VARCHAR(100) DEFAULT 'BHIWANDI',
+    issued_by VARCHAR(100) DEFAULT 'School Office',
+    remarks VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_cert_student (student_id),
+    KEY idx_cert_ref (ref_no),
+    CONSTRAINT fk_cert_student FOREIGN KEY (student_id) REFERENCES students (student_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 15. REPORT CARD SUMMARIES TABLE
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS report_card_summaries (
+    summary_id INT AUTO_INCREMENT PRIMARY KEY,
+    enrollment_id INT NOT NULL,
+    exam_id INT NOT NULL,
+    total_obtained DECIMAL(6,2) NOT NULL,
+    total_max INT NOT NULL,
+    percentage DECIMAL(5,2) NOT NULL,
+    grade VARCHAR(5) NOT NULL,
+    result_status ENUM('PASS','FAIL','WITHHELD','ATKT') DEFAULT 'PASS',
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_summary_enrollment_exam (enrollment_id, exam_id),
+    KEY idx_summary_exam (exam_id),
+    CONSTRAINT fk_summary_enrollment FOREIGN KEY (enrollment_id) REFERENCES academic_enrollments (enrollment_id) ON DELETE CASCADE,
+    CONSTRAINT fk_summary_exam FOREIGN KEY (exam_id) REFERENCES examinations (exam_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

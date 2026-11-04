@@ -2,7 +2,12 @@ import { Router } from 'express';
 import pool from '../config/db.js';
 import { getGrade } from '../utils/grading.js';
 
+import { authenticateToken, requireRole } from './authRoutes.js';
+
 const router = Router();
+
+router.use(authenticateToken);
+router.use(requireRole('admin', 'staff'));
 
 // ---------------------------------------------------------------------------
 // GET /api/examinations (and alias /api/exams) — List examinations

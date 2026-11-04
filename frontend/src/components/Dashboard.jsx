@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { getStudentStats, getRecentStudents, downloadIdCards, downloadResults, getExams } from '../api';
 
-export default function Dashboard({ academicYear = '2026-2027', onNavigate }) {
+export default function Dashboard({ academicYear = '2026-2027', onNavigate = () => {} }) {
   const [stats, setStats] = useState({
     totalStudents: 0,
     totalClasses: 0,

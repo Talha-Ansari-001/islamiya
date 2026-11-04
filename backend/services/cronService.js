@@ -53,12 +53,13 @@ export function getEligiblePastMonths(referenceDate = new Date()) {
  */
 
 // Academic year runs June to May
-const getCurrentAcademicYear = (d = new Date()) => {
+export const getCurrentAcademicYear = (d = new Date()) => {
   const start = d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1;
   return `${start}-${start + 1}`;
 };
 
-export async function processLateFees({ force = false, referenceDate = new Date(), getCurrentAcademicYear} = {}) {
+export async function processLateFees({ force = false, referenceDate = new Date(), academicYear: customYear } = {}) {
+  const academicYear = customYear || getCurrentAcademicYear(referenceDate);
   const dayOfMonth = referenceDate.getDate();
   if (!force && dayOfMonth < 15) {
     console.log(`[LateFeeCron] Today is day ${dayOfMonth} (< 15). Late fee check skipped.`);
@@ -131,7 +132,7 @@ export async function processLateFees({ force = false, referenceDate = new Date(
         const covered = Math.min(monthCost, availableCredit);
         availableCredit = Math.max(0, Math.round((availableCredit - monthCost) * 100) / 100);
 
-        const isUnpaidOrPartial = covered < monthCost || monthCost === 0;
+        const isUnpaidOrPartial = monthCost > 0 && covered < monthCost;
         const isEligiblePast = eligibleMonths.includes(month);
         const alreadyFined = Boolean(fineFlags[month]);
 
@@ -205,7 +206,7 @@ export function initLateFeeCron() {
     } catch (err) {
       console.error('[LateFeeCron] Scheduled execution failed:', err);
     }
-  });
+  }, { timezone: 'Asia/Kolkata' });
 
   console.log('⏰ Late Fee Cron Service initialized (Schedule: 00:05 AM daily)');
   return cronJob;

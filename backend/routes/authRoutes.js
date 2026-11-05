@@ -5,7 +5,16 @@ import pool from '../config/db.js';
 import { logAudit } from '../utils/auditLogger.js';
 
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || 'hmy_school_erp_secure_key_2026';
+function validateJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || typeof secret !== 'string' || secret.trim().length < 32) {
+    console.error('FATAL: JWT_SECRET environment variable is missing or shorter than 32 characters.');
+    process.exit(1);
+  }
+  return secret.trim();
+}
+
+const JWT_SECRET = validateJwtSecret();
 
 // Middleware to verify JWT & Role
 export function authenticateToken(req, res, next) {

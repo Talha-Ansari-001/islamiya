@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\architecture.json",
+    "sha256": "226325d9ff77b3590a31dbac4f6be4dbe2436e683882c2a909b2ec10198e6246",
+    "bytes": 3308
+  },
+  "artifact": {
+    "path": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\architecture-school-erp.html",
+    "sha256": "a4edfb6fc808bc97eb1e301ca0195b1a5e59c2ffeb3a6dc067c369cf15877d1c",
+    "bytes": 844458
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\architecture-school-erp.finalize.json",
+    "summaryReceipt": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\architecture-school-erp.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\architecture-school-erp.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-04T15:54:06.983Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8269,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1,
+      "routesOverSuggestedBends": 1,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "backend-to-auth",
+            "from": "backend",
+            "to": "auth",
+            "label": "verify JWT",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "auth-to-backend",
+            "from": "auth",
+            "to": "backend",
+            "label": "session token",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "point": [
+            531,
+            432
+          ],
+          "sharedNode": "backend"
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "cron-to-db",
+            "from": "cron",
+            "to": "db",
+            "label": "late-fee update",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 4,
+          "stretch": 1.483
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "backend → auth and auth → backend cross next to backend: move node auth or auth so the two reach backend from different sides (for example one level with it, one directly above or below it).",
+      "cron → db needs 4 bends: move node cron or db so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "04a8e2c3-493d-467c-ab4c-4bdd4aaef864",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\workflow.json",
+  "output": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\workflow-fee-collection.html",
+  "specification": {
+    "sha256": "4bcb61bd8536f6ce166f2bd0d025ad1610a61c5db6966525364de4474325c98e",
+    "bytes": 2964
+  },
+  "artifact": {
+    "sha256": "e3e1870151233fdd6c220e169ff51fbf0d489b41f0ef8308cf2f2669ee2f96dd",
+    "bytes": 839777
+  }
+}

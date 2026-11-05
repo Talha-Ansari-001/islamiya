@@ -6,8 +6,11 @@ import { authenticateToken, requireRole } from './authRoutes.js';
 
 const router = Router();
 
-router.use(authenticateToken);
-router.use(requireRole('admin', 'staff'));
+router.use(
+  ['/examinations', '/exams', '/subjects', '/marks', '/marks-grid', '/save-marks'],
+  authenticateToken,
+  requireRole('admin', 'staff')
+);
 
 // ---------------------------------------------------------------------------
 // GET /api/examinations (and alias /api/exams) — List examinations

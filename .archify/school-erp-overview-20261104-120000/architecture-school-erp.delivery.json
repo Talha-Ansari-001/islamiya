@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b332cbb3-661f-4bc0-98fa-1a8b3dfc8708",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\architecture.json",
+  "output": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\architecture-school-erp.html",
+  "specification": {
+    "sha256": "226325d9ff77b3590a31dbac4f6be4dbe2436e683882c2a909b2ec10198e6246",
+    "bytes": 3308
+  },
+  "artifact": {
+    "sha256": "a4edfb6fc808bc97eb1e301ca0195b1a5e59c2ffeb3a6dc067c369cf15877d1c",
+    "bytes": 844458
+  }
+}

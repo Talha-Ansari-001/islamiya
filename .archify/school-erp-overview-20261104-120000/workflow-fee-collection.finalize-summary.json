@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\workflow.json",
+    "sha256": "4bcb61bd8536f6ce166f2bd0d025ad1610a61c5db6966525364de4474325c98e",
+    "bytes": 2964
+  },
+  "artifact": {
+    "path": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\workflow-fee-collection.html",
+    "sha256": "e3e1870151233fdd6c220e169ff51fbf0d489b41f0ef8308cf2f2669ee2f96dd",
+    "bytes": 839777
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\workflow-fee-collection.finalize.json",
+    "summaryReceipt": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\workflow-fee-collection.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\workflow-fee-collection.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-04T15:54:06.983Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5591,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

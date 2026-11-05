@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9b6ee58b-1824-4f76-9eab-21310488d780",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\sequence.json",
+  "output": "D:\\Projects\\Islamiya\\.archify\\school-erp-overview-20261104-120000\\sequence-fee-collection.html",
+  "specification": {
+    "sha256": "519e48ac6b20cbfeaab93f978f66d3b6ce7072e1099f562167e15a91e2b431cd",
+    "bytes": 2733
+  },
+  "artifact": {
+    "sha256": "8a67d100b1572254027407848549ee3fa0e879d305db8cc5917133fe054662ec",
+    "bytes": 834372
+  }
+}

@@ -7,8 +7,7 @@ import { authenticateToken, requireRole } from './authRoutes.js';
 
 const router = Router();
 
-router.use(authenticateToken);
-router.use(requireRole('admin', 'staff'));
+router.use('/exports', authenticateToken, requireRole('admin', 'staff'));
 
 // Header style shared across exports
 const headerStyle = {

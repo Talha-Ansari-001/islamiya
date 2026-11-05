@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "H.M.Y. Matru English School ERP — System Architecture",
+    "subtitle": "School management ERP (Jr. KG–10th): admissions, fees, certificates, marks, exports",
+    "output": "architecture-school-erp.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "user", "type": "external", "label": "Users", "sublabel": "Staff / parents · browser", "pos": [40, 300], "size": [120, 60] },
+    { "id": "frontend", "type": "frontend", "label": "Frontend", "sublabel": "React 19 + Vite · :5173", "pos": [260, 100], "size": [130, 64], "tag": "SPA · lazy views" },
+    { "id": "backend", "type": "backend", "label": "Backend", "sublabel": "Express 4 · :5000", "pos": [480, 300], "size": [130, 64], "tag": "routes + controllers" },
+    { "id": "auth", "type": "security", "label": "Auth", "sublabel": "JWT · 8-hour session", "pos": [260, 500], "size": [130, 60], "tag": "authenticateToken" },
+    { "id": "db", "type": "database", "label": "Database", "sublabel": "MySQL 8 · pool", "pos": [700, 300], "size": [130, 60], "tag": "schema.sql" },
+    { "id": "cron", "type": "backend", "label": "Cron", "sublabel": "Nightly late-fee · 00:05", "pos": [480, 500], "size": [130, 60] },
+    { "id": "uploads", "type": "cloud", "label": "Uploads", "sublabel": "Student photos · disk", "pos": [700, 500], "size": [130, 60], "tag": "Multer" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Client tier", "wraps": ["user", "frontend"], "pad": 28 },
+    { "kind": "region", "label": "Server tier", "wraps": ["backend", "auth", "cron"], "pad": 28 },
+    { "kind": "region", "label": "Data tier", "wraps": ["db", "uploads"], "pad": 28 }
+  ],
+  "connections": [
+    { "id": "user-to-frontend", "from": "user", "to": "frontend", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "frontend-to-backend", "from": "frontend", "to": "backend", "label": "/api JSON (Axios)", "variant": "default" },
+    { "id": "backend-to-db", "from": "backend", "to": "db", "label": "SQL (mysql2 pool)", "variant": "default" },
+    { "id": "backend-to-auth", "from": "backend", "to": "auth", "label": "verify JWT", "variant": "security", "fromSide": "bottom", "toSide": "top", "labelDy": -68 },
+    { "id": "auth-to-backend", "from": "auth", "to": "backend", "label": "session token", "variant": "default", "fromSide": "top", "toSide": "bottom" },
+    { "id": "cron-to-db", "from": "cron", "to": "db", "label": "late-fee update", "variant": "dashed", "fromSide": "bottom", "toSide": "top", "labelAt": [689, 574] },
+    { "id": "backend-to-uploads", "from": "backend", "to": "uploads", "label": "store photo", "variant": "default", "fromSide": "bottom", "toSide": "top", "labelDy": -68 }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Client", "items": ["React SPA, lazy views + ErrorBoundary, Tailwind", "Axios client proxied to :5000 in dev"] },
+    { "dot": "emerald", "title": "Server", "items": ["Express routes + controllers, parameterized queries", "JWT auth + role guards on all but /health and /auth/login"] },
+    { "dot": "rose", "title": "Data & jobs", "items": ["MySQL 8 pool, strict FKs + unique constraints", "Nightly cron: ₹50 late fee, active students only", "Multer disk storage for student photos"] }
+  ]
+}

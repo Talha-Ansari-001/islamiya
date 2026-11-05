@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Fee Collection — Sequence",
+    "subtitle": "Student fee payment with waterfall allocation and receipt",
+    "output": "sequence-fee-collection.html",
+    "quality_profile": "showcase",
+    "animation": "trace"
+  },
+  "participants": [
+    { "id": "user", "type": "external", "label": "Staff", "sublabel": "accountant" },
+    { "id": "frontend", "type": "frontend", "label": "CollectFeeModal", "sublabel": "React UI" },
+    { "id": "api", "type": "backend", "label": "API", "sublabel": "POST /api/fees/collect" },
+    { "id": "auth", "type": "security", "label": "Auth", "sublabel": "verify JWT" },
+    { "id": "db", "type": "database", "label": "MySQL", "sublabel": "fee schedules + receipts" }
+  ],
+  "messages": [
+    { "id": "select-student", "from": "user", "to": "frontend", "y": 160, "label": "select student + pay", "variant": "default" },
+    { "id": "collect-request", "from": "frontend", "to": "api", "y": 200, "label": "POST /api/fees/collect", "variant": "emphasis" },
+    { "id": "verify-jwt", "from": "api", "to": "auth", "y": 240, "label": "verify JWT", "variant": "security" },
+    { "id": "auth-claims", "from": "auth", "to": "api", "y": 280, "label": "claims ok", "variant": "return" },
+    { "id": "lock-schedule", "from": "api", "to": "db", "y": 320, "label": "lock schedule FOR UPDATE", "variant": "default" },
+    { "id": "schedule-rows", "from": "db", "to": "api", "y": 360, "label": "rows", "variant": "return" },
+    { "id": "waterfall-alloc", "from": "api", "to": "db", "y": 400, "label": "waterfall allocation + insert receipt", "variant": "emphasis" },
+    { "id": "receipt-created", "from": "db", "to": "api", "y": 440, "label": "receipt HMY-RCP-YYYY-####", "variant": "return" },
+    { "id": "collect-response", "from": "api", "to": "frontend", "y": 480, "label": "200 + receipt no", "variant": "return" },
+    { "id": "render-receipt", "from": "frontend", "to": "user", "y": 520, "label": "render A5 receipt (hidden iframe)", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "frontend", "from": 190, "to": 520, "type": "frontend" },
+    { "participant": "api", "from": 200, "to": 490, "type": "backend" },
+    { "participant": "auth", "from": 235, "to": 290, "type": "security" },
+    { "participant": "db", "from": 315, "to": 450, "type": "database" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Happy path", "items": ["Frontend → API → DB → receipt → response", "Return messages quieter than forward calls"] },
+    { "dot": "rose", "title": "Safety", "items": ["JWT verified before any mutation", "Schedule locked with FOR UPDATE", "Receipt no. retry loop on ER_DUP_ENTRY"] }
+  ]
+}

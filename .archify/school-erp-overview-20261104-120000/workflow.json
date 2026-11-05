@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Fee Collection — Workflow",
+    "subtitle": "Student fee payment: collect, validate, allocate, receipt",
+    "output": "workflow-fee-collection.html",
+    "quality_profile": "showcase",
+    "animation": "trace",
+    "visual_preset": "signal-flow"
+  },
+  "lanes": [
+    { "id": "ui", "label": "User" },
+    { "id": "frontend", "label": "Frontend" },
+    { "id": "backend", "label": "Backend" },
+    { "id": "database", "label": "Database" }
+  ],
+  "mainPath": ["user", "select", "collect", "lock", "allocate"],
+  "nodes": [
+    { "id": "user", "lane": "ui", "col": 0, "type": "external", "label": "User", "sublabel": "staff / accountant", "width": 132 },
+    { "id": "select", "lane": "frontend", "col": 1, "type": "frontend", "label": "Select student", "sublabel": "fee + payment mode", "width": 132 },
+    { "id": "collect", "lane": "backend", "col": 2, "type": "backend", "label": "Collect fee", "sublabel": "POST /api/fees/collect", "width": 132 },
+    { "id": "verify", "lane": "backend", "col": 3, "type": "security", "label": "Verify JWT", "sublabel": "authenticateToken", "width": 132 },
+    { "id": "lock", "lane": "database", "col": 4, "type": "database", "label": "Lock schedule", "sublabel": "FOR UPDATE", "width": 132 },
+    { "id": "allocate", "lane": "database", "col": 5, "type": "database", "label": "Waterfall + receipt", "sublabel": "HMY-RCP-YYYY-####", "width": 132 }
+  ],
+  "edges": [
+    { "id": "user-select", "from": "user", "to": "select", "label": "pay fee", "variant": "default", "role": "main" },
+    { "id": "select-collect", "from": "select", "to": "collect", "label": "request", "variant": "emphasis", "role": "main" },
+    { "id": "collect-verify", "from": "collect", "to": "verify", "label": "needs auth?", "variant": "security", "role": "main" },
+    { "id": "verify-collect", "from": "verify", "to": "collect", "label": "ok", "variant": "default", "role": "return" },
+    { "id": "collect-lock", "from": "collect", "to": "lock", "label": "read + lock", "variant": "default", "role": "main" },
+    { "id": "lock-allocate", "from": "lock", "to": "allocate", "label": "rows", "variant": "default", "role": "main" },
+    { "id": "allocate-collect", "from": "allocate", "to": "collect", "label": "receipt", "variant": "default", "role": "return" },
+    { "id": "collect-select", "from": "collect", "to": "select", "label": "200 + receipt no", "variant": "default", "role": "return" },
+    { "id": "select-user", "from": "select", "to": "user", "label": "render receipt", "variant": "default", "role": "return" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Main path", "items": ["Select → collect → verify → lock → allocate → receipt", "Returns unwind back to the user"] },
+    { "dot": "rose", "title": "Guards", "items": ["JWT verified before mutation", "Schedule locked with FOR UPDATE", "Receipt no. collision retry loop"] }
+  ]
+}

@@ -8,8 +8,7 @@ import { authenticateToken, requireRole } from './authRoutes.js';
 
 const router = Router();
 
-router.use(authenticateToken);
-router.use(requireRole('admin', 'staff'));
+router.use('/students/upload-photo', authenticateToken, requireRole('admin', 'staff'));
 
 // ---------------------------------------------------------------------------
 // Resolve __dirname in ES module context

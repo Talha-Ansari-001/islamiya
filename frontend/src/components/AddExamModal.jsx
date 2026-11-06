@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Loader2, GraduationCap, Calendar, Plus } from 'lucide-react';
+import { X, Loader2, GraduationCap } from 'lucide-react';
 import { createExamination } from '../api';
 
 const STANDARDS = [
@@ -69,45 +69,42 @@ export default function AddExamModal({
   };
 
   const inputClass =
-    'border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm w-full focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] bg-white transition-all duration-200';
-  const labelClass = 'text-xs font-semibold text-slate-600 mb-1';
+    'border border-[#E2E8F0] rounded-lg px-3 py-2 text-[10px] sm:text-xs w-full focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] bg-white transition-colors';
+  const labelClass = 'text-[10px] font-medium text-[#475569] mb-1';
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Create Examination" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4 sm:my-6 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
-        {/* Header - Sticky */}
-        <div className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-200/80 bg-[#EAF8F4] shrink-0 shadow-xs">
+    <div role="dialog" aria-modal="true" aria-label="Create Examination" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto bg-[#000000]/40 backdrop-blur-sm">
+      <div className="relative w-full max-w-lg bg-white rounded-lg shadow-lg border border-[#E2E8F0] overflow-hidden my-3 sm:my-4 flex flex-col max-h-[90vh]">
+        <div className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#044D3A] text-white flex items-center justify-center shadow-xs shrink-0">
-              <GraduationCap className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-[#044D3A] text-white flex items-center justify-center shadow-sm shrink-0">
+              <GraduationCap className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-bold text-[#044D3A] truncate">
+              <h3 className="text-sm sm:text-base font-semibold text-[#044D3A] truncate">
                 Create Examination
               </h3>
-              <p className="text-[11px] sm:text-xs text-slate-500 truncate sm:whitespace-normal">
+              <p className="text-[10px] sm:text-xs text-[#475569] truncate sm:whitespace-normal">
                 H.M.Y. Matru English School • Academic Session {form.academic_year}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-white/80 rounded-xl transition-all duration-200 cursor-pointer text-slate-500 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#044D3A] shrink-0 ml-2"
+            className="p-2 hover:bg-[#F8FAFC] rounded-lg transition-colors cursor-pointer text-[#475569] hover:text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#044D3A] shrink-0"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs font-medium">
+            <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] px-4 py-3 rounded-lg text-[10px] font-medium">
               {error}
             </div>
           )}
 
-          {/* Exam Name */}
           <div className="flex flex-col">
             <label className={labelClass}>Examination Name *</label>
             <input
@@ -120,7 +117,6 @@ export default function AddExamModal({
             />
           </div>
 
-          {/* Standard & Academic Session */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col">
               <label className={labelClass}>Standard *</label>
@@ -131,9 +127,7 @@ export default function AddExamModal({
                 className={inputClass}
               >
                 {STANDARDS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
+                  <option key={s} value={s}>{s}</option>
                 ))}
               </select>
             </div>
@@ -144,13 +138,12 @@ export default function AddExamModal({
                 name="academic_year"
                 value={form.academic_year}
                 onChange={handleChange}
-                className={`${inputClass} bg-slate-50`}
+                className={`${inputClass} bg-[#F8FAFC]`}
                 readOnly
               />
             </div>
           </div>
 
-          {/* Start Date & End Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col">
               <label className={labelClass}>Start Date</label>
@@ -179,21 +172,20 @@ export default function AddExamModal({
             </div>
           </div>
 
-          {/* Modal Actions */}
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-3 border-t border-slate-200/80 shrink-0">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-[#E2E8F0] shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="w-full sm:w-auto px-5 py-2.5 border border-slate-300 text-slate-700 font-bold rounded-xl hover:bg-slate-50 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer text-xs sm:text-sm text-center"
+              className="w-full sm:w-auto px-5 py-2 border border-[#E2E8F0] text-[#0F172A] font-medium rounded-lg text-[10px] sm:text-xs hover:bg-[#F8FAFC] transition-colors cursor-pointer text-center"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-[#044D3A] text-white font-bold rounded-xl hover:bg-[#033c2d] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 shadow-xs disabled:opacity-60 cursor-pointer text-xs sm:text-sm text-center"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2 bg-[#044D3A] text-white font-medium rounded-lg hover:bg-[#033c2d] transition-colors shadow-sm disabled:opacity-60 cursor-pointer text-[10px] sm:text-xs text-center"
             >
-              {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+              {saving && <Loader2 className="w-2.5 h-2.5 animate-spin" />}
               {saving ? 'Creating Exam...' : 'Create Examination'}
             </button>
           </div>

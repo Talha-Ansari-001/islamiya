@@ -32,46 +32,44 @@ export default function AuditLogViewer() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[#044D3A] text-white flex items-center justify-center shadow-md">
-            <Activity className="w-6 h-6" />
+      <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-[#044D3A] text-white flex items-center justify-center shadow-sm">
+            <Activity className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-800">System Audit Logs</h2>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
+            <h2 className="text-lg font-semibold text-[#0F172A] tracking-tight">System Audit Logs</h2>
+            <p className="text-[10px] text-[#475569] font-medium mt-0.5">
               Comprehensive activity tracker recording logins, changes, and modifications with before/after state
             </p>
           </div>
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3 h-3 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search action, user..."
-            className="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A]"
+            className="w-full pl-8 pr-3 py-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-[10px] font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A]"
           />
         </div>
       </div>
 
-      {/* Audit Table */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
+      <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden shadow-sm">
         {loading ? (
-          <div className="py-20 text-center text-slate-400">
-            <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#044D3A]" />
-            <span className="text-xs mt-2 block">Loading audit logs...</span>
+          <div className="py-12 text-center text-[#475569]">
+            <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#044D3A]" />
+            <span className="text-[10px] mt-2 block font-medium">Loading audit logs...</span>
           </div>
         ) : filteredLogs.length === 0 ? (
-          <div className="py-16 text-center text-xs text-slate-400">No audit logs found.</div>
+          <div className="py-12 text-center text-[#475569] text-[10px]">No audit logs found.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-left text-[10px] border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] font-medium uppercase tracking-tight text-[#475569]">
                   <th className="py-3 px-4">Timestamp</th>
                   <th className="py-3 px-4">User</th>
                   <th className="py-3 px-4">Action Type</th>
@@ -80,30 +78,30 @@ export default function AuditLogViewer() {
                   <th className="py-3 px-4">IP Address</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
+              <tbody className="divide-y divide-[#E2E8F0] font-medium">
                 {filteredLogs.map((log) => (
-                  <tr key={log.log_id} className="hover:bg-slate-50/70">
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-slate-600">
+                  <tr key={log.log_id} className="hover:bg-[#F8FAFC]/50">
+                    <td className="py-3 px-4 font-mono text-[#475569]">
                       {new Date(log.created_at).toLocaleString('en-GB')}
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-slate-900">{log.username || 'System'}</td>
-                    <td className="py-3.5 px-4">
-                      <span className="inline-block px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                    <td className="py-3 px-4 font-medium text-[#0F172A]">{log.username || 'System'}</td>
+                    <td className="py-3 px-4">
+                      <span className="inline-block px-2.5 py-1 rounded-lg text-[10px] font-medium bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]">
                         {log.action_type}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-600">{log.target_entity || '—'} (ID: {log.target_id || '—'})</td>
-                    <td className="py-3.5 px-4 font-mono text-[10px] text-slate-500 max-w-xs truncate">
+                    <td className="py-3 px-4 text-[#475569]">{log.target_entity || '—'} (ID: {log.target_id || '—'})</td>
+                    <td className="py-3 px-4 font-mono text-[10px] text-[#475569] max-w-xs truncate">
                       {log.before_data || log.after_data ? (
-                        <div className="space-y-0.5">
-                          {log.before_data && <div><span className="text-red-600 font-bold">Before:</span> {JSON.stringify(log.before_data)}</div>}
-                          {log.after_data && <div><span className="text-emerald-600 font-bold">After:</span> {JSON.stringify(log.after_data)}</div>}
+                        <div className="space-y-1">
+                          {log.before_data && <div><span className="text-[#B91C1C] font-bold">Before:</span> {JSON.stringify(log.before_data)}</div>}
+                          {log.after_data && <div><span className="text-[#044D3A] font-bold">After:</span> {JSON.stringify(log.after_data)}</div>}
                         </div>
                       ) : (
-                        <span className="text-slate-400">No data payload</span>
+                        <span className="text-[#94A3B8]">No data payload</span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-slate-400">{log.ip_address}</td>
+                    <td className="py-3 px-4 font-mono text-[#475569]">{log.ip_address}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,0 +1,15 @@
+- generic [ref=f1e4]:
+  - generic [ref=f1e5]:
+    - generic [ref=f1e6]: H
+    - heading "H.M.Y. Matru English School" [level=1] [ref=f1e7]
+    - paragraph [ref=f1e8]: Sign in to your ERP account
+  - generic [ref=f1e47]: Invalid username or password
+  - generic [ref=f1e9]:
+    - generic [ref=f1e10]:
+      - generic [ref=f1e11]: Username
+      - textbox "Enter username" [ref=f1e16]: admin
+    - generic [ref=f1e17]:
+      - generic [ref=f1e18]: Password
+      - textbox "••••••••" [active] [ref=f1e23]: password123
+    - button "Sign In" [ref=f1e24] [cursor=pointer]
+  - generic [ref=f1e26]: Quantify Infotech • Secure School Management ERP

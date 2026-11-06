@@ -129,7 +129,6 @@ export default function CollectFeeModal({
   initialStudent = null,
 }) {
   // ── Form State ────────────────────────────────────────────────────────────
-  // Issue 3 Fix: Use local timezone adjusted ISO date string
   const [paymentDate, setPaymentDate] = useState(() => {
     const d = new Date();
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -154,13 +153,17 @@ export default function CollectFeeModal({
   // Selected Months for this payment
   const [selectedMonths, setSelectedMonths] = useState([]);
   const [amountPayingNow, setAmountPayingNow] = useState('');
-  const [prevDuesPaying, setPrevDuesPaying] = useState(''); // payment toward earlier years' unpaid fees
+  const [prevDuesPaying, setPrevDuesPaying] = useState('');
   const [paymentMode, setPaymentMode] = useState('Cash');
   const [remarks, setRemarks] = useState('');
   const [paymentInputMode, setPaymentInputMode] = useState('month-select');
 
   // Submission & Flow State
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [successToast, setSuccessToast] = useState('');
+  const [generatedReceipt, setGeneratedReceipt] = useState(null);
+  const [activeView, setActiveView] = useState('form');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -170,10 +173,6 @@ export default function CollectFeeModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose, submitting]);
-  const [formError, setFormError] = useState('');
-  const [successToast, setSuccessToast] = useState('');
-  const [generatedReceipt, setGeneratedReceipt] = useState(null);
-  const [activeView, setActiveView] = useState('form');
 
   // ── 1. Fetch Next Receipt Number Preview ──────────────────────────────────
   const fetchReceiptNumber = useCallback(async () => {
@@ -311,7 +310,7 @@ export default function CollectFeeModal({
     return computeWaterfallPreview({ ledger: studentLedger, amountPaying: 0 });
   }, [studentLedger]);
 
-  // ── 4. Contiguous Month Selection (Issue 1 Fix) ───────────────────────────
+  // ── 4. Contiguous Month Selection Handlers ───────────────────────────────
   const handleToggleMonth = (monthName) => {
     const slotIdx = FEE_SLOTS.findIndex((s) => s.name === monthName);
     if (slotIdx === -1) return;
@@ -323,12 +322,10 @@ export default function CollectFeeModal({
       let nextSelected = [];
 
       if (isCurrentlySelected) {
-        // Deselect this month and all later months
         nextSelected = FEE_SLOTS.slice(0, slotIdx)
           .map((s) => s.name)
           .filter((mName) => prev.includes(mName));
       } else {
-        // Issue 1 Fix: Selecting a month automatically selects all preceding unpaid slots
         for (let i = 0; i <= slotIdx; i++) {
           const slot = zeroAllocationPreview?.[i];
           if (slot && slot.status !== 'PAID_PREVIOUSLY') {
@@ -337,7 +334,6 @@ export default function CollectFeeModal({
         }
       }
 
-      // Calculate total cost for contiguous selection
       const totalCost = nextSelected.reduce((sum, mName) => {
         const idx = FEE_SLOTS.findIndex((s) => s.name === mName);
         if (idx === -1) return sum;
@@ -411,7 +407,6 @@ export default function CollectFeeModal({
     return list;
   }, [waterfallPreview]);
 
-  // ── Previous-year dues + submit rules ─────────────────────────────────────
   const previousYearsPending = studentLedger
     ? Math.round((parseFloat(studentLedger.previous_years_pending) || 0) * 100) / 100
     : 0;
@@ -429,7 +424,6 @@ export default function CollectFeeModal({
     (currentPayingNum > 0 ? monthsOk : prevPayingNum > 0);
 
   // ── 6. Form Submission ────────────────────────────────────────────────────
-  // withPrint=true → Save & Generate Receipt; false → Save only (no print dialog)
   const submitPayment = async (withPrint) => {
     setFormError('');
 
@@ -438,8 +432,8 @@ export default function CollectFeeModal({
       return;
     }
 
-    const payingVal = currentPayingNum; // current academic year
-    const prevVal = prevPayingNum; // earlier years' unpaid fees
+    const payingVal = currentPayingNum;
+    const prevVal = prevPayingNum;
 
     if (payingVal <= 0 && prevVal <= 0) {
       setFormError('Enter an amount for the current year or toward previous dues.');
@@ -483,9 +477,9 @@ export default function CollectFeeModal({
 
       if (withPrint) {
         setActiveView('receipt');
-        printReceipt(receiptData, { academicYear }); // Only when "Save & Generate Receipt" is clicked
+        printReceipt(receiptData, { academicYear });
       } else {
-        onClose(); // Closes modal cleanly when clicking "Save"
+        onClose();
       }
     } catch (err) {
       console.error('Failed to submit fee payment:', err);
@@ -499,13 +493,11 @@ export default function CollectFeeModal({
     }
   };
 
-  // handleSubmitPayment kept as form onSubmit → defaults to Save (no print)
   const handleSubmitPayment = (e) => {
     e.preventDefault();
     submitPayment(false);
   };
 
-  // ── 7. Print Handler ──────────────────────────────────────────────────────
   const handlePrint = () => {
     if (generatedReceipt) {
       printReceipt(generatedReceipt, { academicYear });
@@ -520,7 +512,6 @@ export default function CollectFeeModal({
     setPrevDuesPaying('');
     setRemarks('');
     setPaymentInputMode('month-select');
-
     setSuccessToast('');
     fetchReceiptNumber();
   };
@@ -681,7 +672,6 @@ export default function CollectFeeModal({
                   </select>
                 </div>
 
-                {/* Division Dropdown (Includes A, B, C, D) */}
                 <div>
                   <label htmlFor="collect-division" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                     Division <span className="text-red-500">*</span>
@@ -765,10 +755,11 @@ export default function CollectFeeModal({
                     <div className="flex items-center gap-2 text-xs">
                       <span className="text-slate-500 font-medium">Current Balance:</span>
                       <span
-                        className={`font-black px-2.5 py-0.5 rounded-full ${parseFloat(studentLedger.balance_amount) <= 0
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-red-100 text-red-800'
-                          }`}
+                        className={`font-black px-2.5 py-0.5 rounded-full ${
+                          parseFloat(studentLedger.balance_amount) <= 0
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-red-100 text-red-800'
+                        }`}
                       >
                         ₹{(parseFloat(studentLedger.balance_amount) || 0).toLocaleString('en-IN')}
                       </span>
@@ -784,7 +775,7 @@ export default function CollectFeeModal({
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                     <CreditCard className="w-4 h-4 text-[#044D3A]" />
-                    Academic Fee Slots (9 Months)
+                    Academic Fee Slots (12 Months)
                   </h4>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     {paymentInputMode === 'month-select'
@@ -802,10 +793,11 @@ export default function CollectFeeModal({
                         setAmountPayingNow('');
                         setSelectedMonths([]);
                       }}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${paymentInputMode === 'month-select'
-                        ? 'bg-white text-[#044D3A] shadow-xs border border-slate-200'
-                        : 'text-slate-500 hover:text-slate-700'
-                        }`}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                        paymentInputMode === 'month-select'
+                          ? 'bg-white text-[#044D3A] shadow-xs border border-slate-200'
+                          : 'text-slate-500 hover:text-slate-700'
+                      }`}
                     >
                       Month Select
                     </button>
@@ -815,10 +807,11 @@ export default function CollectFeeModal({
                         setPaymentInputMode('custom');
                         setSelectedMonths([]);
                       }}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${paymentInputMode === 'custom'
-                        ? 'bg-white text-emerald-800 shadow-xs border border-emerald-300'
-                        : 'text-slate-500 hover:text-slate-700'
-                        }`}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                        paymentInputMode === 'custom'
+                          ? 'bg-white text-emerald-800 shadow-xs border border-emerald-300'
+                          : 'text-slate-500 hover:text-slate-700'
+                      }`}
                     >
                       Custom Amount
                     </button>
@@ -894,27 +887,29 @@ export default function CollectFeeModal({
                           key={key}
                           className={`
                             relative p-3 rounded-2xl border text-left flex items-start justify-between gap-3 transition-all
-                            ${isPrevPaid
-                              ? 'bg-slate-100/80 border-slate-200 opacity-70'
-                              : isFullyCovered
-                                ? 'bg-emerald-50 border-emerald-400 ring-1 ring-emerald-400'
-                                : isPartiallyCovered
-                                  ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400 shadow-2xs'
-                                  : 'bg-white border-slate-200 opacity-60'
+                            ${
+                              isPrevPaid
+                                ? 'bg-slate-100/80 border-slate-200 opacity-70'
+                                : isFullyCovered
+                                  ? 'bg-emerald-50 border-emerald-400 ring-1 ring-emerald-400'
+                                  : isPartiallyCovered
+                                    ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400 shadow-2xs'
+                                    : 'bg-white border-slate-200 opacity-60'
                             }
                           `}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span
-                                className={`text-xs font-bold ${isPrevPaid
-                                  ? 'text-slate-500 line-through'
-                                  : isFullyCovered
-                                    ? 'text-emerald-800'
-                                    : isPartiallyCovered
-                                      ? 'text-amber-800'
-                                      : 'text-slate-400'
-                                  }`}
+                                className={`text-xs font-bold ${
+                                  isPrevPaid
+                                    ? 'text-slate-500 line-through'
+                                    : isFullyCovered
+                                      ? 'text-emerald-800'
+                                      : isPartiallyCovered
+                                        ? 'text-amber-800'
+                                        : 'text-slate-400'
+                                }`}
                               >
                                 {name}
                               </span>
@@ -963,13 +958,14 @@ export default function CollectFeeModal({
                           <div
                             className={`
                               w-5 h-5 rounded-lg flex items-center justify-center shrink-0 border transition-all mt-0.5
-                              ${isPrevPaid
-                                ? 'bg-emerald-100 border-emerald-300 text-emerald-600'
-                                : isFullyCovered
-                                  ? 'bg-emerald-500 border-emerald-600 text-white'
-                                  : isPartiallyCovered
-                                    ? 'bg-amber-400 border-amber-500 text-white'
-                                    : 'bg-white border-slate-200'
+                              ${
+                                isPrevPaid
+                                  ? 'bg-emerald-100 border-emerald-300 text-emerald-600'
+                                  : isFullyCovered
+                                    ? 'bg-emerald-500 border-emerald-600 text-white'
+                                    : isPartiallyCovered
+                                      ? 'bg-amber-400 border-amber-500 text-white'
+                                      : 'bg-white border-slate-200'
                               }
                             `}
                           >
@@ -980,7 +976,6 @@ export default function CollectFeeModal({
                       );
                     }
 
-                    // Month-select clickable pill with contiguous lock
                     const slotBaseline = zeroAllocationPreview?.[slotIndex];
                     const isPaid = slotBaseline?.status === 'PAID_PREVIOUSLY';
                     const isPartialBefore = slotBaseline?.status === 'PARTIAL_PREVIOUS';
@@ -994,23 +989,25 @@ export default function CollectFeeModal({
                         onClick={() => handleToggleMonth(name)}
                         className={`
                           relative p-3 rounded-2xl border text-left transition-all flex items-start justify-between gap-3
-                          ${isPaid
-                            ? 'bg-slate-100/80 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
-                            : isSelected
-                              ? 'bg-[#EAF8F4] border-[#044D3A] shadow-xs cursor-pointer ring-1 ring-[#044D3A]'
-                              : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 cursor-pointer shadow-2xs'
+                          ${
+                            isPaid
+                              ? 'bg-slate-100/80 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
+                              : isSelected
+                                ? 'bg-[#EAF8F4] border-[#044D3A] shadow-xs cursor-pointer ring-1 ring-[#044D3A]'
+                                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 cursor-pointer shadow-2xs'
                           }
                         `}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span
-                              className={`text-xs font-bold ${isPaid
-                                ? 'text-slate-500 line-through'
-                                : isSelected
-                                  ? 'text-[#044D3A]'
-                                  : 'text-slate-800'
-                                }`}
+                              className={`text-xs font-bold ${
+                                isPaid
+                                  ? 'text-slate-500 line-through'
+                                  : isSelected
+                                    ? 'text-[#044D3A]'
+                                    : 'text-slate-800'
+                              }`}
                             >
                               {name}
                             </span>
@@ -1043,11 +1040,12 @@ export default function CollectFeeModal({
                         <div
                           className={`
                             w-5 h-5 rounded-lg flex items-center justify-center shrink-0 border transition-all mt-0.5
-                            ${isPaid
-                              ? 'bg-slate-200 border-slate-300 text-slate-400'
-                              : isSelected
-                                ? 'bg-[#044D3A] border-[#044D3A] text-white'
-                                : 'bg-white border-slate-300'
+                            ${
+                              isPaid
+                                ? 'bg-slate-200 border-slate-300 text-slate-400'
+                                : isSelected
+                                  ? 'bg-[#044D3A] border-[#044D3A] text-white'
+                                  : 'bg-white border-slate-300'
                             }
                           `}
                         >
@@ -1061,7 +1059,7 @@ export default function CollectFeeModal({
               )}
             </div>
 
-            {/* Previous years' pending fees + optional payment toward them */}
+            {/* Previous years' pending fees */}
             {previousYearsPending > 0 && !loadingLedger && (
               <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-2xs">
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1258,23 +1256,25 @@ export default function CollectFeeModal({
                 </div>
 
                 <div
-                  className={`col-span-2 sm:col-span-1 rounded-xl p-3 border ${financialSummary.remainingBalance === 0
-                    ? 'bg-emerald-900/60 border-emerald-500/60'
-                    : financialSummary.remainingBalance < 0
-                      ? 'bg-blue-950/60 border-blue-500/60'
-                      : 'bg-red-950/60 border-red-500/60'
-                    }`}
+                  className={`col-span-2 sm:col-span-1 rounded-xl p-3 border ${
+                    financialSummary.remainingBalance === 0
+                      ? 'bg-emerald-900/60 border-emerald-500/60'
+                      : financialSummary.remainingBalance < 0
+                        ? 'bg-blue-950/60 border-blue-500/60'
+                        : 'bg-red-950/60 border-red-500/60'
+                  }`}
                 >
                   <div className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
                     New Outstanding Balance
                   </div>
                   <div
-                    className={`mt-1 text-sm sm:text-base font-black ${financialSummary.remainingBalance === 0
-                      ? 'text-emerald-300'
-                      : financialSummary.remainingBalance < 0
-                        ? 'text-blue-300'
-                        : 'text-red-300'
-                      }`}
+                    className={`mt-1 text-sm sm:text-base font-black ${
+                      financialSummary.remainingBalance === 0
+                        ? 'text-emerald-300'
+                        : financialSummary.remainingBalance < 0
+                          ? 'text-blue-300'
+                          : 'text-red-300'
+                    }`}
                   >
                     ₹{Math.abs(financialSummary.remainingBalance).toLocaleString('en-IN')}
                     {financialSummary.remainingBalance < 0 ? ' (Adv)' : ''}
@@ -1298,7 +1298,6 @@ export default function CollectFeeModal({
               </div>
 
               <div className="flex items-center justify-end gap-2 sm:gap-3 flex-wrap sm:flex-nowrap">
-                {/* Cancel — closes without saving */}
                 <button
                   type="button"
                   onClick={onClose}
@@ -1308,7 +1307,6 @@ export default function CollectFeeModal({
                   Cancel
                 </button>
 
-                {/* Save — submits API, closes modal, no print dialog */}
                 <button
                   type="button"
                   onClick={() => submitPayment(false)}
@@ -1323,7 +1321,6 @@ export default function CollectFeeModal({
                   Save
                 </button>
 
-                {/* Save & Generate Receipt — submits API then triggers window.print() */}
                 <button
                   type="button"
                   onClick={() => submitPayment(true)}

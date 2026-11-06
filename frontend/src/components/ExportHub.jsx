@@ -7,7 +7,6 @@ import {
   GraduationCap,
   ShieldCheck,
   CheckCircle2,
-  Sparkles,
 } from 'lucide-react';
 import { getExams, downloadIdCards, downloadResults } from '../api';
 
@@ -23,9 +22,7 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
   const [downloading, setDownloading] = useState({ idCards: false, results: false });
   const [message, setMessage] = useState('');
 
-  // ID Cards export filters
   const [idFilters, setIdFilters] = useState({ std: '', division: '' });
-  // Results export filters
   const [resFilters, setResFilters] = useState({ std: '', division: '', exam_id: '' });
 
   useEffect(() => {
@@ -43,7 +40,7 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
         std: idFilters.std || undefined,
         division: idFilters.division || undefined,
       });
-      setMessage('ID Cards Excel workbook generated and downloaded successfully!');
+      setMessage('ID Cards Excel workbook downloaded');
       setTimeout(() => setMessage(''), 5000);
     } catch {
       setMessage('Failed to generate ID Cards Excel.');
@@ -66,7 +63,7 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
         std: resFilters.std || undefined,
         division: resFilters.division || undefined,
       });
-      setMessage('Examination Results spreadsheet generated and downloaded successfully!');
+      setMessage('Examination Results spreadsheet downloaded');
       setTimeout(() => setMessage(''), 5000);
     } catch {
       setMessage('Failed to generate Examination Results spreadsheet.');
@@ -76,62 +73,53 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
   };
 
   const selectClass =
-    'border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] cursor-pointer';
+    'border border-[#E2E8F0] rounded-lg px-3 py-2 text-[10px] sm:text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] cursor-pointer';
 
   return (
     <div className="space-y-6">
-      {/* View Header */}
       <div>
-        <h2 className="text-2xl font-extrabold text-[#1E293B] tracking-tight flex items-center gap-2.5">
-          <CreditCard className="w-6 h-6 text-[#044D3A]" /> Export Hub & Data Center
+        <h2 className="text-xl font-semibold text-[#0F172A] tracking-tight flex items-center gap-2.5">
+          <CreditCard className="w-4 h-4 text-[#044D3A]" /> Export Hub & Data Center
         </h2>
-        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+        <p className="text-[10px] sm:text-xs text-[#475569] mt-0.5">
           Stream production-ready, styled Microsoft Excel (.xlsx) workbooks for student identity cards and examination tabulations.
         </p>
       </div>
 
       {message && (
         <div
-          className={`flex items-center gap-2 px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition ${
-            message.includes('success')
-              ? 'bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20'
-              : 'bg-red-50 text-red-700 border border-red-200'
-          }`}
+          className={`flex items-center gap-2 px-4 py-3 rounded-lg text-[10px] font-medium transition ${message.includes('success') ? 'bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20' : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'}`}
         >
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          {message}
+          <CheckCircle2 className="w-3 h-3 shrink-0" />
+          <span>{message}</span>
         </div>
       )}
 
-      {/* ─────────────────────────────────────────────────────────────
-          EXPORT CARDS: ID CARDS & RESULTS TABULATION
-      ─────────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* 1. Student Identity Cards Export Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5 flex flex-col justify-between">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-sm space-y-5 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#EAF8F4] text-[#044D3A] flex items-center justify-center shrink-0">
-                  <CreditCard className="w-6 h-6" />
+                <div className="w-10 h-10 rounded-lg bg-[#ECFDF5] text-[#044D3A] flex items-center justify-center shrink-0">
+                  <CreditCard className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-[#1E293B]">Student ID Cards Master</h3>
-                  <p className="text-xs text-slate-500">Official identity card tabulation</p>
+                  <h3 className="text-lg font-semibold text-[#0F172A]">Student ID Cards Master</h3>
+                  <p className="text-[10px] text-[#475569]">Official identity card tabulation</p>
                 </div>
               </div>
-              <span className="text-[11px] font-bold text-[#044D3A] bg-[#EAF8F4] px-2.5 py-1 rounded-full border border-[#044D3A]/20">
+              <span className="text-[10px] font-medium text-[#044D3A] bg-[#ECFDF5] px-2.5 py-1 rounded-full border border-[#044D3A]/20">
                 ExcelJS Styled
               </span>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+            <p className="text-[10px] text-[#475569] leading-relaxed bg-[#F8FAFC] p-3 rounded-lg border border-[#E2E8F0]">
               Streams a formatted .xlsx file containing <strong>GR_NO, STUDENT_NAME, STD, DIVISION, ROLL_NO, DOB, BLOOD_GROUP, CONTACT_NO, ADDRESS</strong>, and <strong>PHOTO_FILENAME</strong> with Deep Forest Green header formatting.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <div className="flex flex-col">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[10px] font-medium text-[#475569] mb-1 uppercase tracking-tight">
                   Select Standard
                 </label>
                 <select
@@ -147,7 +135,7 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
               </div>
 
               <div className="flex flex-col">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[10px] font-medium text-[#475569] mb-1 uppercase tracking-tight">
                   Select Division
                 </label>
                 <select
@@ -167,45 +155,44 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
           <button
             onClick={handleIdCardsDownload}
             disabled={downloading.idCards}
-            className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-[#044D3A] text-white font-bold rounded-2xl hover:bg-[#06634c] transition shadow-xs disabled:opacity-60 cursor-pointer text-xs sm:text-sm"
+            className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-[#044D3A] text-white font-medium text-xs sm:text-sm rounded-lg hover:bg-[#033c2d] transition-colors disabled:opacity-60 cursor-pointer"
           >
             {downloading.idCards ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Generating ID Cards Workbook...
+                <Loader2 className="w-3 h-3 animate-spin" /> Generating ID Cards Workbook...
               </>
             ) : (
               <>
-                <Download className="w-4 h-4" /> Download ID Cards (.xlsx)
+                <Download className="w-3 h-3" /> Download ID Cards (.xlsx)
               </>
             )}
           </button>
         </div>
 
-        {/* 2. Examination Results Export Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5 flex flex-col justify-between">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-sm space-y-5 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-6 h-6" />
+                <div className="w-10 h-10 rounded-lg bg-[#ECFDF5] text-[#044D3A] flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-[#1E293B]">Exam Results Tabulation</h3>
-                  <p className="text-xs text-slate-500">Grading sheets & percentage summaries</p>
+                  <h3 className="text-lg font-semibold text-[#0F172A]">Exam Results Tabulation</h3>
+                  <p className="text-[10px] text-[#475569]">Grading sheets & percentage summaries</p>
                 </div>
               </div>
-              <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+              <span className="text-[10px] font-medium text-[#044D3A] bg-[#ECFDF5] px-2.5 py-1 rounded-full border border-[#044D3A]/20">
                 Formula Tabulated
               </span>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+            <p className="text-[10px] text-[#475569] leading-relaxed bg-[#F8FAFC] p-3 rounded-lg border border-[#E2E8F0]">
               Streams dynamic columns per subject taught in the selected standard with calculated <strong>TOTAL, MAX_MARKS, PERCENTAGE</strong>, and <strong>GRADE (A1 - F)</strong> columns.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               <div className="flex flex-col">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[10px] font-medium text-[#475569] mb-1 uppercase tracking-tight">
                   Standard
                 </label>
                 <select
@@ -221,7 +208,7 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
               </div>
 
               <div className="flex flex-col">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[10px] font-medium text-[#475569] mb-1 uppercase tracking-tight">
                   Division
                 </label>
                 <select
@@ -237,7 +224,7 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
               </div>
 
               <div className="flex flex-col">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[10px] font-medium text-[#475569] mb-1 uppercase tracking-tight">
                   Examination *
                 </label>
                 <select
@@ -259,15 +246,15 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
           <button
             onClick={handleResultsDownload}
             disabled={downloading.results}
-            className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-[#1E293B] text-white font-bold rounded-2xl hover:bg-slate-800 transition shadow-xs disabled:opacity-60 cursor-pointer text-xs sm:text-sm"
+            className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-[#0F172A] text-white font-medium text-xs sm:text-sm rounded-lg hover:bg-[#1E293B] transition-colors disabled:opacity-60 cursor-pointer"
           >
             {downloading.results ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Generating Result Tabulation...
+                <Loader2 className="w-3 h-3 animate-spin" /> Generating Result Tabulation...
               </>
             ) : (
               <>
-                <Download className="w-4 h-4" /> Download Results (.xlsx)
+                <Download className="w-3 h-3" /> Download Results (.xlsx)
               </>
             )}
           </button>

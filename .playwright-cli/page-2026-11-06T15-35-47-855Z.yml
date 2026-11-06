@@ -1,0 +1,2637 @@
+- generic [ref=f1e53]:
+  - complementary [ref=f1e54]:
+    - generic [ref=f1e56]:
+      - generic [ref=f1e57]: H
+      - generic [ref=f1e58]:
+        - heading "H.M.Y. MATRU ENGLISH" [level=1] [ref=f1e59]
+        - paragraph [ref=f1e60]: admin Portal
+    - generic [ref=f1e61]:
+      - generic [ref=f1e62]: Modules (admin)
+      - button "Dashboard School overview & metrics" [ref=f1e63] [cursor=pointer]:
+        - generic [ref=f1e68]:
+          - generic [ref=f1e69]: Dashboard
+          - generic [ref=f1e70]: School overview & metrics
+      - button "Student Directory Master records & admission" [active] [ref=f1e71] [cursor=pointer]:
+        - generic [ref=f1e77]:
+          - generic [ref=f1e78]: Student Directory
+          - generic [ref=f1e79]: Master records & admission
+      - button "Fees & Collections Ledgers, installments & receipts" [ref=f1e80] [cursor=pointer]:
+        - generic [ref=f1e84]:
+          - generic [ref=f1e85]: Fees & Collections
+          - generic [ref=f1e86]: Ledgers, installments & receipts
+      - button "Sales / Fee Register Audit log, re-print & void" [ref=f1e87] [cursor=pointer]:
+        - generic [ref=f1e91]:
+          - generic [ref=f1e92]: Sales / Fee Register
+          - generic [ref=f1e93]: Audit log, re-print & void
+      - button "Certificates Bonafide & character issuance" [ref=f1e94] [cursor=pointer]:
+        - generic [ref=f1e98]:
+          - generic [ref=f1e99]: Certificates
+          - generic [ref=f1e100]: Bonafide & character issuance
+      - button "ID Cards & Exports Direct Excel downloads" [ref=f1e101] [cursor=pointer]:
+        - generic [ref=f1e104]:
+          - generic [ref=f1e105]: ID Cards & Exports
+          - generic [ref=f1e106]: Direct Excel downloads
+      - button "Marks Entry Grid Grading & subject results" [ref=f1e107] [cursor=pointer]:
+        - generic [ref=f1e111]:
+          - generic [ref=f1e112]: Marks Entry Grid
+          - generic [ref=f1e113]: Grading & subject results
+      - button "User Management Manage ERP accounts & roles" [ref=f1e114] [cursor=pointer]:
+        - generic [ref=f1e117]:
+          - generic [ref=f1e118]: User Management
+          - generic [ref=f1e119]: Manage ERP accounts & roles
+      - button "Audit Logs Activity & login tracking" [ref=f1e120] [cursor=pointer]:
+        - generic [ref=f1e124]:
+          - generic [ref=f1e125]: Audit Logs
+          - generic [ref=f1e126]: Activity & login tracking
+    - generic [ref=f1e128]:
+      - generic [ref=f1e129]:
+        - generic [ref=f1e130]: System Administrator
+        - generic [ref=f1e131]: "Role: admin"
+      - button "Sign out" [ref=f1e132] [cursor=pointer]
+  - main [ref=f1e136]:
+    - generic [ref=f1e137]:
+      - heading "Student Directory" [level=2] [ref=f1e374]
+      - generic [ref=f1e140]:
+        - generic [ref=f1e141]:
+          - generic [ref=f1e142]: "Academic Year:"
+          - combobox [ref=f1e143] [cursor=pointer]:
+            - option "2027–2028"
+            - option "2026–2027" [selected]
+            - option "2025–2026"
+            - option "2024–2025"
+        - generic [ref=f1e145]:
+          - generic [ref=f1e146]: AD
+          - generic [ref=f1e147]:
+            - generic [ref=f1e148]: System Administrator
+            - generic [ref=f1e149]: admin
+    - generic [ref=f1e375]:
+      - generic [ref=f1e376]:
+        - generic [ref=f1e377]:
+          - heading "Student Master Directory" [level=2] [ref=f1e378]
+          - paragraph [ref=f1e384]: Manage student admissions, encrypted identities, and class allocations for 2026-2027.
+        - generic [ref=f1e385]:
+          - button "Export ID Cards" [ref=f1e386]
+          - button "Add Student" [ref=f1e389] [cursor=pointer]
+      - generic [ref=f1e391]:
+        - generic [ref=f1e392]:
+          - generic [ref=f1e393]: Standard Filter
+          - combobox [ref=f1e394] [cursor=pointer]:
+            - option "All Standards (Jr. KG - 10th)" [selected]
+            - option "Jr. KG"
+            - option "Sr. KG"
+            - option "1st"
+            - option "2nd"
+            - option "3rd"
+            - option "4th"
+            - option "5th"
+            - option "6th"
+            - option "7th"
+            - option "8th"
+            - option "9th"
+            - option "10th"
+        - generic [ref=f1e395]:
+          - generic [ref=f1e396]: Division Filter
+          - combobox [ref=f1e397] [cursor=pointer]:
+            - option "All Divisions" [selected]
+            - option "Division A"
+            - option "Division B"
+            - option "Division C"
+            - option "Division D"
+        - generic [ref=f1e398]:
+          - generic [ref=f1e399]: Search Student
+          - textbox "Search by student name, GR No, or surname..." [ref=f1e404]
+        - generic [ref=f1e405]:
+          - text: Showing
+          - strong [ref=f1e406]: "120"
+          - text: enrolled records
+      - table [ref=f1e409]:
+        - rowgroup [ref=f1e410]:
+          - row [ref=f1e411]:
+            - columnheader "Student Info" [ref=f1e412]
+            - columnheader "Class Allocation" [ref=f1e413]
+            - columnheader "DOB & Blood" [ref=f1e414]
+            - columnheader "Primary Contact" [ref=f1e415]
+            - columnheader "Masked Identity Status" [ref=f1e416]
+            - columnheader "Status" [ref=f1e417]
+            - columnheader "Actions" [ref=f1e418]
+        - rowgroup [ref=f1e419]:
+          - row [ref=f1e420]:
+            - 'cell "AS Ayaan Tariq Shaikh GR: IES-2026-001 • Male" [ref=f1e421]':
+              - generic [ref=f1e422]:
+                - generic [ref=f1e423]: AS
+                - generic [ref=f1e424]:
+                  - generic "Ayaan Tariq Shaikh" [ref=f1e425]
+                  - generic [ref=f1e426]: "GR: IES-2026-001 • Male"
+            - 'cell "Jr. KG – Div A #1" [ref=f1e427]':
+              - generic [ref=f1e428]: Jr. KG – Div A
+              - generic [ref=f1e429]: "#1"
+            - 'cell "15/1/2023 Grp: O+" [ref=f1e430]':
+              - generic [ref=f1e431]: 15/1/2023
+              - text: "Grp: O+"
+            - cell "9820110001" [ref=f1e432]
+            - cell "•••• •••• 0001" [ref=f1e433]
+            - cell "Active" [ref=f1e439]
+            - cell [ref=f1e441]:
+              - generic [ref=f1e442]:
+                - button "View Student Master Profile" [ref=f1e443] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e447] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e451] [cursor=pointer]
+          - row [ref=f1e455]:
+            - 'cell "ZK Zoya Nadeem Khan GR: IES-2026-002 • Female" [ref=f1e456]':
+              - generic [ref=f1e457]:
+                - generic [ref=f1e458]: ZK
+                - generic [ref=f1e459]:
+                  - generic "Zoya Nadeem Khan" [ref=f1e460]
+                  - generic [ref=f1e461]: "GR: IES-2026-002 • Female"
+            - 'cell "Jr. KG – Div A #2" [ref=f1e462]':
+              - generic [ref=f1e463]: Jr. KG – Div A
+              - generic [ref=f1e464]: "#2"
+            - 'cell "10/11/2022 Grp: A+" [ref=f1e465]':
+              - generic [ref=f1e466]: 10/11/2022
+              - text: "Grp: A+"
+            - cell "9820110003" [ref=f1e467]
+            - cell "•••• •••• 0002" [ref=f1e468]
+            - cell "Active" [ref=f1e474]
+            - cell [ref=f1e476]:
+              - generic [ref=f1e477]:
+                - button "View Student Master Profile" [ref=f1e478] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e482] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e486] [cursor=pointer]
+          - row [ref=f1e490]:
+            - 'cell "AA Arham Rizwan Ansari GR: IES-2026-003 • Male" [ref=f1e491]':
+              - generic [ref=f1e492]:
+                - generic [ref=f1e493]: AA
+                - generic [ref=f1e494]:
+                  - generic "Arham Rizwan Ansari" [ref=f1e495]
+                  - generic [ref=f1e496]: "GR: IES-2026-003 • Male"
+            - 'cell "Jr. KG – Div A #3" [ref=f1e497]':
+              - generic [ref=f1e498]: Jr. KG – Div A
+              - generic [ref=f1e499]: "#3"
+            - 'cell "5/9/2022 Grp: B+" [ref=f1e500]':
+              - generic [ref=f1e501]: 5/9/2022
+              - text: "Grp: B+"
+            - cell "9820110005" [ref=f1e502]
+            - cell "•••• •••• 0003" [ref=f1e503]
+            - cell "Active" [ref=f1e509]
+            - cell [ref=f1e511]:
+              - generic [ref=f1e512]:
+                - button "View Student Master Profile" [ref=f1e513] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e517] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e521] [cursor=pointer]
+          - row [ref=f1e525]:
+            - 'cell "IQ Inaya Farhan Qureshi GR: IES-2026-004 • Female" [ref=f1e526]':
+              - generic [ref=f1e527]:
+                - generic [ref=f1e528]: IQ
+                - generic [ref=f1e529]:
+                  - generic "Inaya Farhan Qureshi" [ref=f1e530]
+                  - generic [ref=f1e531]: "GR: IES-2026-004 • Female"
+            - 'cell "Jr. KG – Div A #4" [ref=f1e532]':
+              - generic [ref=f1e533]: Jr. KG – Div A
+              - generic [ref=f1e534]: "#4"
+            - 'cell "20/2/2023 Grp: AB+" [ref=f1e535]':
+              - generic [ref=f1e536]: 20/2/2023
+              - text: "Grp: AB+"
+            - cell "9820110007" [ref=f1e537]
+            - cell "•••• •••• 0004" [ref=f1e538]
+            - cell "Active" [ref=f1e544]
+            - cell [ref=f1e546]:
+              - generic [ref=f1e547]:
+                - button "View Student Master Profile" [ref=f1e548] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e552] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e556] [cursor=pointer]
+          - row [ref=f1e560]:
+            - 'cell "ZP Zaid Asif Patel GR: IES-2026-005 • Male" [ref=f1e561]':
+              - generic [ref=f1e562]:
+                - generic [ref=f1e563]: ZP
+                - generic [ref=f1e564]:
+                  - generic "Zaid Asif Patel" [ref=f1e565]
+                  - generic [ref=f1e566]: "GR: IES-2026-005 • Male"
+            - 'cell "Jr. KG – Div A #5" [ref=f1e567]':
+              - generic [ref=f1e568]: Jr. KG – Div A
+              - generic [ref=f1e569]: "#5"
+            - 'cell "18/12/2022 Grp: O+" [ref=f1e570]':
+              - generic [ref=f1e571]: 18/12/2022
+              - text: "Grp: O+"
+            - cell "9820110009" [ref=f1e572]
+            - cell "•••• •••• 0005" [ref=f1e573]
+            - cell "Active" [ref=f1e579]
+            - cell [ref=f1e581]:
+              - generic [ref=f1e582]:
+                - button "View Student Master Profile" [ref=f1e583] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e587] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e591] [cursor=pointer]
+          - row [ref=f1e595]:
+            - 'cell "AS Aayat Imran Sayyed GR: IES-2026-006 • Female" [ref=f1e596]':
+              - generic [ref=f1e597]:
+                - generic [ref=f1e598]: AS
+                - generic [ref=f1e599]:
+                  - generic "Aayat Imran Sayyed" [ref=f1e600]
+                  - generic [ref=f1e601]: "GR: IES-2026-006 • Female"
+            - 'cell "Jr. KG – Div A #6" [ref=f1e602]':
+              - generic [ref=f1e603]: Jr. KG – Div A
+              - generic [ref=f1e604]: "#6"
+            - 'cell "12/3/2023 Grp: A-" [ref=f1e605]':
+              - generic [ref=f1e606]: 12/3/2023
+              - text: "Grp: A-"
+            - cell "9820110011" [ref=f1e607]
+            - cell "•••• •••• 0006" [ref=f1e608]
+            - cell "Active" [ref=f1e614]
+            - cell [ref=f1e616]:
+              - generic [ref=f1e617]:
+                - button "View Student Master Profile" [ref=f1e618] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e622] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e626] [cursor=pointer]
+          - row [ref=f1e630]:
+            - 'cell "KS Kabir Rajesh Sharma GR: IES-2026-007 • Male" [ref=f1e631]':
+              - generic [ref=f1e632]:
+                - generic [ref=f1e633]: KS
+                - generic [ref=f1e634]:
+                  - generic "Kabir Rajesh Sharma" [ref=f1e635]
+                  - generic [ref=f1e636]: "GR: IES-2026-007 • Male"
+            - 'cell "Jr. KG – Div A #7" [ref=f1e637]':
+              - generic [ref=f1e638]: Jr. KG – Div A
+              - generic [ref=f1e639]: "#7"
+            - 'cell "25/10/2022 Grp: B+" [ref=f1e640]':
+              - generic [ref=f1e641]: 25/10/2022
+              - text: "Grp: B+"
+            - cell "9820110013" [ref=f1e642]
+            - cell "•••• •••• 0007" [ref=f1e643]
+            - cell "Active" [ref=f1e649]
+            - cell [ref=f1e651]:
+              - generic [ref=f1e652]:
+                - button "View Student Master Profile" [ref=f1e653] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e657] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e661] [cursor=pointer]
+          - row [ref=f1e665]:
+            - 'cell "AM Anabia Shahid Momin GR: IES-2026-008 • Female" [ref=f1e666]':
+              - generic [ref=f1e667]:
+                - generic [ref=f1e668]: AM
+                - generic [ref=f1e669]:
+                  - generic "Anabia Shahid Momin" [ref=f1e670]
+                  - generic [ref=f1e671]: "GR: IES-2026-008 • Female"
+            - 'cell "Jr. KG – Div A #8" [ref=f1e672]':
+              - generic [ref=f1e673]: Jr. KG – Div A
+              - generic [ref=f1e674]: "#8"
+            - 'cell "8/1/2023 Grp: O-" [ref=f1e675]':
+              - generic [ref=f1e676]: 8/1/2023
+              - text: "Grp: O-"
+            - cell "9820110015" [ref=f1e677]
+            - cell "•••• •••• 0008" [ref=f1e678]
+            - cell "Active" [ref=f1e684]
+            - cell [ref=f1e686]:
+              - generic [ref=f1e687]:
+                - button "View Student Master Profile" [ref=f1e688] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e692] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e696] [cursor=pointer]
+          - row [ref=f1e700]:
+            - 'cell "RC Rehan Waseem Choudhary GR: IES-2026-009 • Male" [ref=f1e701]':
+              - generic [ref=f1e702]:
+                - generic [ref=f1e703]: RC
+                - generic [ref=f1e704]:
+                  - generic "Rehan Waseem Choudhary" [ref=f1e705]
+                  - generic [ref=f1e706]: "GR: IES-2026-009 • Male"
+            - 'cell "Jr. KG – Div A #9" [ref=f1e707]':
+              - generic [ref=f1e708]: Jr. KG – Div A
+              - generic [ref=f1e709]: "#9"
+            - 'cell "14/8/2022 Grp: O+" [ref=f1e710]':
+              - generic [ref=f1e711]: 14/8/2022
+              - text: "Grp: O+"
+            - cell "9820110017" [ref=f1e712]
+            - cell "•••• •••• 0009" [ref=f1e713]
+            - cell "Active" [ref=f1e719]
+            - cell [ref=f1e721]:
+              - generic [ref=f1e722]:
+                - button "View Student Master Profile" [ref=f1e723] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e727] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e731] [cursor=pointer]
+          - row [ref=f1e735]:
+            - 'cell "AS Aliza Javed Siddiqui GR: IES-2026-010 • Female" [ref=f1e736]':
+              - generic [ref=f1e737]:
+                - generic [ref=f1e738]: AS
+                - generic [ref=f1e739]:
+                  - generic "Aliza Javed Siddiqui" [ref=f1e740]
+                  - generic [ref=f1e741]: "GR: IES-2026-010 • Female"
+            - 'cell "Jr. KG – Div A #10" [ref=f1e742]':
+              - generic [ref=f1e743]: Jr. KG – Div A
+              - generic [ref=f1e744]: "#10"
+            - 'cell "2/2/2023 Grp: B+" [ref=f1e745]':
+              - generic [ref=f1e746]: 2/2/2023
+              - text: "Grp: B+"
+            - cell "9820110019" [ref=f1e747]
+            - cell "•••• •••• 0010" [ref=f1e748]
+            - cell "Active" [ref=f1e754]
+            - cell [ref=f1e756]:
+              - generic [ref=f1e757]:
+                - button "View Student Master Profile" [ref=f1e758] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e762] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e766] [cursor=pointer]
+          - row [ref=f1e770]:
+            - 'cell "HK Hamza Iqbal Khan GR: IES-2026-011 • Male" [ref=f1e771]':
+              - generic [ref=f1e772]:
+                - generic [ref=f1e773]: HK
+                - generic [ref=f1e774]:
+                  - generic "Hamza Iqbal Khan" [ref=f1e775]
+                  - generic [ref=f1e776]: "GR: IES-2026-011 • Male"
+            - 'cell "Sr. KG – Div A #1" [ref=f1e777]':
+              - generic [ref=f1e778]: Sr. KG – Div A
+              - generic [ref=f1e779]: "#1"
+            - 'cell "14/12/2021 Grp: A+" [ref=f1e780]':
+              - generic [ref=f1e781]: 14/12/2021
+              - text: "Grp: A+"
+            - cell "9820110021" [ref=f1e782]
+            - cell "•••• •••• 0011" [ref=f1e783]
+            - cell "Active" [ref=f1e789]
+            - cell [ref=f1e791]:
+              - generic [ref=f1e792]:
+                - button "View Student Master Profile" [ref=f1e793] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e797] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e801] [cursor=pointer]
+          - row [ref=f1e805]:
+            - 'cell "MP Myra Sameer Patil GR: IES-2026-012 • Female" [ref=f1e806]':
+              - generic [ref=f1e807]:
+                - generic [ref=f1e808]: MP
+                - generic [ref=f1e809]:
+                  - generic "Myra Sameer Patil" [ref=f1e810]
+                  - generic [ref=f1e811]: "GR: IES-2026-012 • Female"
+            - 'cell "Sr. KG – Div A #2" [ref=f1e812]':
+              - generic [ref=f1e813]: Sr. KG – Div A
+              - generic [ref=f1e814]: "#2"
+            - 'cell "18/2/2022 Grp: B+" [ref=f1e815]':
+              - generic [ref=f1e816]: 18/2/2022
+              - text: "Grp: B+"
+            - cell "9820110023" [ref=f1e817]
+            - cell "•••• •••• 0012" [ref=f1e818]
+            - cell "Active" [ref=f1e824]
+            - cell [ref=f1e826]:
+              - generic [ref=f1e827]:
+                - button "View Student Master Profile" [ref=f1e828] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e832] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e836] [cursor=pointer]
+          - row [ref=f1e840]:
+            - 'cell "RS Rayyan Munir Shaikh GR: IES-2026-013 • Male" [ref=f1e841]':
+              - generic [ref=f1e842]:
+                - generic [ref=f1e843]: RS
+                - generic [ref=f1e844]:
+                  - generic "Rayyan Munir Shaikh" [ref=f1e845]
+                  - generic [ref=f1e846]: "GR: IES-2026-013 • Male"
+            - 'cell "Sr. KG – Div A #3" [ref=f1e847]':
+              - generic [ref=f1e848]: Sr. KG – Div A
+              - generic [ref=f1e849]: "#3"
+            - 'cell "9/10/2021 Grp: O+" [ref=f1e850]':
+              - generic [ref=f1e851]: 9/10/2021
+              - text: "Grp: O+"
+            - cell "9820110025" [ref=f1e852]
+            - cell "•••• •••• 0013" [ref=f1e853]
+            - cell "Active" [ref=f1e859]
+            - cell [ref=f1e861]:
+              - generic [ref=f1e862]:
+                - button "View Student Master Profile" [ref=f1e863] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e867] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e871] [cursor=pointer]
+          - row [ref=f1e875]:
+            - 'cell "HA Hafsa Tanveer Ansari GR: IES-2026-014 • Female" [ref=f1e876]':
+              - generic [ref=f1e877]:
+                - generic [ref=f1e878]: HA
+                - generic [ref=f1e879]:
+                  - generic "Hafsa Tanveer Ansari" [ref=f1e880]
+                  - generic [ref=f1e881]: "GR: IES-2026-014 • Female"
+            - 'cell "Sr. KG – Div A #4" [ref=f1e882]':
+              - generic [ref=f1e883]: Sr. KG – Div A
+              - generic [ref=f1e884]: "#4"
+            - 'cell "29/3/2022 Grp: AB+" [ref=f1e885]':
+              - generic [ref=f1e886]: 29/3/2022
+              - text: "Grp: AB+"
+            - cell "9820110027" [ref=f1e887]
+            - cell "•••• •••• 0014" [ref=f1e888]
+            - cell "Active" [ref=f1e894]
+            - cell [ref=f1e896]:
+              - generic [ref=f1e897]:
+                - button "View Student Master Profile" [ref=f1e898] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e902] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e906] [cursor=pointer]
+          - row [ref=f1e910]:
+            - 'cell "IS Ibrahim Naeem Sayyed GR: IES-2026-015 • Male" [ref=f1e911]':
+              - generic [ref=f1e912]:
+                - generic [ref=f1e913]: IS
+                - generic [ref=f1e914]:
+                  - generic "Ibrahim Naeem Sayyed" [ref=f1e915]
+                  - generic [ref=f1e916]: "GR: IES-2026-015 • Male"
+            - 'cell "Sr. KG – Div A #5" [ref=f1e917]':
+              - generic [ref=f1e918]: Sr. KG – Div A
+              - generic [ref=f1e919]: "#5"
+            - 'cell "21/8/2021 Grp: B-" [ref=f1e920]':
+              - generic [ref=f1e921]: 21/8/2021
+              - text: "Grp: B-"
+            - cell "9820110029" [ref=f1e922]
+            - cell "•••• •••• 0015" [ref=f1e923]
+            - cell "Active" [ref=f1e929]
+            - cell [ref=f1e931]:
+              - generic [ref=f1e932]:
+                - button "View Student Master Profile" [ref=f1e933] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e937] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e941] [cursor=pointer]
+          - row [ref=f1e945]:
+            - 'cell "ZQ Zara Sajid Qureshi GR: IES-2026-016 • Female" [ref=f1e946]':
+              - generic [ref=f1e947]:
+                - generic [ref=f1e948]: ZQ
+                - generic [ref=f1e949]:
+                  - generic "Zara Sajid Qureshi" [ref=f1e950]
+                  - generic [ref=f1e951]: "GR: IES-2026-016 • Female"
+            - 'cell "Sr. KG – Div A #6" [ref=f1e952]':
+              - generic [ref=f1e953]: Sr. KG – Div A
+              - generic [ref=f1e954]: "#6"
+            - 'cell "11/1/2022 Grp: A+" [ref=f1e955]':
+              - generic [ref=f1e956]: 11/1/2022
+              - text: "Grp: A+"
+            - cell "9820110031" [ref=f1e957]
+            - cell "•••• •••• 0016" [ref=f1e958]
+            - cell "Active" [ref=f1e964]
+            - cell [ref=f1e966]:
+              - generic [ref=f1e967]:
+                - button "View Student Master Profile" [ref=f1e968] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e972] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e976] [cursor=pointer]
+          - row [ref=f1e980]:
+            - 'cell "VJ Vivaan Pradeep Jadhav GR: IES-2026-017 • Male" [ref=f1e981]':
+              - generic [ref=f1e982]:
+                - generic [ref=f1e983]: VJ
+                - generic [ref=f1e984]:
+                  - generic "Vivaan Pradeep Jadhav" [ref=f1e985]
+                  - generic [ref=f1e986]: "GR: IES-2026-017 • Male"
+            - 'cell "Sr. KG – Div A #7" [ref=f1e987]':
+              - generic [ref=f1e988]: Sr. KG – Div A
+              - generic [ref=f1e989]: "#7"
+            - 'cell "4/11/2021 Grp: O+" [ref=f1e990]':
+              - generic [ref=f1e991]: 4/11/2021
+              - text: "Grp: O+"
+            - cell "9820110033" [ref=f1e992]
+            - cell "•••• •••• 0017" [ref=f1e993]
+            - cell "Active" [ref=f1e999]
+            - cell [ref=f1e1001]:
+              - generic [ref=f1e1002]:
+                - button "View Student Master Profile" [ref=f1e1003] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1007] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1011] [cursor=pointer]
+          - row [ref=f1e1015]:
+            - 'cell "KM Khadija Salman Momin GR: IES-2026-018 • Female" [ref=f1e1016]':
+              - generic [ref=f1e1017]:
+                - generic [ref=f1e1018]: KM
+                - generic [ref=f1e1019]:
+                  - generic "Khadija Salman Momin" [ref=f1e1020]
+                  - generic [ref=f1e1021]: "GR: IES-2026-018 • Female"
+            - 'cell "Sr. KG – Div A #8" [ref=f1e1022]':
+              - generic [ref=f1e1023]: Sr. KG – Div A
+              - generic [ref=f1e1024]: "#8"
+            - 'cell "15/4/2022 Grp: B+" [ref=f1e1025]':
+              - generic [ref=f1e1026]: 15/4/2022
+              - text: "Grp: B+"
+            - cell "9820110035" [ref=f1e1027]
+            - cell "•••• •••• 0018" [ref=f1e1028]
+            - cell "Active" [ref=f1e1034]
+            - cell [ref=f1e1036]:
+              - generic [ref=f1e1037]:
+                - button "View Student Master Profile" [ref=f1e1038] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1042] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1046] [cursor=pointer]
+          - row [ref=f1e1050]:
+            - 'cell "FC Faizan Khalil Choudhary GR: IES-2026-019 • Male" [ref=f1e1051]':
+              - generic [ref=f1e1052]:
+                - generic [ref=f1e1053]: FC
+                - generic [ref=f1e1054]:
+                  - generic "Faizan Khalil Choudhary" [ref=f1e1055]
+                  - generic [ref=f1e1056]: "GR: IES-2026-019 • Male"
+            - 'cell "Sr. KG – Div A #9" [ref=f1e1057]':
+              - generic [ref=f1e1058]: Sr. KG – Div A
+              - generic [ref=f1e1059]: "#9"
+            - 'cell "30/9/2021 Grp: O-" [ref=f1e1060]':
+              - generic [ref=f1e1061]: 30/9/2021
+              - text: "Grp: O-"
+            - cell "9820110037" [ref=f1e1062]
+            - cell "•••• •••• 0019" [ref=f1e1063]
+            - cell "Active" [ref=f1e1069]
+            - cell [ref=f1e1071]:
+              - generic [ref=f1e1072]:
+                - button "View Student Master Profile" [ref=f1e1073] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1077] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1081] [cursor=pointer]
+          - row [ref=f1e1085]:
+            - 'cell "RS Ruhi Adnan Shaikh GR: IES-2026-020 • Female" [ref=f1e1086]':
+              - generic [ref=f1e1087]:
+                - generic [ref=f1e1088]: RS
+                - generic [ref=f1e1089]:
+                  - generic "Ruhi Adnan Shaikh" [ref=f1e1090]
+                  - generic [ref=f1e1091]: "GR: IES-2026-020 • Female"
+            - 'cell "Sr. KG – Div A #10" [ref=f1e1092]':
+              - generic [ref=f1e1093]: Sr. KG – Div A
+              - generic [ref=f1e1094]: "#10"
+            - 'cell "19/5/2022 Grp: A+" [ref=f1e1095]':
+              - generic [ref=f1e1096]: 19/5/2022
+              - text: "Grp: A+"
+            - cell "9820110039" [ref=f1e1097]
+            - cell "•••• •••• 0020" [ref=f1e1098]
+            - cell "Active" [ref=f1e1104]
+            - cell [ref=f1e1106]:
+              - generic [ref=f1e1107]:
+                - button "View Student Master Profile" [ref=f1e1108] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1112] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1116] [cursor=pointer]
+          - row [ref=f1e1120]:
+            - 'cell "AS Ayesha Imran Shaikh GR: 1001 • Female" [ref=f1e1121]':
+              - generic [ref=f1e1122]:
+                - generic [ref=f1e1123]: AS
+                - generic [ref=f1e1124]:
+                  - generic "Ayesha Imran Shaikh" [ref=f1e1125]
+                  - generic [ref=f1e1126]: "GR: 1001 • Female"
+            - 'cell "1st – Div A #1" [ref=f1e1127]':
+              - generic [ref=f1e1128]: 1st – Div A
+              - generic [ref=f1e1129]: "#1"
+            - 'cell "25/8/2014 Grp: N/A" [ref=f1e1130]':
+              - generic [ref=f1e1131]: 25/8/2014
+              - text: "Grp: N/A"
+            - cell "9876543210" [ref=f1e1132]
+            - cell "•••• •••• 8427" [ref=f1e1133]
+            - cell "Active" [ref=f1e1139]
+            - cell [ref=f1e1141]:
+              - generic [ref=f1e1142]:
+                - button "View Student Master Profile" [ref=f1e1143] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1147] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1151] [cursor=pointer]
+          - row [ref=f1e1155]:
+            - 'cell "SK Sana Abdul Rahman Khan GR: 1002 • Female" [ref=f1e1156]':
+              - generic [ref=f1e1157]:
+                - generic [ref=f1e1158]: SK
+                - generic [ref=f1e1159]:
+                  - generic "Sana Abdul Rahman Khan" [ref=f1e1160]
+                  - generic [ref=f1e1161]: "GR: 1002 • Female"
+            - 'cell "1st – Div A #2" [ref=f1e1162]':
+              - generic [ref=f1e1163]: 1st – Div A
+              - generic [ref=f1e1164]: "#2"
+            - 'cell "3/11/2015 Grp: N/A" [ref=f1e1165]':
+              - generic [ref=f1e1166]: 3/11/2015
+              - text: "Grp: N/A"
+            - cell "9753186420" [ref=f1e1167]
+            - cell "•••• •••• 0754" [ref=f1e1168]
+            - cell "Active" [ref=f1e1174]
+            - cell [ref=f1e1176]:
+              - generic [ref=f1e1177]:
+                - button "View Student Master Profile" [ref=f1e1178] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1182] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1186] [cursor=pointer]
+          - row [ref=f1e1190]:
+            - 'cell "IS Ibrahim Yusuf Shaikh GR: 1003 • Male" [ref=f1e1191]':
+              - generic [ref=f1e1192]:
+                - generic [ref=f1e1193]: IS
+                - generic [ref=f1e1194]:
+                  - generic "Ibrahim Yusuf Shaikh" [ref=f1e1195]
+                  - generic [ref=f1e1196]: "GR: 1003 • Male"
+            - 'cell "1st – Div A #3" [ref=f1e1197]':
+              - generic [ref=f1e1198]: 1st – Div A
+              - generic [ref=f1e1199]: "#3"
+            - 'cell "11/5/2015 Grp: N/A" [ref=f1e1200]':
+              - generic [ref=f1e1201]: 11/5/2015
+              - text: "Grp: N/A"
+            - cell "9812345678" [ref=f1e1202]
+            - cell "•••• •••• 0274" [ref=f1e1203]
+            - cell "Active" [ref=f1e1209]
+            - cell [ref=f1e1211]:
+              - generic [ref=f1e1212]:
+                - button "View Student Master Profile" [ref=f1e1213] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1217] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1221] [cursor=pointer]
+          - row [ref=f1e1225]:
+            - 'cell "FP Fatima Ismail Patel GR: IES-2026-024 • Female" [ref=f1e1226]':
+              - generic [ref=f1e1227]:
+                - generic [ref=f1e1228]: FP
+                - generic [ref=f1e1229]:
+                  - generic "Fatima Ismail Patel" [ref=f1e1230]
+                  - generic [ref=f1e1231]: "GR: IES-2026-024 • Female"
+            - 'cell "1st – Div A #4" [ref=f1e1232]':
+              - generic [ref=f1e1233]: 1st – Div A
+              - generic [ref=f1e1234]: "#4"
+            - 'cell "19/8/2020 Grp: AB+" [ref=f1e1235]':
+              - generic [ref=f1e1236]: 19/8/2020
+              - text: "Grp: AB+"
+            - cell "9820110047" [ref=f1e1237]
+            - cell "•••• •••• 0024" [ref=f1e1238]
+            - cell "Active" [ref=f1e1244]
+            - cell [ref=f1e1246]:
+              - generic [ref=f1e1247]:
+                - button "View Student Master Profile" [ref=f1e1248] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1252] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1256] [cursor=pointer]
+          - row [ref=f1e1260]:
+            - 'cell "RA Rayan Tariq Ansari GR: IES-2026-025 • Male" [ref=f1e1261]':
+              - generic [ref=f1e1262]:
+                - generic [ref=f1e1263]: RA
+                - generic [ref=f1e1264]:
+                  - generic "Rayan Tariq Ansari" [ref=f1e1265]
+                  - generic [ref=f1e1266]: "GR: IES-2026-025 • Male"
+            - 'cell "1st – Div A #5" [ref=f1e1267]':
+              - generic [ref=f1e1268]: 1st – Div A
+              - generic [ref=f1e1269]: "#5"
+            - 'cell "12/5/2021 Grp: O+" [ref=f1e1270]':
+              - generic [ref=f1e1271]: 12/5/2021
+              - text: "Grp: O+"
+            - cell "9820110049" [ref=f1e1272]
+            - cell "•••• •••• 0025" [ref=f1e1273]
+            - cell "Active" [ref=f1e1279]
+            - cell [ref=f1e1281]:
+              - generic [ref=f1e1282]:
+                - button "View Student Master Profile" [ref=f1e1283] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1287] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1291] [cursor=pointer]
+          - row [ref=f1e1295]:
+            - 'cell "MS Maryam Rizwan Sayyed GR: IES-2026-026 • Female" [ref=f1e1296]':
+              - generic [ref=f1e1297]:
+                - generic [ref=f1e1298]: MS
+                - generic [ref=f1e1299]:
+                  - generic "Maryam Rizwan Sayyed" [ref=f1e1300]
+                  - generic [ref=f1e1301]: "GR: IES-2026-026 • Female"
+            - 'cell "1st – Div A #6" [ref=f1e1302]':
+              - generic [ref=f1e1303]: 1st – Div A
+              - generic [ref=f1e1304]: "#6"
+            - 'cell "30/12/2020 Grp: A-" [ref=f1e1305]':
+              - generic [ref=f1e1306]: 30/12/2020
+              - text: "Grp: A-"
+            - cell "9820110051" [ref=f1e1307]
+            - cell "•••• •••• 0026" [ref=f1e1308]
+            - cell "Active" [ref=f1e1314]
+            - cell [ref=f1e1316]:
+              - generic [ref=f1e1317]:
+                - button "View Student Master Profile" [ref=f1e1318] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1322] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1326] [cursor=pointer]
+          - row [ref=f1e1330]:
+            - 'cell "IQ Ibrahim Wasim Qureshi GR: IES-2026-027 • Male" [ref=f1e1331]':
+              - generic [ref=f1e1332]:
+                - generic [ref=f1e1333]: IQ
+                - generic [ref=f1e1334]:
+                  - generic "Ibrahim Wasim Qureshi" [ref=f1e1335]
+                  - generic [ref=f1e1336]: "GR: IES-2026-027 • Male"
+            - 'cell "1st – Div A #7" [ref=f1e1337]':
+              - generic [ref=f1e1338]: 1st – Div A
+              - generic [ref=f1e1339]: "#7"
+            - 'cell "18/2/2021 Grp: B+" [ref=f1e1340]':
+              - generic [ref=f1e1341]: 18/2/2021
+              - text: "Grp: B+"
+            - cell "9820110053" [ref=f1e1342]
+            - cell "•••• •••• 0027" [ref=f1e1343]
+            - cell "Active" [ref=f1e1349]
+            - cell [ref=f1e1351]:
+              - generic [ref=f1e1352]:
+                - button "View Student Master Profile" [ref=f1e1353] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1357] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1361] [cursor=pointer]
+          - row [ref=f1e1365]:
+            - 'cell "SS Sara Nadeem Siddiqui GR: IES-2026-028 • Female" [ref=f1e1366]':
+              - generic [ref=f1e1367]:
+                - generic [ref=f1e1368]: SS
+                - generic [ref=f1e1369]:
+                  - generic "Sara Nadeem Siddiqui" [ref=f1e1370]
+                  - generic [ref=f1e1371]: "GR: IES-2026-028 • Female"
+            - 'cell "1st – Div A #8" [ref=f1e1372]':
+              - generic [ref=f1e1373]: 1st – Div A
+              - generic [ref=f1e1374]: "#8"
+            - 'cell "25/9/2020 Grp: O+" [ref=f1e1375]':
+              - generic [ref=f1e1376]: 25/9/2020
+              - text: "Grp: O+"
+            - cell "9820110055" [ref=f1e1377]
+            - cell "•••• •••• 0028" [ref=f1e1378]
+            - cell "Active" [ref=f1e1384]
+            - cell [ref=f1e1386]:
+              - generic [ref=f1e1387]:
+                - button "View Student Master Profile" [ref=f1e1388] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1392] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1396] [cursor=pointer]
+          - row [ref=f1e1400]:
+            - 'cell "HK Hamza Nasir Khan GR: IES-2026-029 • Male" [ref=f1e1401]':
+              - generic [ref=f1e1402]:
+                - generic [ref=f1e1403]: HK
+                - generic [ref=f1e1404]:
+                  - generic "Hamza Nasir Khan" [ref=f1e1405]
+                  - generic [ref=f1e1406]: "GR: IES-2026-029 • Male"
+            - 'cell "1st – Div A #9" [ref=f1e1407]':
+              - generic [ref=f1e1408]: 1st – Div A
+              - generic [ref=f1e1409]: "#9"
+            - 'cell "8/4/2021 Grp: AB-" [ref=f1e1410]':
+              - generic [ref=f1e1411]: 8/4/2021
+              - text: "Grp: AB-"
+            - cell "9820110057" [ref=f1e1412]
+            - cell "•••• •••• 0029" [ref=f1e1413]
+            - cell "Active" [ref=f1e1419]
+            - cell [ref=f1e1421]:
+              - generic [ref=f1e1422]:
+                - button "View Student Master Profile" [ref=f1e1423] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1427] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1431] [cursor=pointer]
+          - row [ref=f1e1435]:
+            - 'cell "AS Ananya Rajesh Sharma GR: IES-2026-030 • Female" [ref=f1e1436]':
+              - generic [ref=f1e1437]:
+                - generic [ref=f1e1438]: AS
+                - generic [ref=f1e1439]:
+                  - generic "Ananya Rajesh Sharma" [ref=f1e1440]
+                  - generic [ref=f1e1441]: "GR: IES-2026-030 • Female"
+            - 'cell "1st – Div A #10" [ref=f1e1442]':
+              - generic [ref=f1e1443]: 1st – Div A
+              - generic [ref=f1e1444]: "#10"
+            - 'cell "15/10/2020 Grp: A+" [ref=f1e1445]':
+              - generic [ref=f1e1446]: 15/10/2020
+              - text: "Grp: A+"
+            - cell "9820110059" [ref=f1e1447]
+            - cell "•••• •••• 0030" [ref=f1e1448]
+            - cell "Active" [ref=f1e1454]
+            - cell [ref=f1e1456]:
+              - generic [ref=f1e1457]:
+                - button "View Student Master Profile" [ref=f1e1458] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1462] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1466] [cursor=pointer]
+          - row [ref=f1e1470]:
+            - 'cell "BS Bilal Anwar Shaikh GR: IES-2026-031 • Male" [ref=f1e1471]':
+              - generic [ref=f1e1472]:
+                - generic [ref=f1e1473]: BS
+                - generic [ref=f1e1474]:
+                  - generic "Bilal Anwar Shaikh" [ref=f1e1475]
+                  - generic [ref=f1e1476]: "GR: IES-2026-031 • Male"
+            - 'cell "2nd – Div A #1" [ref=f1e1477]':
+              - generic [ref=f1e1478]: 2nd – Div A
+              - generic [ref=f1e1479]: "#1"
+            - 'cell "21/7/2019 Grp: B+" [ref=f1e1480]':
+              - generic [ref=f1e1481]: 21/7/2019
+              - text: "Grp: B+"
+            - cell "9820110061" [ref=f1e1482]
+            - cell "•••• •••• 0031" [ref=f1e1483]
+            - cell "Active" [ref=f1e1489]
+            - cell [ref=f1e1491]:
+              - generic [ref=f1e1492]:
+                - button "View Student Master Profile" [ref=f1e1493] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1497] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1501] [cursor=pointer]
+          - row [ref=f1e1505]:
+            - 'cell "AA Alina Farooq Ansari GR: IES-2026-032 • Female" [ref=f1e1506]':
+              - generic [ref=f1e1507]:
+                - generic [ref=f1e1508]: AA
+                - generic [ref=f1e1509]:
+                  - generic "Alina Farooq Ansari" [ref=f1e1510]
+                  - generic [ref=f1e1511]: "GR: IES-2026-032 • Female"
+            - 'cell "2nd – Div A #2" [ref=f1e1512]':
+              - generic [ref=f1e1513]: 2nd – Div A
+              - generic [ref=f1e1514]: "#2"
+            - 'cell "14/2/2020 Grp: O+" [ref=f1e1515]':
+              - generic [ref=f1e1516]: 14/2/2020
+              - text: "Grp: O+"
+            - cell "9820110063" [ref=f1e1517]
+            - cell "•••• •••• 0032" [ref=f1e1518]
+            - cell "Active" [ref=f1e1524]
+            - cell [ref=f1e1526]:
+              - generic [ref=f1e1527]:
+                - button "View Student Master Profile" [ref=f1e1528] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1532] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1536] [cursor=pointer]
+          - row [ref=f1e1540]:
+            - 'cell "DK Danish Mustafa Khan GR: IES-2026-033 • Male" [ref=f1e1541]':
+              - generic [ref=f1e1542]:
+                - generic [ref=f1e1543]: DK
+                - generic [ref=f1e1544]:
+                  - generic "Danish Mustafa Khan" [ref=f1e1545]
+                  - generic [ref=f1e1546]: "GR: IES-2026-033 • Male"
+            - 'cell "2nd – Div A #3" [ref=f1e1547]':
+              - generic [ref=f1e1548]: 2nd – Div A
+              - generic [ref=f1e1549]: "#3"
+            - 'cell "3/11/2019 Grp: A+" [ref=f1e1550]':
+              - generic [ref=f1e1551]: 3/11/2019
+              - text: "Grp: A+"
+            - cell "9820110065" [ref=f1e1552]
+            - cell "•••• •••• 0033" [ref=f1e1553]
+            - cell "Active" [ref=f1e1559]
+            - cell [ref=f1e1561]:
+              - generic [ref=f1e1562]:
+                - button "View Student Master Profile" [ref=f1e1563] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1567] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1571] [cursor=pointer]
+          - row [ref=f1e1575]:
+            - 'cell "AS Aamna Sikandar Sayyed GR: IES-2026-034 • Female" [ref=f1e1576]':
+              - generic [ref=f1e1577]:
+                - generic [ref=f1e1578]: AS
+                - generic [ref=f1e1579]:
+                  - generic "Aamna Sikandar Sayyed" [ref=f1e1580]
+                  - generic [ref=f1e1581]: "GR: IES-2026-034 • Female"
+            - 'cell "2nd – Div A #4" [ref=f1e1582]':
+              - generic [ref=f1e1583]: 2nd – Div A
+              - generic [ref=f1e1584]: "#4"
+            - 'cell "18/4/2020 Grp: AB+" [ref=f1e1585]':
+              - generic [ref=f1e1586]: 18/4/2020
+              - text: "Grp: AB+"
+            - cell "9820110067" [ref=f1e1587]
+            - cell "•••• •••• 0034" [ref=f1e1588]
+            - cell "Active" [ref=f1e1594]
+            - cell [ref=f1e1596]:
+              - generic [ref=f1e1597]:
+                - button "View Student Master Profile" [ref=f1e1598] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1602] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1606] [cursor=pointer]
+          - row [ref=f1e1610]:
+            - 'cell "SM Sufiyan Jalal Momin GR: IES-2026-035 • Male" [ref=f1e1611]':
+              - generic [ref=f1e1612]:
+                - generic [ref=f1e1613]: SM
+                - generic [ref=f1e1614]:
+                  - generic "Sufiyan Jalal Momin" [ref=f1e1615]
+                  - generic [ref=f1e1616]: "GR: IES-2026-035 • Male"
+            - 'cell "2nd – Div A #5" [ref=f1e1617]':
+              - generic [ref=f1e1618]: 2nd – Div A
+              - generic [ref=f1e1619]: "#5"
+            - 'cell "12/9/2019 Grp: O-" [ref=f1e1620]':
+              - generic [ref=f1e1621]: 12/9/2019
+              - text: "Grp: O-"
+            - cell "9820110069" [ref=f1e1622]
+            - cell "•••• •••• 0035" [ref=f1e1623]
+            - cell "Active" [ref=f1e1629]
+            - cell [ref=f1e1631]:
+              - generic [ref=f1e1632]:
+                - button "View Student Master Profile" [ref=f1e1633] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1637] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1641] [cursor=pointer]
+          - row [ref=f1e1645]:
+            - 'cell "HP Haniya Kashif Patel GR: IES-2026-036 • Female" [ref=f1e1646]':
+              - generic [ref=f1e1647]:
+                - generic [ref=f1e1648]: HP
+                - generic [ref=f1e1649]:
+                  - generic "Haniya Kashif Patel" [ref=f1e1650]
+                  - generic [ref=f1e1651]: "GR: IES-2026-036 • Female"
+            - 'cell "2nd – Div A #6" [ref=f1e1652]':
+              - generic [ref=f1e1653]: 2nd – Div A
+              - generic [ref=f1e1654]: "#6"
+            - 'cell "29/1/2020 Grp: B+" [ref=f1e1655]':
+              - generic [ref=f1e1656]: 29/1/2020
+              - text: "Grp: B+"
+            - cell "9820110071" [ref=f1e1657]
+            - cell "•••• •••• 0036" [ref=f1e1658]
+            - cell "Active" [ref=f1e1664]
+            - cell [ref=f1e1666]:
+              - generic [ref=f1e1667]:
+                - button "View Student Master Profile" [ref=f1e1668] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1672] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1676] [cursor=pointer]
+          - row [ref=f1e1680]:
+            - 'cell "AG Aarav Suresh Gupta GR: IES-2026-037 • Male" [ref=f1e1681]':
+              - generic [ref=f1e1682]:
+                - generic [ref=f1e1683]: AG
+                - generic [ref=f1e1684]:
+                  - generic "Aarav Suresh Gupta" [ref=f1e1685]
+                  - generic [ref=f1e1686]: "GR: IES-2026-037 • Male"
+            - 'cell "2nd – Div A #7" [ref=f1e1687]':
+              - generic [ref=f1e1688]: 2nd – Div A
+              - generic [ref=f1e1689]: "#7"
+            - 'cell "8/12/2019 Grp: A+" [ref=f1e1690]':
+              - generic [ref=f1e1691]: 8/12/2019
+              - text: "Grp: A+"
+            - cell "9820110073" [ref=f1e1692]
+            - cell "•••• •••• 0037" [ref=f1e1693]
+            - cell "Active" [ref=f1e1699]
+            - cell [ref=f1e1701]:
+              - generic [ref=f1e1702]:
+                - button "View Student Master Profile" [ref=f1e1703] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1707] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1711] [cursor=pointer]
+          - row [ref=f1e1715]:
+            - 'cell "SQ Sana Irfan Qureshi GR: IES-2026-038 • Female" [ref=f1e1716]':
+              - generic [ref=f1e1717]:
+                - generic [ref=f1e1718]: SQ
+                - generic [ref=f1e1719]:
+                  - generic "Sana Irfan Qureshi" [ref=f1e1720]
+                  - generic [ref=f1e1721]: "GR: IES-2026-038 • Female"
+            - 'cell "2nd – Div A #8" [ref=f1e1722]':
+              - generic [ref=f1e1723]: 2nd – Div A
+              - generic [ref=f1e1724]: "#8"
+            - 'cell "23/5/2020 Grp: O+" [ref=f1e1725]':
+              - generic [ref=f1e1726]: 23/5/2020
+              - text: "Grp: O+"
+            - cell "9820110075" [ref=f1e1727]
+            - cell "•••• •••• 0038" [ref=f1e1728]
+            - cell "Active" [ref=f1e1734]
+            - cell [ref=f1e1736]:
+              - generic [ref=f1e1737]:
+                - button "View Student Master Profile" [ref=f1e1738] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1742] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1746] [cursor=pointer]
+          - row [ref=f1e1750]:
+            - 'cell "OC Owais Feroz Choudhary GR: IES-2026-039 • Male" [ref=f1e1751]':
+              - generic [ref=f1e1752]:
+                - generic [ref=f1e1753]: OC
+                - generic [ref=f1e1754]:
+                  - generic "Owais Feroz Choudhary" [ref=f1e1755]
+                  - generic [ref=f1e1756]: "GR: IES-2026-039 • Male"
+            - 'cell "2nd – Div A #9" [ref=f1e1757]':
+              - generic [ref=f1e1758]: 2nd – Div A
+              - generic [ref=f1e1759]: "#9"
+            - 'cell "30/8/2019 Grp: B-" [ref=f1e1760]':
+              - generic [ref=f1e1761]: 30/8/2019
+              - text: "Grp: B-"
+            - cell "9820110077" [ref=f1e1762]
+            - cell "•••• •••• 0039" [ref=f1e1763]
+            - cell "Active" [ref=f1e1769]
+            - cell [ref=f1e1771]:
+              - generic [ref=f1e1772]:
+                - button "View Student Master Profile" [ref=f1e1773] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1777] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1781] [cursor=pointer]
+          - row [ref=f1e1785]:
+            - 'cell "ZS Zunaira Rashid Siddiqui GR: IES-2026-040 • Female" [ref=f1e1786]':
+              - generic [ref=f1e1787]:
+                - generic [ref=f1e1788]: ZS
+                - generic [ref=f1e1789]:
+                  - generic "Zunaira Rashid Siddiqui" [ref=f1e1790]
+                  - generic [ref=f1e1791]: "GR: IES-2026-040 • Female"
+            - 'cell "2nd – Div A #10" [ref=f1e1792]':
+              - generic [ref=f1e1793]: 2nd – Div A
+              - generic [ref=f1e1794]: "#10"
+            - 'cell "7/3/2020 Grp: AB+" [ref=f1e1795]':
+              - generic [ref=f1e1796]: 7/3/2020
+              - text: "Grp: AB+"
+            - cell "9820110079" [ref=f1e1797]
+            - cell "•••• •••• 0040" [ref=f1e1798]
+            - cell "Active" [ref=f1e1804]
+            - cell [ref=f1e1806]:
+              - generic [ref=f1e1807]:
+                - button "View Student Master Profile" [ref=f1e1808] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1812] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1816] [cursor=pointer]
+          - row [ref=f1e1820]:
+            - 'cell "AA Adnan Shakeel Ansari GR: IES-2026-041 • Male" [ref=f1e1821]':
+              - generic [ref=f1e1822]:
+                - generic [ref=f1e1823]: AA
+                - generic [ref=f1e1824]:
+                  - generic "Adnan Shakeel Ansari" [ref=f1e1825]
+                  - generic [ref=f1e1826]: "GR: IES-2026-041 • Male"
+            - 'cell "3rd – Div A #1" [ref=f1e1827]':
+              - generic [ref=f1e1828]: 3rd – Div A
+              - generic [ref=f1e1829]: "#1"
+            - 'cell "15/6/2018 Grp: O+" [ref=f1e1830]':
+              - generic [ref=f1e1831]: 15/6/2018
+              - text: "Grp: O+"
+            - cell "9820110081" [ref=f1e1832]
+            - cell "•••• •••• 0041" [ref=f1e1833]
+            - cell "Active" [ref=f1e1839]
+            - cell [ref=f1e1841]:
+              - generic [ref=f1e1842]:
+                - button "View Student Master Profile" [ref=f1e1843] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1847] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1851] [cursor=pointer]
+          - row [ref=f1e1855]:
+            - 'cell "BK Bushra Jameel Khan GR: IES-2026-042 • Female" [ref=f1e1856]':
+              - generic [ref=f1e1857]:
+                - generic [ref=f1e1858]: BK
+                - generic [ref=f1e1859]:
+                  - generic "Bushra Jameel Khan" [ref=f1e1860]
+                  - generic [ref=f1e1861]: "GR: IES-2026-042 • Female"
+            - 'cell "3rd – Div A #2" [ref=f1e1862]':
+              - generic [ref=f1e1863]: 3rd – Div A
+              - generic [ref=f1e1864]: "#2"
+            - 'cell "20/1/2019 Grp: A+" [ref=f1e1865]':
+              - generic [ref=f1e1866]: 20/1/2019
+              - text: "Grp: A+"
+            - cell "9820110083" [ref=f1e1867]
+            - cell "•••• •••• 0042" [ref=f1e1868]
+            - cell "Active" [ref=f1e1874]
+            - cell [ref=f1e1876]:
+              - generic [ref=f1e1877]:
+                - button "View Student Master Profile" [ref=f1e1878] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1882] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1886] [cursor=pointer]
+          - row [ref=f1e1890]:
+            - 'cell "TS Taha Mukhtar Shaikh GR: IES-2026-043 • Male" [ref=f1e1891]':
+              - generic [ref=f1e1892]:
+                - generic [ref=f1e1893]: TS
+                - generic [ref=f1e1894]:
+                  - generic "Taha Mukhtar Shaikh" [ref=f1e1895]
+                  - generic [ref=f1e1896]: "GR: IES-2026-043 • Male"
+            - 'cell "3rd – Div A #3" [ref=f1e1897]':
+              - generic [ref=f1e1898]: 3rd – Div A
+              - generic [ref=f1e1899]: "#3"
+            - 'cell "11/10/2018 Grp: B+" [ref=f1e1900]':
+              - generic [ref=f1e1901]: 11/10/2018
+              - text: "Grp: B+"
+            - cell "9820110085" [ref=f1e1902]
+            - cell "•••• •••• 0043" [ref=f1e1903]
+            - cell "Active" [ref=f1e1909]
+            - cell [ref=f1e1911]:
+              - generic [ref=f1e1912]:
+                - button "View Student Master Profile" [ref=f1e1913] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1917] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1921] [cursor=pointer]
+          - row [ref=f1e1925]:
+            - 'cell "SP Sadia Ilyas Patel GR: IES-2026-044 • Female" [ref=f1e1926]':
+              - generic [ref=f1e1927]:
+                - generic [ref=f1e1928]: SP
+                - generic [ref=f1e1929]:
+                  - generic "Sadia Ilyas Patel" [ref=f1e1930]
+                  - generic [ref=f1e1931]: "GR: IES-2026-044 • Female"
+            - 'cell "3rd – Div A #4" [ref=f1e1932]':
+              - generic [ref=f1e1933]: 3rd – Div A
+              - generic [ref=f1e1934]: "#4"
+            - 'cell "4/3/2019 Grp: O-" [ref=f1e1935]':
+              - generic [ref=f1e1936]: 4/3/2019
+              - text: "Grp: O-"
+            - cell "9820110087" [ref=f1e1937]
+            - cell "•••• •••• 0044" [ref=f1e1938]
+            - cell "Active" [ref=f1e1944]
+            - cell [ref=f1e1946]:
+              - generic [ref=f1e1947]:
+                - button "View Student Master Profile" [ref=f1e1948] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1952] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1956] [cursor=pointer]
+          - row [ref=f1e1960]:
+            - 'cell "US Umar Ashfaq Sayyed GR: IES-2026-045 • Male" [ref=f1e1961]':
+              - generic [ref=f1e1962]:
+                - generic [ref=f1e1963]: US
+                - generic [ref=f1e1964]:
+                  - generic "Umar Ashfaq Sayyed" [ref=f1e1965]
+                  - generic [ref=f1e1966]: "GR: IES-2026-045 • Male"
+            - 'cell "3rd – Div A #5" [ref=f1e1967]':
+              - generic [ref=f1e1968]: 3rd – Div A
+              - generic [ref=f1e1969]: "#5"
+            - 'cell "28/8/2018 Grp: AB+" [ref=f1e1970]':
+              - generic [ref=f1e1971]: 28/8/2018
+              - text: "Grp: AB+"
+            - cell "9820110089" [ref=f1e1972]
+            - cell "•••• •••• 0045" [ref=f1e1973]
+            - cell "Active" [ref=f1e1979]
+            - cell [ref=f1e1981]:
+              - generic [ref=f1e1982]:
+                - button "View Student Master Profile" [ref=f1e1983] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e1987] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e1991] [cursor=pointer]
+          - row [ref=f1e1995]:
+            - 'cell "AM Afrin Wahid Momin GR: IES-2026-046 • Female" [ref=f1e1996]':
+              - generic [ref=f1e1997]:
+                - generic [ref=f1e1998]: AM
+                - generic [ref=f1e1999]:
+                  - generic "Afrin Wahid Momin" [ref=f1e2000]
+                  - generic [ref=f1e2001]: "GR: IES-2026-046 • Female"
+            - 'cell "3rd – Div A #6" [ref=f1e2002]':
+              - generic [ref=f1e2003]: 3rd – Div A
+              - generic [ref=f1e2004]: "#6"
+            - 'cell "17/2/2019 Grp: A+" [ref=f1e2005]':
+              - generic [ref=f1e2006]: 17/2/2019
+              - text: "Grp: A+"
+            - cell "9820110091" [ref=f1e2007]
+            - cell "•••• •••• 0046" [ref=f1e2008]
+            - cell "Active" [ref=f1e2014]
+            - cell [ref=f1e2016]:
+              - generic [ref=f1e2017]:
+                - button "View Student Master Profile" [ref=f1e2018] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2022] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2026] [cursor=pointer]
+          - row [ref=f1e2030]:
+            - 'cell "RM Rohan Santosh Mishra GR: IES-2026-047 • Male" [ref=f1e2031]':
+              - generic [ref=f1e2032]:
+                - generic [ref=f1e2033]: RM
+                - generic [ref=f1e2034]:
+                  - generic "Rohan Santosh Mishra" [ref=f1e2035]
+                  - generic [ref=f1e2036]: "GR: IES-2026-047 • Male"
+            - 'cell "3rd – Div A #7" [ref=f1e2037]':
+              - generic [ref=f1e2038]: 3rd – Div A
+              - generic [ref=f1e2039]: "#7"
+            - 'cell "9/11/2018 Grp: B+" [ref=f1e2040]':
+              - generic [ref=f1e2041]: 9/11/2018
+              - text: "Grp: B+"
+            - cell "9820110093" [ref=f1e2042]
+            - cell "•••• •••• 0047" [ref=f1e2043]
+            - cell "Active" [ref=f1e2049]
+            - cell [ref=f1e2051]:
+              - generic [ref=f1e2052]:
+                - button "View Student Master Profile" [ref=f1e2053] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2057] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2061] [cursor=pointer]
+          - row [ref=f1e2065]:
+            - 'cell "MQ Madiha Altaf Qureshi GR: IES-2026-048 • Female" [ref=f1e2066]':
+              - generic [ref=f1e2067]:
+                - generic [ref=f1e2068]: MQ
+                - generic [ref=f1e2069]:
+                  - generic "Madiha Altaf Qureshi" [ref=f1e2070]
+                  - generic [ref=f1e2071]: "GR: IES-2026-048 • Female"
+            - 'cell "3rd – Div A #8" [ref=f1e2072]':
+              - generic [ref=f1e2073]: 3rd – Div A
+              - generic [ref=f1e2074]: "#8"
+            - 'cell "12/4/2019 Grp: O+" [ref=f1e2075]':
+              - generic [ref=f1e2076]: 12/4/2019
+              - text: "Grp: O+"
+            - cell "9820110095" [ref=f1e2077]
+            - cell "•••• •••• 0048" [ref=f1e2078]
+            - cell "Active" [ref=f1e2084]
+            - cell [ref=f1e2086]:
+              - generic [ref=f1e2087]:
+                - button "View Student Master Profile" [ref=f1e2088] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2092] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2096] [cursor=pointer]
+          - row [ref=f1e2100]:
+            - 'cell "AC Arman Liaquat Choudhary GR: IES-2026-049 • Male" [ref=f1e2101]':
+              - generic [ref=f1e2102]:
+                - generic [ref=f1e2103]: AC
+                - generic [ref=f1e2104]:
+                  - generic "Arman Liaquat Choudhary" [ref=f1e2105]
+                  - generic [ref=f1e2106]: "GR: IES-2026-049 • Male"
+            - 'cell "3rd – Div A #9" [ref=f1e2107]':
+              - generic [ref=f1e2108]: 3rd – Div A
+              - generic [ref=f1e2109]: "#9"
+            - 'cell "23/7/2018 Grp: AB-" [ref=f1e2110]':
+              - generic [ref=f1e2111]: 23/7/2018
+              - text: "Grp: AB-"
+            - cell "9820110097" [ref=f1e2112]
+            - cell "•••• •••• 0049" [ref=f1e2113]
+            - cell "Active" [ref=f1e2119]
+            - cell [ref=f1e2121]:
+              - generic [ref=f1e2122]:
+                - button "View Student Master Profile" [ref=f1e2123] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2127] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2131] [cursor=pointer]
+          - row [ref=f1e2135]:
+            - 'cell "SS Sumayya Khurram Siddiqui GR: IES-2026-050 • Female" [ref=f1e2136]':
+              - generic [ref=f1e2137]:
+                - generic [ref=f1e2138]: SS
+                - generic [ref=f1e2139]:
+                  - generic "Sumayya Khurram Siddiqui" [ref=f1e2140]
+                  - generic [ref=f1e2141]: "GR: IES-2026-050 • Female"
+            - 'cell "3rd – Div A #10" [ref=f1e2142]':
+              - generic [ref=f1e2143]: 3rd – Div A
+              - generic [ref=f1e2144]: "#10"
+            - 'cell "30/5/2019 Grp: B+" [ref=f1e2145]':
+              - generic [ref=f1e2146]: 30/5/2019
+              - text: "Grp: B+"
+            - cell "9820110099" [ref=f1e2147]
+            - cell "•••• •••• 0050" [ref=f1e2148]
+            - cell "Active" [ref=f1e2154]
+            - cell [ref=f1e2156]:
+              - generic [ref=f1e2157]:
+                - button "View Student Master Profile" [ref=f1e2158] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2162] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2166] [cursor=pointer]
+          - row [ref=f1e2170]:
+            - 'cell "SK Sameer Kamran Khan GR: IES-2026-051 • Male" [ref=f1e2171]':
+              - generic [ref=f1e2172]:
+                - generic [ref=f1e2173]: SK
+                - generic [ref=f1e2174]:
+                  - generic "Sameer Kamran Khan" [ref=f1e2175]
+                  - generic [ref=f1e2176]: "GR: IES-2026-051 • Male"
+            - 'cell "4th – Div A #1" [ref=f1e2177]':
+              - generic [ref=f1e2178]: 4th – Div A
+              - generic [ref=f1e2179]: "#1"
+            - 'cell "18/5/2017 Grp: A+" [ref=f1e2180]':
+              - generic [ref=f1e2181]: 18/5/2017
+              - text: "Grp: A+"
+            - cell "9820110101" [ref=f1e2182]
+            - cell "•••• •••• 0051" [ref=f1e2183]
+            - cell "Active" [ref=f1e2189]
+            - cell [ref=f1e2191]:
+              - generic [ref=f1e2192]:
+                - button "View Student Master Profile" [ref=f1e2193] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2197] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2201] [cursor=pointer]
+          - row [ref=f1e2205]:
+            - 'cell "TS Tanzeela Abrar Shaikh GR: IES-2026-052 • Female" [ref=f1e2206]':
+              - generic [ref=f1e2207]:
+                - generic [ref=f1e2208]: TS
+                - generic [ref=f1e2209]:
+                  - generic "Tanzeela Abrar Shaikh" [ref=f1e2210]
+                  - generic [ref=f1e2211]: "GR: IES-2026-052 • Female"
+            - 'cell "4th – Div A #2" [ref=f1e2212]':
+              - generic [ref=f1e2213]: 4th – Div A
+              - generic [ref=f1e2214]: "#2"
+            - 'cell "24/1/2018 Grp: O+" [ref=f1e2215]':
+              - generic [ref=f1e2216]: 24/1/2018
+              - text: "Grp: O+"
+            - cell "9820110103" [ref=f1e2217]
+            - cell "•••• •••• 0052" [ref=f1e2218]
+            - cell "Active" [ref=f1e2224]
+            - cell [ref=f1e2226]:
+              - generic [ref=f1e2227]:
+                - button "View Student Master Profile" [ref=f1e2228] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2232] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2236] [cursor=pointer]
+          - row [ref=f1e2240]:
+            - 'cell "NA Nabeel Shaukat Ansari GR: IES-2026-053 • Male" [ref=f1e2241]':
+              - generic [ref=f1e2242]:
+                - generic [ref=f1e2243]: NA
+                - generic [ref=f1e2244]:
+                  - generic "Nabeel Shaukat Ansari" [ref=f1e2245]
+                  - generic [ref=f1e2246]: "GR: IES-2026-053 • Male"
+            - 'cell "4th – Div A #3" [ref=f1e2247]':
+              - generic [ref=f1e2248]: 4th – Div A
+              - generic [ref=f1e2249]: "#3"
+            - 'cell "2/9/2017 Grp: B+" [ref=f1e2250]':
+              - generic [ref=f1e2251]: 2/9/2017
+              - text: "Grp: B+"
+            - cell "9820110105" [ref=f1e2252]
+            - cell "•••• •••• 0053" [ref=f1e2253]
+            - cell "Active" [ref=f1e2259]
+            - cell [ref=f1e2261]:
+              - generic [ref=f1e2262]:
+                - button "View Student Master Profile" [ref=f1e2263] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2267] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2271] [cursor=pointer]
+          - row [ref=f1e2275]:
+            - 'cell "HP Humaira Rehan Patel GR: IES-2026-054 • Female" [ref=f1e2276]':
+              - generic [ref=f1e2277]:
+                - generic [ref=f1e2278]: HP
+                - generic [ref=f1e2279]:
+                  - generic "Humaira Rehan Patel" [ref=f1e2280]
+                  - generic [ref=f1e2281]: "GR: IES-2026-054 • Female"
+            - 'cell "4th – Div A #4" [ref=f1e2282]':
+              - generic [ref=f1e2283]: 4th – Div A
+              - generic [ref=f1e2284]: "#4"
+            - 'cell "15/3/2018 Grp: AB+" [ref=f1e2285]':
+              - generic [ref=f1e2286]: 15/3/2018
+              - text: "Grp: AB+"
+            - cell "9820110107" [ref=f1e2287]
+            - cell "•••• •••• 0054" [ref=f1e2288]
+            - cell "Active" [ref=f1e2294]
+            - cell [ref=f1e2296]:
+              - generic [ref=f1e2297]:
+                - button "View Student Master Profile" [ref=f1e2298] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2302] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2306] [cursor=pointer]
+          - row [ref=f1e2310]:
+            - 'cell "FS Farhan Azhar Sayyed GR: IES-2026-055 • Male" [ref=f1e2311]':
+              - generic [ref=f1e2312]:
+                - generic [ref=f1e2313]: FS
+                - generic [ref=f1e2314]:
+                  - generic "Farhan Azhar Sayyed" [ref=f1e2315]
+                  - generic [ref=f1e2316]: "GR: IES-2026-055 • Male"
+            - 'cell "4th – Div A #5" [ref=f1e2317]':
+              - generic [ref=f1e2318]: 4th – Div A
+              - generic [ref=f1e2319]: "#5"
+            - 'cell "11/12/2017 Grp: O-" [ref=f1e2320]':
+              - generic [ref=f1e2321]: 11/12/2017
+              - text: "Grp: O-"
+            - cell "9820110109" [ref=f1e2322]
+            - cell "•••• •••• 0055" [ref=f1e2323]
+            - cell "Active" [ref=f1e2329]
+            - cell [ref=f1e2331]:
+              - generic [ref=f1e2332]:
+                - button "View Student Master Profile" [ref=f1e2333] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2337] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2341] [cursor=pointer]
+          - row [ref=f1e2345]:
+            - 'cell "IM Iqra Yusuf Momin GR: IES-2026-056 • Female" [ref=f1e2346]':
+              - generic [ref=f1e2347]:
+                - generic [ref=f1e2348]: IM
+                - generic [ref=f1e2349]:
+                  - generic "Iqra Yusuf Momin" [ref=f1e2350]
+                  - generic [ref=f1e2351]: "GR: IES-2026-056 • Female"
+            - 'cell "4th – Div A #6" [ref=f1e2352]':
+              - generic [ref=f1e2353]: 4th – Div A
+              - generic [ref=f1e2354]: "#6"
+            - 'cell "20/4/2018 Grp: A-" [ref=f1e2355]':
+              - generic [ref=f1e2356]: 20/4/2018
+              - text: "Grp: A-"
+            - cell "9820110111" [ref=f1e2357]
+            - cell "•••• •••• 0056" [ref=f1e2358]
+            - cell "Active" [ref=f1e2364]
+            - cell [ref=f1e2366]:
+              - generic [ref=f1e2367]:
+                - button "View Student Master Profile" [ref=f1e2368] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2372] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2376] [cursor=pointer]
+          - row [ref=f1e2380]:
+            - 'cell "YP Yash Dinesh Patil GR: IES-2026-057 • Male" [ref=f1e2381]':
+              - generic [ref=f1e2382]:
+                - generic [ref=f1e2383]: YP
+                - generic [ref=f1e2384]:
+                  - generic "Yash Dinesh Patil" [ref=f1e2385]
+                  - generic [ref=f1e2386]: "GR: IES-2026-057 • Male"
+            - 'cell "4th – Div A #7" [ref=f1e2387]':
+              - generic [ref=f1e2388]: 4th – Div A
+              - generic [ref=f1e2389]: "#7"
+            - 'cell "5/10/2017 Grp: B+" [ref=f1e2390]':
+              - generic [ref=f1e2391]: 5/10/2017
+              - text: "Grp: B+"
+            - cell "9820110113" [ref=f1e2392]
+            - cell "•••• •••• 0057" [ref=f1e2393]
+            - cell "Active" [ref=f1e2399]
+            - cell [ref=f1e2401]:
+              - generic [ref=f1e2402]:
+                - button "View Student Master Profile" [ref=f1e2403] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2407] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2411] [cursor=pointer]
+          - row [ref=f1e2415]:
+            - 'cell "MQ Misbah Sharif Qureshi GR: IES-2026-058 • Female" [ref=f1e2416]':
+              - generic [ref=f1e2417]:
+                - generic [ref=f1e2418]: MQ
+                - generic [ref=f1e2419]:
+                  - generic "Misbah Sharif Qureshi" [ref=f1e2420]
+                  - generic [ref=f1e2421]: "GR: IES-2026-058 • Female"
+            - 'cell "4th – Div A #8" [ref=f1e2422]':
+              - generic [ref=f1e2423]: 4th – Div A
+              - generic [ref=f1e2424]: "#8"
+            - 'cell "11/2/2018 Grp: O+" [ref=f1e2425]':
+              - generic [ref=f1e2426]: 11/2/2018
+              - text: "Grp: O+"
+            - cell "9820110115" [ref=f1e2427]
+            - cell "•••• •••• 0058" [ref=f1e2428]
+            - cell "Active" [ref=f1e2434]
+            - cell [ref=f1e2436]:
+              - generic [ref=f1e2437]:
+                - button "View Student Master Profile" [ref=f1e2438] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2442] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2446] [cursor=pointer]
+          - row [ref=f1e2450]:
+            - 'cell "SC Saad Mansur Choudhary GR: IES-2026-059 • Male" [ref=f1e2451]':
+              - generic [ref=f1e2452]:
+                - generic [ref=f1e2453]: SC
+                - generic [ref=f1e2454]:
+                  - generic "Saad Mansur Choudhary" [ref=f1e2455]
+                  - generic [ref=f1e2456]: "GR: IES-2026-059 • Male"
+            - 'cell "4th – Div A #9" [ref=f1e2457]':
+              - generic [ref=f1e2458]: 4th – Div A
+              - generic [ref=f1e2459]: "#9"
+            - 'cell "16/8/2017 Grp: A+" [ref=f1e2460]':
+              - generic [ref=f1e2461]: 16/8/2017
+              - text: "Grp: A+"
+            - cell "9820110117" [ref=f1e2462]
+            - cell "•••• •••• 0059" [ref=f1e2463]
+            - cell "Active" [ref=f1e2469]
+            - cell [ref=f1e2471]:
+              - generic [ref=f1e2472]:
+                - button "View Student Master Profile" [ref=f1e2473] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2477] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2481] [cursor=pointer]
+          - row [ref=f1e2485]:
+            - 'cell "LS Laiba Fayyaz Siddiqui GR: IES-2026-060 • Female" [ref=f1e2486]':
+              - generic [ref=f1e2487]:
+                - generic [ref=f1e2488]: LS
+                - generic [ref=f1e2489]:
+                  - generic "Laiba Fayyaz Siddiqui" [ref=f1e2490]
+                  - generic [ref=f1e2491]: "GR: IES-2026-060 • Female"
+            - 'cell "4th – Div A #10" [ref=f1e2492]':
+              - generic [ref=f1e2493]: 4th – Div A
+              - generic [ref=f1e2494]: "#10"
+            - 'cell "1/6/2018 Grp: B+" [ref=f1e2495]':
+              - generic [ref=f1e2496]: 1/6/2018
+              - text: "Grp: B+"
+            - cell "9820110119" [ref=f1e2497]
+            - cell "•••• •••• 0060" [ref=f1e2498]
+            - cell "Active" [ref=f1e2504]
+            - cell [ref=f1e2506]:
+              - generic [ref=f1e2507]:
+                - button "View Student Master Profile" [ref=f1e2508] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2512] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2516] [cursor=pointer]
+          - row [ref=f1e2520]:
+            - 'cell "SS Shahid Zubair Shaikh GR: IES-2026-061 • Male" [ref=f1e2521]':
+              - generic [ref=f1e2522]:
+                - generic [ref=f1e2523]: SS
+                - generic [ref=f1e2524]:
+                  - generic "Shahid Zubair Shaikh" [ref=f1e2525]
+                  - generic [ref=f1e2526]: "GR: IES-2026-061 • Male"
+            - 'cell "5th – Div A #1" [ref=f1e2527]':
+              - generic [ref=f1e2528]: 5th – Div A
+              - generic [ref=f1e2529]: "#1"
+            - 'cell "10/4/2016 Grp: O+" [ref=f1e2530]':
+              - generic [ref=f1e2531]: 10/4/2016
+              - text: "Grp: O+"
+            - cell "9820110121" [ref=f1e2532]
+            - cell "•••• •••• 0061" [ref=f1e2533]
+            - cell "Active" [ref=f1e2539]
+            - cell [ref=f1e2541]:
+              - generic [ref=f1e2542]:
+                - button "View Student Master Profile" [ref=f1e2543] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2547] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2551] [cursor=pointer]
+          - row [ref=f1e2555]:
+            - 'cell "AK Ayesha Rashid Khan GR: IES-2026-062 • Female" [ref=f1e2556]':
+              - generic [ref=f1e2557]:
+                - generic [ref=f1e2558]: AK
+                - generic [ref=f1e2559]:
+                  - generic "Ayesha Rashid Khan" [ref=f1e2560]
+                  - generic [ref=f1e2561]: "GR: IES-2026-062 • Female"
+            - 'cell "5th – Div A #2" [ref=f1e2562]':
+              - generic [ref=f1e2563]: 5th – Div A
+              - generic [ref=f1e2564]: "#2"
+            - 'cell "19/1/2017 Grp: A+" [ref=f1e2565]':
+              - generic [ref=f1e2566]: 19/1/2017
+              - text: "Grp: A+"
+            - cell "9820110123" [ref=f1e2567]
+            - cell "•••• •••• 0062" [ref=f1e2568]
+            - cell "Active" [ref=f1e2574]
+            - cell [ref=f1e2576]:
+              - generic [ref=f1e2577]:
+                - button "View Student Master Profile" [ref=f1e2578] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2582] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2586] [cursor=pointer]
+          - row [ref=f1e2590]:
+            - 'cell "ZA Zubair Afzal Ansari GR: IES-2026-063 • Male" [ref=f1e2591]':
+              - generic [ref=f1e2592]:
+                - generic [ref=f1e2593]: ZA
+                - generic [ref=f1e2594]:
+                  - generic "Zubair Afzal Ansari" [ref=f1e2595]
+                  - generic [ref=f1e2596]: "GR: IES-2026-063 • Male"
+            - 'cell "5th – Div A #3" [ref=f1e2597]':
+              - generic [ref=f1e2598]: 5th – Div A
+              - generic [ref=f1e2599]: "#3"
+            - 'cell "27/9/2016 Grp: B+" [ref=f1e2600]':
+              - generic [ref=f1e2601]: 27/9/2016
+              - text: "Grp: B+"
+            - cell "9820110125" [ref=f1e2602]
+            - cell "•••• •••• 0063" [ref=f1e2603]
+            - cell "Active" [ref=f1e2609]
+            - cell [ref=f1e2611]:
+              - generic [ref=f1e2612]:
+                - button "View Student Master Profile" [ref=f1e2613] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2617] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2621] [cursor=pointer]
+          - row [ref=f1e2625]:
+            - 'cell "MP Mantasha Sohail Patel GR: IES-2026-064 • Female" [ref=f1e2626]':
+              - generic [ref=f1e2627]:
+                - generic [ref=f1e2628]: MP
+                - generic [ref=f1e2629]:
+                  - generic "Mantasha Sohail Patel" [ref=f1e2630]
+                  - generic [ref=f1e2631]: "GR: IES-2026-064 • Female"
+            - 'cell "5th – Div A #4" [ref=f1e2632]':
+              - generic [ref=f1e2633]: 5th – Div A
+              - generic [ref=f1e2634]: "#4"
+            - 'cell "14/2/2017 Grp: AB+" [ref=f1e2635]':
+              - generic [ref=f1e2636]: 14/2/2017
+              - text: "Grp: AB+"
+            - cell "9820110127" [ref=f1e2637]
+            - cell "•••• •••• 0064" [ref=f1e2638]
+            - cell "Active" [ref=f1e2644]
+            - cell [ref=f1e2646]:
+              - generic [ref=f1e2647]:
+                - button "View Student Master Profile" [ref=f1e2648] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2652] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2656] [cursor=pointer]
+          - row [ref=f1e2660]:
+            - 'cell "MS Moiz Nawaz Sayyed GR: IES-2026-065 • Male" [ref=f1e2661]':
+              - generic [ref=f1e2662]:
+                - generic [ref=f1e2663]: MS
+                - generic [ref=f1e2664]:
+                  - generic "Moiz Nawaz Sayyed" [ref=f1e2665]
+                  - generic [ref=f1e2666]: "GR: IES-2026-065 • Male"
+            - 'cell "5th – Div A #5" [ref=f1e2667]':
+              - generic [ref=f1e2668]: 5th – Div A
+              - generic [ref=f1e2669]: "#5"
+            - 'cell "5/11/2016 Grp: O-" [ref=f1e2670]':
+              - generic [ref=f1e2671]: 5/11/2016
+              - text: "Grp: O-"
+            - cell "9820110129" [ref=f1e2672]
+            - cell "•••• •••• 0065" [ref=f1e2673]
+            - cell "Active" [ref=f1e2679]
+            - cell [ref=f1e2681]:
+              - generic [ref=f1e2682]:
+                - button "View Student Master Profile" [ref=f1e2683] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2687] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2691] [cursor=pointer]
+          - row [ref=f1e2695]:
+            - 'cell "MM Muskan Intekhab Momin GR: IES-2026-066 • Female" [ref=f1e2696]':
+              - generic [ref=f1e2697]:
+                - generic [ref=f1e2698]: MM
+                - generic [ref=f1e2699]:
+                  - generic "Muskan Intekhab Momin" [ref=f1e2700]
+                  - generic [ref=f1e2701]: "GR: IES-2026-066 • Female"
+            - 'cell "5th – Div A #6" [ref=f1e2702]':
+              - generic [ref=f1e2703]: 5th – Div A
+              - generic [ref=f1e2704]: "#6"
+            - 'cell "31/3/2017 Grp: B+" [ref=f1e2705]':
+              - generic [ref=f1e2706]: 31/3/2017
+              - text: "Grp: B+"
+            - cell "9820110131" [ref=f1e2707]
+            - cell "•••• •••• 0066" [ref=f1e2708]
+            - cell "Active" [ref=f1e2714]
+            - cell [ref=f1e2716]:
+              - generic [ref=f1e2717]:
+                - button "View Student Master Profile" [ref=f1e2718] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2722] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2726] [cursor=pointer]
+          - row [ref=f1e2730]:
+            - 'cell "AS Aditya Mahesh Shinde GR: IES-2026-067 • Male" [ref=f1e2731]':
+              - generic [ref=f1e2732]:
+                - generic [ref=f1e2733]: AS
+                - generic [ref=f1e2734]:
+                  - generic "Aditya Mahesh Shinde" [ref=f1e2735]
+                  - generic [ref=f1e2736]: "GR: IES-2026-067 • Male"
+            - 'cell "5th – Div A #7" [ref=f1e2737]':
+              - generic [ref=f1e2738]: 5th – Div A
+              - generic [ref=f1e2739]: "#7"
+            - 'cell "22/7/2016 Grp: A+" [ref=f1e2740]':
+              - generic [ref=f1e2741]: 22/7/2016
+              - text: "Grp: A+"
+            - cell "9820110133" [ref=f1e2742]
+            - cell "•••• •••• 0067" [ref=f1e2743]
+            - cell "Active" [ref=f1e2749]
+            - cell [ref=f1e2751]:
+              - generic [ref=f1e2752]:
+                - button "View Student Master Profile" [ref=f1e2753] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2757] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2761] [cursor=pointer]
+          - row [ref=f1e2765]:
+            - 'cell "SQ Saba Muzaffar Qureshi GR: IES-2026-068 • Female" [ref=f1e2766]':
+              - generic [ref=f1e2767]:
+                - generic [ref=f1e2768]: SQ
+                - generic [ref=f1e2769]:
+                  - generic "Saba Muzaffar Qureshi" [ref=f1e2770]
+                  - generic [ref=f1e2771]: "GR: IES-2026-068 • Female"
+            - 'cell "5th – Div A #8" [ref=f1e2772]':
+              - generic [ref=f1e2773]: 5th – Div A
+              - generic [ref=f1e2774]: "#8"
+            - 'cell "9/5/2017 Grp: O+" [ref=f1e2775]':
+              - generic [ref=f1e2776]: 9/5/2017
+              - text: "Grp: O+"
+            - cell "9820110135" [ref=f1e2777]
+            - cell "•••• •••• 0068" [ref=f1e2778]
+            - cell "Active" [ref=f1e2784]
+            - cell [ref=f1e2786]:
+              - generic [ref=f1e2787]:
+                - button "View Student Master Profile" [ref=f1e2788] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2792] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2796] [cursor=pointer]
+          - row [ref=f1e2800]:
+            - 'cell "AC Aasif Siraj Choudhary GR: IES-2026-069 • Male" [ref=f1e2801]':
+              - generic [ref=f1e2802]:
+                - generic [ref=f1e2803]: AC
+                - generic [ref=f1e2804]:
+                  - generic "Aasif Siraj Choudhary" [ref=f1e2805]
+                  - generic [ref=f1e2806]: "GR: IES-2026-069 • Male"
+            - 'cell "5th – Div A #9" [ref=f1e2807]':
+              - generic [ref=f1e2808]: 5th – Div A
+              - generic [ref=f1e2809]: "#9"
+            - 'cell "14/8/2016 Grp: AB-" [ref=f1e2810]':
+              - generic [ref=f1e2811]: 14/8/2016
+              - text: "Grp: AB-"
+            - cell "9820110137" [ref=f1e2812]
+            - cell "•••• •••• 0069" [ref=f1e2813]
+            - cell "Active" [ref=f1e2819]
+            - cell [ref=f1e2821]:
+              - generic [ref=f1e2822]:
+                - button "View Student Master Profile" [ref=f1e2823] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2827] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2831] [cursor=pointer]
+          - row [ref=f1e2835]:
+            - 'cell "US Uzma Irfan Siddiqui GR: IES-2026-070 • Female" [ref=f1e2836]':
+              - generic [ref=f1e2837]:
+                - generic [ref=f1e2838]: US
+                - generic [ref=f1e2839]:
+                  - generic "Uzma Irfan Siddiqui" [ref=f1e2840]
+                  - generic [ref=f1e2841]: "GR: IES-2026-070 • Female"
+            - 'cell "5th – Div A #10" [ref=f1e2842]':
+              - generic [ref=f1e2843]: 5th – Div A
+              - generic [ref=f1e2844]: "#10"
+            - 'cell "18/4/2017 Grp: A-" [ref=f1e2845]':
+              - generic [ref=f1e2846]: 18/4/2017
+              - text: "Grp: A-"
+            - cell "9820110139" [ref=f1e2847]
+            - cell "•••• •••• 0070" [ref=f1e2848]
+            - cell "Active" [ref=f1e2854]
+            - cell [ref=f1e2856]:
+              - generic [ref=f1e2857]:
+                - button "View Student Master Profile" [ref=f1e2858] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2862] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2866] [cursor=pointer]
+          - row [ref=f1e2870]:
+            - 'cell "SK Shoaib Akram Khan GR: IES-2026-071 • Male" [ref=f1e2871]':
+              - generic [ref=f1e2872]:
+                - generic [ref=f1e2873]: SK
+                - generic [ref=f1e2874]:
+                  - generic "Shoaib Akram Khan" [ref=f1e2875]
+                  - generic [ref=f1e2876]: "GR: IES-2026-071 • Male"
+            - 'cell "6th – Div A #1" [ref=f1e2877]':
+              - generic [ref=f1e2878]: 6th – Div A
+              - generic [ref=f1e2879]: "#1"
+            - 'cell "25/6/2015 Grp: B+" [ref=f1e2880]':
+              - generic [ref=f1e2881]: 25/6/2015
+              - text: "Grp: B+"
+            - cell "9820110141" [ref=f1e2882]
+            - cell "•••• •••• 0071" [ref=f1e2883]
+            - cell "Active" [ref=f1e2889]
+            - cell [ref=f1e2891]:
+              - generic [ref=f1e2892]:
+                - button "View Student Master Profile" [ref=f1e2893] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2897] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2901] [cursor=pointer]
+          - row [ref=f1e2905]:
+            - 'cell "SS Sana Junaid Shaikh GR: IES-2026-072 • Female" [ref=f1e2906]':
+              - generic [ref=f1e2907]:
+                - generic [ref=f1e2908]: SS
+                - generic [ref=f1e2909]:
+                  - generic "Sana Junaid Shaikh" [ref=f1e2910]
+                  - generic [ref=f1e2911]: "GR: IES-2026-072 • Female"
+            - 'cell "6th – Div A #2" [ref=f1e2912]':
+              - generic [ref=f1e2913]: 6th – Div A
+              - generic [ref=f1e2914]: "#2"
+            - 'cell "12/2/2016 Grp: O+" [ref=f1e2915]':
+              - generic [ref=f1e2916]: 12/2/2016
+              - text: "Grp: O+"
+            - cell "9820110143" [ref=f1e2917]
+            - cell "•••• •••• 0072" [ref=f1e2918]
+            - cell "Active" [ref=f1e2924]
+            - cell [ref=f1e2926]:
+              - generic [ref=f1e2927]:
+                - button "View Student Master Profile" [ref=f1e2928] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2932] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2936] [cursor=pointer]
+          - row [ref=f1e2940]:
+            - 'cell "AA Aman Shahabuddin Ansari GR: IES-2026-073 • Male" [ref=f1e2941]':
+              - generic [ref=f1e2942]:
+                - generic [ref=f1e2943]: AA
+                - generic [ref=f1e2944]:
+                  - generic "Aman Shahabuddin Ansari" [ref=f1e2945]
+                  - generic [ref=f1e2946]: "GR: IES-2026-073 • Male"
+            - 'cell "6th – Div A #3" [ref=f1e2947]':
+              - generic [ref=f1e2948]: 6th – Div A
+              - generic [ref=f1e2949]: "#3"
+            - 'cell "19/10/2015 Grp: A+" [ref=f1e2950]':
+              - generic [ref=f1e2951]: 19/10/2015
+              - text: "Grp: A+"
+            - cell "9820110145" [ref=f1e2952]
+            - cell "•••• •••• 0073" [ref=f1e2953]
+            - cell "Active" [ref=f1e2959]
+            - cell [ref=f1e2961]:
+              - generic [ref=f1e2962]:
+                - button "View Student Master Profile" [ref=f1e2963] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e2967] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e2971] [cursor=pointer]
+          - row [ref=f1e2975]:
+            - 'cell "SP Shifa Qadeer Patel GR: IES-2026-074 • Female" [ref=f1e2976]':
+              - generic [ref=f1e2977]:
+                - generic [ref=f1e2978]: SP
+                - generic [ref=f1e2979]:
+                  - generic "Shifa Qadeer Patel" [ref=f1e2980]
+                  - generic [ref=f1e2981]: "GR: IES-2026-074 • Female"
+            - 'cell "6th – Div A #4" [ref=f1e2982]':
+              - generic [ref=f1e2983]: 6th – Div A
+              - generic [ref=f1e2984]: "#4"
+            - 'cell "22/3/2016 Grp: AB+" [ref=f1e2985]':
+              - generic [ref=f1e2986]: 22/3/2016
+              - text: "Grp: AB+"
+            - cell "9820110147" [ref=f1e2987]
+            - cell "•••• •••• 0074" [ref=f1e2988]
+            - cell "Active" [ref=f1e2994]
+            - cell [ref=f1e2996]:
+              - generic [ref=f1e2997]:
+                - button "View Student Master Profile" [ref=f1e2998] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3002] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3006] [cursor=pointer]
+          - row [ref=f1e3010]:
+            - 'cell "DS Danish Imtiaz Sayyed GR: IES-2026-075 • Male" [ref=f1e3011]':
+              - generic [ref=f1e3012]:
+                - generic [ref=f1e3013]: DS
+                - generic [ref=f1e3014]:
+                  - generic "Danish Imtiaz Sayyed" [ref=f1e3015]
+                  - generic [ref=f1e3016]: "GR: IES-2026-075 • Male"
+            - 'cell "6th – Div A #5" [ref=f1e3017]':
+              - generic [ref=f1e3018]: 6th – Div A
+              - generic [ref=f1e3019]: "#5"
+            - 'cell "30/8/2015 Grp: O-" [ref=f1e3020]':
+              - generic [ref=f1e3021]: 30/8/2015
+              - text: "Grp: O-"
+            - cell "9820110149" [ref=f1e3022]
+            - cell "•••• •••• 0075" [ref=f1e3023]
+            - cell "Active" [ref=f1e3029]
+            - cell [ref=f1e3031]:
+              - generic [ref=f1e3032]:
+                - button "View Student Master Profile" [ref=f1e3033] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3037] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3041] [cursor=pointer]
+          - row [ref=f1e3045]:
+            - 'cell "NM Nida Mushtaq Momin GR: IES-2026-076 • Female" [ref=f1e3046]':
+              - generic [ref=f1e3047]:
+                - generic [ref=f1e3048]: NM
+                - generic [ref=f1e3049]:
+                  - generic "Nida Mushtaq Momin" [ref=f1e3050]
+                  - generic [ref=f1e3051]: "GR: IES-2026-076 • Female"
+            - 'cell "6th – Div A #6" [ref=f1e3052]':
+              - generic [ref=f1e3053]: 6th – Div A
+              - generic [ref=f1e3054]: "#6"
+            - 'cell "14/5/2016 Grp: B+" [ref=f1e3055]':
+              - generic [ref=f1e3056]: 14/5/2016
+              - text: "Grp: B+"
+            - cell "9820110151" [ref=f1e3057]
+            - cell "•••• •••• 0076" [ref=f1e3058]
+            - cell "Active" [ref=f1e3064]
+            - cell [ref=f1e3066]:
+              - generic [ref=f1e3067]:
+                - button "View Student Master Profile" [ref=f1e3068] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3072] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3076] [cursor=pointer]
+          - row [ref=f1e3080]:
+            - 'cell "OM Omkar Vinod More GR: IES-2026-077 • Male" [ref=f1e3081]':
+              - generic [ref=f1e3082]:
+                - generic [ref=f1e3083]: OM
+                - generic [ref=f1e3084]:
+                  - generic "Omkar Vinod More" [ref=f1e3085]
+                  - generic [ref=f1e3086]: "GR: IES-2026-077 • Male"
+            - 'cell "6th – Div A #7" [ref=f1e3087]':
+              - generic [ref=f1e3088]: 6th – Div A
+              - generic [ref=f1e3089]: "#7"
+            - 'cell "3/12/2015 Grp: A+" [ref=f1e3090]':
+              - generic [ref=f1e3091]: 3/12/2015
+              - text: "Grp: A+"
+            - cell "9820110153" [ref=f1e3092]
+            - cell "•••• •••• 0077" [ref=f1e3093]
+            - cell "Active" [ref=f1e3099]
+            - cell [ref=f1e3101]:
+              - generic [ref=f1e3102]:
+                - button "View Student Master Profile" [ref=f1e3103] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3107] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3111] [cursor=pointer]
+          - row [ref=f1e3115]:
+            - 'cell "AQ Arshiya Karamat Qureshi GR: IES-2026-078 • Female" [ref=f1e3116]':
+              - generic [ref=f1e3117]:
+                - generic [ref=f1e3118]: AQ
+                - generic [ref=f1e3119]:
+                  - generic "Arshiya Karamat Qureshi" [ref=f1e3120]
+                  - generic [ref=f1e3121]: "GR: IES-2026-078 • Female"
+            - 'cell "6th – Div A #8" [ref=f1e3122]':
+              - generic [ref=f1e3123]: 6th – Div A
+              - generic [ref=f1e3124]: "#8"
+            - 'cell "8/1/2016 Grp: O+" [ref=f1e3125]':
+              - generic [ref=f1e3126]: 8/1/2016
+              - text: "Grp: O+"
+            - cell "9820110155" [ref=f1e3127]
+            - cell "•••• •••• 0078" [ref=f1e3128]
+            - cell "Active" [ref=f1e3134]
+            - cell [ref=f1e3136]:
+              - generic [ref=f1e3137]:
+                - button "View Student Master Profile" [ref=f1e3138] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3142] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3146] [cursor=pointer]
+          - row [ref=f1e3150]:
+            - 'cell "TC Tawqeer Habib Choudhary GR: IES-2026-079 • Male" [ref=f1e3151]':
+              - generic [ref=f1e3152]:
+                - generic [ref=f1e3153]: TC
+                - generic [ref=f1e3154]:
+                  - generic "Tawqeer Habib Choudhary" [ref=f1e3155]
+                  - generic [ref=f1e3156]: "GR: IES-2026-079 • Male"
+            - 'cell "6th – Div A #9" [ref=f1e3157]':
+              - generic [ref=f1e3158]: 6th – Div A
+              - generic [ref=f1e3159]: "#9"
+            - 'cell "17/9/2015 Grp: B-" [ref=f1e3160]':
+              - generic [ref=f1e3161]: 17/9/2015
+              - text: "Grp: B-"
+            - cell "9820110157" [ref=f1e3162]
+            - cell "•••• •••• 0079" [ref=f1e3163]
+            - cell "Active" [ref=f1e3169]
+            - cell [ref=f1e3171]:
+              - generic [ref=f1e3172]:
+                - button "View Student Master Profile" [ref=f1e3173] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3177] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3181] [cursor=pointer]
+          - row [ref=f1e3185]:
+            - 'cell "FS Farheen Aslam Siddiqui GR: IES-2026-080 • Female" [ref=f1e3186]':
+              - generic [ref=f1e3187]:
+                - generic [ref=f1e3188]: FS
+                - generic [ref=f1e3189]:
+                  - generic "Farheen Aslam Siddiqui" [ref=f1e3190]
+                  - generic [ref=f1e3191]: "GR: IES-2026-080 • Female"
+            - 'cell "6th – Div A #10" [ref=f1e3192]':
+              - generic [ref=f1e3193]: 6th – Div A
+              - generic [ref=f1e3194]: "#10"
+            - 'cell "21/6/2016 Grp: A+" [ref=f1e3195]':
+              - generic [ref=f1e3196]: 21/6/2016
+              - text: "Grp: A+"
+            - cell "9820110159" [ref=f1e3197]
+            - cell "•••• •••• 0080" [ref=f1e3198]
+            - cell "Active" [ref=f1e3204]
+            - cell [ref=f1e3206]:
+              - generic [ref=f1e3207]:
+                - button "View Student Master Profile" [ref=f1e3208] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3212] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3216] [cursor=pointer]
+          - row [ref=f1e3220]:
+            - 'cell "AS Arbaaz Munaf Shaikh GR: IES-2026-081 • Male" [ref=f1e3221]':
+              - generic [ref=f1e3222]:
+                - generic [ref=f1e3223]: AS
+                - generic [ref=f1e3224]:
+                  - generic "Arbaaz Munaf Shaikh" [ref=f1e3225]
+                  - generic [ref=f1e3226]: "GR: IES-2026-081 • Male"
+            - 'cell "7th – Div A #1" [ref=f1e3227]':
+              - generic [ref=f1e3228]: 7th – Div A
+              - generic [ref=f1e3229]: "#1"
+            - 'cell "18/4/2014 Grp: O+" [ref=f1e3230]':
+              - generic [ref=f1e3231]: 18/4/2014
+              - text: "Grp: O+"
+            - cell "9820110161" [ref=f1e3232]
+            - cell "•••• •••• 0081" [ref=f1e3233]
+            - cell "Active" [ref=f1e3239]
+            - cell [ref=f1e3241]:
+              - generic [ref=f1e3242]:
+                - button "View Student Master Profile" [ref=f1e3243] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3247] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3251] [cursor=pointer]
+          - row [ref=f1e3255]:
+            - 'cell "NK Nazneen Rashid Khan GR: IES-2026-082 • Female" [ref=f1e3256]':
+              - generic [ref=f1e3257]:
+                - generic [ref=f1e3258]: NK
+                - generic [ref=f1e3259]:
+                  - generic "Nazneen Rashid Khan" [ref=f1e3260]
+                  - generic [ref=f1e3261]: "GR: IES-2026-082 • Female"
+            - 'cell "7th – Div A #2" [ref=f1e3262]':
+              - generic [ref=f1e3263]: 7th – Div A
+              - generic [ref=f1e3264]: "#2"
+            - 'cell "11/1/2015 Grp: A+" [ref=f1e3265]':
+              - generic [ref=f1e3266]: 11/1/2015
+              - text: "Grp: A+"
+            - cell "9820110163" [ref=f1e3267]
+            - cell "•••• •••• 0082" [ref=f1e3268]
+            - cell "Active" [ref=f1e3274]
+            - cell [ref=f1e3276]:
+              - generic [ref=f1e3277]:
+                - button "View Student Master Profile" [ref=f1e3278] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3282] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3286] [cursor=pointer]
+          - row [ref=f1e3290]:
+            - 'cell "KA Kaif Anis Ansari GR: IES-2026-083 • Male" [ref=f1e3291]':
+              - generic [ref=f1e3292]:
+                - generic [ref=f1e3293]: KA
+                - generic [ref=f1e3294]:
+                  - generic "Kaif Anis Ansari" [ref=f1e3295]
+                  - generic [ref=f1e3296]: "GR: IES-2026-083 • Male"
+            - 'cell "7th – Div A #3" [ref=f1e3297]':
+              - generic [ref=f1e3298]: 7th – Div A
+              - generic [ref=f1e3299]: "#3"
+            - 'cell "9/8/2014 Grp: B+" [ref=f1e3300]':
+              - generic [ref=f1e3301]: 9/8/2014
+              - text: "Grp: B+"
+            - cell "9820110165" [ref=f1e3302]
+            - cell "•••• •••• 0083" [ref=f1e3303]
+            - cell "Active" [ref=f1e3309]
+            - cell [ref=f1e3311]:
+              - generic [ref=f1e3312]:
+                - button "View Student Master Profile" [ref=f1e3313] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3317] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3321] [cursor=pointer]
+          - row [ref=f1e3325]:
+            - 'cell "TP Tasneem Habibullah Patel GR: IES-2026-084 • Female" [ref=f1e3326]':
+              - generic [ref=f1e3327]:
+                - generic [ref=f1e3328]: TP
+                - generic [ref=f1e3329]:
+                  - generic "Tasneem Habibullah Patel" [ref=f1e3330]
+                  - generic [ref=f1e3331]: "GR: IES-2026-084 • Female"
+            - 'cell "7th – Div A #4" [ref=f1e3332]':
+              - generic [ref=f1e3333]: 7th – Div A
+              - generic [ref=f1e3334]: "#4"
+            - 'cell "28/2/2015 Grp: AB+" [ref=f1e3335]':
+              - generic [ref=f1e3336]: 28/2/2015
+              - text: "Grp: AB+"
+            - cell "9820110167" [ref=f1e3337]
+            - cell "•••• •••• 0084" [ref=f1e3338]
+            - cell "Active" [ref=f1e3344]
+            - cell [ref=f1e3346]:
+              - generic [ref=f1e3347]:
+                - button "View Student Master Profile" [ref=f1e3348] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3352] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3356] [cursor=pointer]
+          - row [ref=f1e3360]:
+            - 'cell "WS Wasim Akhtar Sayyed GR: IES-2026-085 • Male" [ref=f1e3361]':
+              - generic [ref=f1e3362]:
+                - generic [ref=f1e3363]: WS
+                - generic [ref=f1e3364]:
+                  - generic "Wasim Akhtar Sayyed" [ref=f1e3365]
+                  - generic [ref=f1e3366]: "GR: IES-2026-085 • Male"
+            - 'cell "7th – Div A #5" [ref=f1e3367]':
+              - generic [ref=f1e3368]: 7th – Div A
+              - generic [ref=f1e3369]: "#5"
+            - 'cell "14/11/2014 Grp: O-" [ref=f1e3370]':
+              - generic [ref=f1e3371]: 14/11/2014
+              - text: "Grp: O-"
+            - cell "9820110169" [ref=f1e3372]
+            - cell "•••• •••• 0085" [ref=f1e3373]
+            - cell "Active" [ref=f1e3379]
+            - cell [ref=f1e3381]:
+              - generic [ref=f1e3382]:
+                - button "View Student Master Profile" [ref=f1e3383] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3387] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3391] [cursor=pointer]
+          - row [ref=f1e3395]:
+            - 'cell "ZM Zeenat Nizamuddin Momin GR: IES-2026-086 • Female" [ref=f1e3396]':
+              - generic [ref=f1e3397]:
+                - generic [ref=f1e3398]: ZM
+                - generic [ref=f1e3399]:
+                  - generic "Zeenat Nizamuddin Momin" [ref=f1e3400]
+                  - generic [ref=f1e3401]: "GR: IES-2026-086 • Female"
+            - 'cell "7th – Div A #6" [ref=f1e3402]':
+              - generic [ref=f1e3403]: 7th – Div A
+              - generic [ref=f1e3404]: "#6"
+            - 'cell "17/3/2015 Grp: B+" [ref=f1e3405]':
+              - generic [ref=f1e3406]: 17/3/2015
+              - text: "Grp: B+"
+            - cell "9820110171" [ref=f1e3407]
+            - cell "•••• •••• 0086" [ref=f1e3408]
+            - cell "Active" [ref=f1e3414]
+            - cell [ref=f1e3416]:
+              - generic [ref=f1e3417]:
+                - button "View Student Master Profile" [ref=f1e3418] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3422] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3426] [cursor=pointer]
+          - row [ref=f1e3430]:
+            - 'cell "PB Pranav Sanjay Bhoir GR: IES-2026-087 • Male" [ref=f1e3431]':
+              - generic [ref=f1e3432]:
+                - generic [ref=f1e3433]: PB
+                - generic [ref=f1e3434]:
+                  - generic "Pranav Sanjay Bhoir" [ref=f1e3435]
+                  - generic [ref=f1e3436]: "GR: IES-2026-087 • Male"
+            - 'cell "7th – Div A #7" [ref=f1e3437]':
+              - generic [ref=f1e3438]: 7th – Div A
+              - generic [ref=f1e3439]: "#7"
+            - 'cell "26/7/2014 Grp: A+" [ref=f1e3440]':
+              - generic [ref=f1e3441]: 26/7/2014
+              - text: "Grp: A+"
+            - cell "9820110173" [ref=f1e3442]
+            - cell "•••• •••• 0087" [ref=f1e3443]
+            - cell "Active" [ref=f1e3449]
+            - cell [ref=f1e3451]:
+              - generic [ref=f1e3452]:
+                - button "View Student Master Profile" [ref=f1e3453] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3457] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3461] [cursor=pointer]
+          - row [ref=f1e3465]:
+            - 'cell "AQ Alfiya Sultan Qureshi GR: IES-2026-088 • Female" [ref=f1e3466]':
+              - generic [ref=f1e3467]:
+                - generic [ref=f1e3468]: AQ
+                - generic [ref=f1e3469]:
+                  - generic "Alfiya Sultan Qureshi" [ref=f1e3470]
+                  - generic [ref=f1e3471]: "GR: IES-2026-088 • Female"
+            - 'cell "7th – Div A #8" [ref=f1e3472]':
+              - generic [ref=f1e3473]: 7th – Div A
+              - generic [ref=f1e3474]: "#8"
+            - 'cell "5/4/2015 Grp: O+" [ref=f1e3475]':
+              - generic [ref=f1e3476]: 5/4/2015
+              - text: "Grp: O+"
+            - cell "9820110175" [ref=f1e3477]
+            - cell "•••• •••• 0088" [ref=f1e3478]
+            - cell "Active" [ref=f1e3484]
+            - cell [ref=f1e3486]:
+              - generic [ref=f1e3487]:
+                - button "View Student Master Profile" [ref=f1e3488] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3492] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3496] [cursor=pointer]
+          - row [ref=f1e3500]:
+            - 'cell "SC Shadab Rafiq Choudhary GR: IES-2026-089 • Male" [ref=f1e3501]':
+              - generic [ref=f1e3502]:
+                - generic [ref=f1e3503]: SC
+                - generic [ref=f1e3504]:
+                  - generic "Shadab Rafiq Choudhary" [ref=f1e3505]
+                  - generic [ref=f1e3506]: "GR: IES-2026-089 • Male"
+            - 'cell "7th – Div A #9" [ref=f1e3507]':
+              - generic [ref=f1e3508]: 7th – Div A
+              - generic [ref=f1e3509]: "#9"
+            - 'cell "30/10/2014 Grp: B-" [ref=f1e3510]':
+              - generic [ref=f1e3511]: 30/10/2014
+              - text: "Grp: B-"
+            - cell "9820110177" [ref=f1e3512]
+            - cell "•••• •••• 0089" [ref=f1e3513]
+            - cell "Active" [ref=f1e3519]
+            - cell [ref=f1e3521]:
+              - generic [ref=f1e3522]:
+                - button "View Student Master Profile" [ref=f1e3523] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3527] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3531] [cursor=pointer]
+          - row [ref=f1e3535]:
+            - 'cell "RS Rukhsar Kashif Siddiqui GR: IES-2026-090 • Female" [ref=f1e3536]':
+              - generic [ref=f1e3537]:
+                - generic [ref=f1e3538]: RS
+                - generic [ref=f1e3539]:
+                  - generic "Rukhsar Kashif Siddiqui" [ref=f1e3540]
+                  - generic [ref=f1e3541]: "GR: IES-2026-090 • Female"
+            - 'cell "7th – Div A #10" [ref=f1e3542]':
+              - generic [ref=f1e3543]: 7th – Div A
+              - generic [ref=f1e3544]: "#10"
+            - 'cell "19/5/2015 Grp: AB+" [ref=f1e3545]':
+              - generic [ref=f1e3546]: 19/5/2015
+              - text: "Grp: AB+"
+            - cell "9820110179" [ref=f1e3547]
+            - cell "•••• •••• 0090" [ref=f1e3548]
+            - cell "Active" [ref=f1e3554]
+            - cell [ref=f1e3556]:
+              - generic [ref=f1e3557]:
+                - button "View Student Master Profile" [ref=f1e3558] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3562] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3566] [cursor=pointer]
+          - row [ref=f1e3570]:
+            - 'cell "AK Altamash Bashir Khan GR: IES-2026-091 • Male" [ref=f1e3571]':
+              - generic [ref=f1e3572]:
+                - generic [ref=f1e3573]: AK
+                - generic [ref=f1e3574]:
+                  - generic "Altamash Bashir Khan" [ref=f1e3575]
+                  - generic [ref=f1e3576]: "GR: IES-2026-091 • Male"
+            - 'cell "8th – Div A #1" [ref=f1e3577]':
+              - generic [ref=f1e3578]: 8th – Div A
+              - generic [ref=f1e3579]: "#1"
+            - 'cell "20/5/2013 Grp: A+" [ref=f1e3580]':
+              - generic [ref=f1e3581]: 20/5/2013
+              - text: "Grp: A+"
+            - cell "9820110181" [ref=f1e3582]
+            - cell "•••• •••• 0091" [ref=f1e3583]
+            - cell "Active" [ref=f1e3589]
+            - cell [ref=f1e3591]:
+              - generic [ref=f1e3592]:
+                - button "View Student Master Profile" [ref=f1e3593] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3597] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3601] [cursor=pointer]
+          - row [ref=f1e3605]:
+            - 'cell "SS Sumbul Ghalib Shaikh GR: IES-2026-092 • Female" [ref=f1e3606]':
+              - generic [ref=f1e3607]:
+                - generic [ref=f1e3608]: SS
+                - generic [ref=f1e3609]:
+                  - generic "Sumbul Ghalib Shaikh" [ref=f1e3610]
+                  - generic [ref=f1e3611]: "GR: IES-2026-092 • Female"
+            - 'cell "8th – Div A #2" [ref=f1e3612]':
+              - generic [ref=f1e3613]: 8th – Div A
+              - generic [ref=f1e3614]: "#2"
+            - 'cell "16/1/2014 Grp: B+" [ref=f1e3615]':
+              - generic [ref=f1e3616]: 16/1/2014
+              - text: "Grp: B+"
+            - cell "9820110183" [ref=f1e3617]
+            - cell "•••• •••• 0092" [ref=f1e3618]
+            - cell "Active" [ref=f1e3624]
+            - cell [ref=f1e3626]:
+              - generic [ref=f1e3627]:
+                - button "View Student Master Profile" [ref=f1e3628] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3632] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3636] [cursor=pointer]
+          - row [ref=f1e3640]:
+            - 'cell "MA Mudassir Taufiq Ansari GR: IES-2026-093 • Male" [ref=f1e3641]':
+              - generic [ref=f1e3642]:
+                - generic [ref=f1e3643]: MA
+                - generic [ref=f1e3644]:
+                  - generic "Mudassir Taufiq Ansari" [ref=f1e3645]
+                  - generic [ref=f1e3646]: "GR: IES-2026-093 • Male"
+            - 'cell "8th – Div A #3" [ref=f1e3647]':
+              - generic [ref=f1e3648]: 8th – Div A
+              - generic [ref=f1e3649]: "#3"
+            - 'cell "12/9/2013 Grp: O+" [ref=f1e3650]':
+              - generic [ref=f1e3651]: 12/9/2013
+              - text: "Grp: O+"
+            - cell "9820110185" [ref=f1e3652]
+            - cell "•••• •••• 0093" [ref=f1e3653]
+            - cell "Active" [ref=f1e3659]
+            - cell [ref=f1e3661]:
+              - generic [ref=f1e3662]:
+                - button "View Student Master Profile" [ref=f1e3663] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3667] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3671] [cursor=pointer]
+          - row [ref=f1e3675]:
+            - 'cell "GP Gulafshan Mumtaz Patel GR: IES-2026-094 • Female" [ref=f1e3676]':
+              - generic [ref=f1e3677]:
+                - generic [ref=f1e3678]: GP
+                - generic [ref=f1e3679]:
+                  - generic "Gulafshan Mumtaz Patel" [ref=f1e3680]
+                  - generic [ref=f1e3681]: "GR: IES-2026-094 • Female"
+            - 'cell "8th – Div A #4" [ref=f1e3682]':
+              - generic [ref=f1e3683]: 8th – Div A
+              - generic [ref=f1e3684]: "#4"
+            - 'cell "25/3/2014 Grp: AB+" [ref=f1e3685]':
+              - generic [ref=f1e3686]: 25/3/2014
+              - text: "Grp: AB+"
+            - cell "9820110187" [ref=f1e3687]
+            - cell "•••• •••• 0094" [ref=f1e3688]
+            - cell "Active" [ref=f1e3694]
+            - cell [ref=f1e3696]:
+              - generic [ref=f1e3697]:
+                - button "View Student Master Profile" [ref=f1e3698] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3702] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3706] [cursor=pointer]
+          - row [ref=f1e3710]:
+            - 'cell "ZS Zeeshan Kamal Sayyed GR: IES-2026-095 • Male" [ref=f1e3711]':
+              - generic [ref=f1e3712]:
+                - generic [ref=f1e3713]: ZS
+                - generic [ref=f1e3714]:
+                  - generic "Zeeshan Kamal Sayyed" [ref=f1e3715]
+                  - generic [ref=f1e3716]: "GR: IES-2026-095 • Male"
+            - 'cell "8th – Div A #5" [ref=f1e3717]':
+              - generic [ref=f1e3718]: 8th – Div A
+              - generic [ref=f1e3719]: "#5"
+            - 'cell "8/12/2013 Grp: A-" [ref=f1e3720]':
+              - generic [ref=f1e3721]: 8/12/2013
+              - text: "Grp: A-"
+            - cell "9820110189" [ref=f1e3722]
+            - cell "•••• •••• 0095" [ref=f1e3723]
+            - cell "Active" [ref=f1e3729]
+            - cell [ref=f1e3731]:
+              - generic [ref=f1e3732]:
+                - button "View Student Master Profile" [ref=f1e3733] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3737] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3741] [cursor=pointer]
+          - row [ref=f1e3745]:
+            - 'cell "SM Shaista Parvez Momin GR: IES-2026-096 • Female" [ref=f1e3746]':
+              - generic [ref=f1e3747]:
+                - generic [ref=f1e3748]: SM
+                - generic [ref=f1e3749]:
+                  - generic "Shaista Parvez Momin" [ref=f1e3750]
+                  - generic [ref=f1e3751]: "GR: IES-2026-096 • Female"
+            - 'cell "8th – Div A #6" [ref=f1e3752]':
+              - generic [ref=f1e3753]: 8th – Div A
+              - generic [ref=f1e3754]: "#6"
+            - 'cell "14/4/2014 Grp: O+" [ref=f1e3755]':
+              - generic [ref=f1e3756]: 14/4/2014
+              - text: "Grp: O+"
+            - cell "9820110191" [ref=f1e3757]
+            - cell "•••• •••• 0096" [ref=f1e3758]
+            - cell "Active" [ref=f1e3764]
+            - cell [ref=f1e3766]:
+              - generic [ref=f1e3767]:
+                - button "View Student Master Profile" [ref=f1e3768] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3772] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3776] [cursor=pointer]
+          - row [ref=f1e3780]:
+            - 'cell "ST Sahil Mangesh Thakur GR: IES-2026-097 • Male" [ref=f1e3781]':
+              - generic [ref=f1e3782]:
+                - generic [ref=f1e3783]: ST
+                - generic [ref=f1e3784]:
+                  - generic "Sahil Mangesh Thakur" [ref=f1e3785]
+                  - generic [ref=f1e3786]: "GR: IES-2026-097 • Male"
+            - 'cell "8th – Div A #7" [ref=f1e3787]':
+              - generic [ref=f1e3788]: 8th – Div A
+              - generic [ref=f1e3789]: "#7"
+            - 'cell "3/8/2013 Grp: B+" [ref=f1e3790]':
+              - generic [ref=f1e3791]: 3/8/2013
+              - text: "Grp: B+"
+            - cell "9820110193" [ref=f1e3792]
+            - cell "•••• •••• 0097" [ref=f1e3793]
+            - cell "Active" [ref=f1e3799]
+            - cell [ref=f1e3801]:
+              - generic [ref=f1e3802]:
+                - button "View Student Master Profile" [ref=f1e3803] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3807] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3811] [cursor=pointer]
+          - row [ref=f1e3815]:
+            - 'cell "MQ Mehwish Naushad Qureshi GR: IES-2026-098 • Female" [ref=f1e3816]':
+              - generic [ref=f1e3817]:
+                - generic [ref=f1e3818]: MQ
+                - generic [ref=f1e3819]:
+                  - generic "Mehwish Naushad Qureshi" [ref=f1e3820]
+                  - generic [ref=f1e3821]: "GR: IES-2026-098 • Female"
+            - 'cell "8th – Div A #8" [ref=f1e3822]':
+              - generic [ref=f1e3823]: 8th – Div A
+              - generic [ref=f1e3824]: "#8"
+            - 'cell "19/2/2014 Grp: A+" [ref=f1e3825]':
+              - generic [ref=f1e3826]: 19/2/2014
+              - text: "Grp: A+"
+            - cell "9820110195" [ref=f1e3827]
+            - cell "•••• •••• 0098" [ref=f1e3828]
+            - cell "Active" [ref=f1e3834]
+            - cell [ref=f1e3836]:
+              - generic [ref=f1e3837]:
+                - button "View Student Master Profile" [ref=f1e3838] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3842] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3846] [cursor=pointer]
+          - row [ref=f1e3850]:
+            - 'cell "NC Noman Sirajuddin Choudhary GR: IES-2026-099 • Male" [ref=f1e3851]':
+              - generic [ref=f1e3852]:
+                - generic [ref=f1e3853]: NC
+                - generic [ref=f1e3854]:
+                  - generic "Noman Sirajuddin Choudhary" [ref=f1e3855]
+                  - generic [ref=f1e3856]: "GR: IES-2026-099 • Male"
+            - 'cell "8th – Div A #9" [ref=f1e3857]':
+              - generic [ref=f1e3858]: 8th – Div A
+              - generic [ref=f1e3859]: "#9"
+            - 'cell "27/11/2013 Grp: O-" [ref=f1e3860]':
+              - generic [ref=f1e3861]: 27/11/2013
+              - text: "Grp: O-"
+            - cell "9820110197" [ref=f1e3862]
+            - cell "•••• •••• 0099" [ref=f1e3863]
+            - cell "Active" [ref=f1e3869]
+            - cell [ref=f1e3871]:
+              - generic [ref=f1e3872]:
+                - button "View Student Master Profile" [ref=f1e3873] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3877] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3881] [cursor=pointer]
+          - row [ref=f1e3885]:
+            - 'cell "HS Heena Mahmood Siddiqui GR: IES-2026-100 • Female" [ref=f1e3886]':
+              - generic [ref=f1e3887]:
+                - generic [ref=f1e3888]: HS
+                - generic [ref=f1e3889]:
+                  - generic "Heena Mahmood Siddiqui" [ref=f1e3890]
+                  - generic [ref=f1e3891]: "GR: IES-2026-100 • Female"
+            - 'cell "8th – Div A #10" [ref=f1e3892]':
+              - generic [ref=f1e3893]: 8th – Div A
+              - generic [ref=f1e3894]: "#10"
+            - 'cell "10/6/2014 Grp: B+" [ref=f1e3895]':
+              - generic [ref=f1e3896]: 10/6/2014
+              - text: "Grp: B+"
+            - cell "9820110199" [ref=f1e3897]
+            - cell "•••• •••• 0100" [ref=f1e3898]
+            - cell "Active" [ref=f1e3904]
+            - cell [ref=f1e3906]:
+              - generic [ref=f1e3907]:
+                - button "View Student Master Profile" [ref=f1e3908] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3912] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3916] [cursor=pointer]
+          - row [ref=f1e3920]:
+            - 'cell "DS Danish Feroz Shaikh GR: IES-2026-101 • Male" [ref=f1e3921]':
+              - generic [ref=f1e3922]:
+                - generic [ref=f1e3923]: DS
+                - generic [ref=f1e3924]:
+                  - generic "Danish Feroz Shaikh" [ref=f1e3925]
+                  - generic [ref=f1e3926]: "GR: IES-2026-101 • Male"
+            - 'cell "9th – Div A #1" [ref=f1e3927]':
+              - generic [ref=f1e3928]: 9th – Div A
+              - generic [ref=f1e3929]: "#1"
+            - 'cell "12/4/2012 Grp: O+" [ref=f1e3930]':
+              - generic [ref=f1e3931]: 12/4/2012
+              - text: "Grp: O+"
+            - cell "9820110201" [ref=f1e3932]
+            - cell "•••• •••• 0101" [ref=f1e3933]
+            - cell "Active" [ref=f1e3939]
+            - cell [ref=f1e3941]:
+              - generic [ref=f1e3942]:
+                - button "View Student Master Profile" [ref=f1e3943] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3947] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3951] [cursor=pointer]
+          - row [ref=f1e3955]:
+            - 'cell "AK Aiman Shakeer Khan GR: IES-2026-102 • Female" [ref=f1e3956]':
+              - generic [ref=f1e3957]:
+                - generic [ref=f1e3958]: AK
+                - generic [ref=f1e3959]:
+                  - generic "Aiman Shakeer Khan" [ref=f1e3960]
+                  - generic [ref=f1e3961]: "GR: IES-2026-102 • Female"
+            - 'cell "9th – Div A #2" [ref=f1e3962]':
+              - generic [ref=f1e3963]: 9th – Div A
+              - generic [ref=f1e3964]: "#2"
+            - 'cell "5/1/2013 Grp: A+" [ref=f1e3965]':
+              - generic [ref=f1e3966]: 5/1/2013
+              - text: "Grp: A+"
+            - cell "9820110203" [ref=f1e3967]
+            - cell "•••• •••• 0102" [ref=f1e3968]
+            - cell "Active" [ref=f1e3974]
+            - cell [ref=f1e3976]:
+              - generic [ref=f1e3977]:
+                - button "View Student Master Profile" [ref=f1e3978] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e3982] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e3986] [cursor=pointer]
+          - row [ref=f1e3990]:
+            - 'cell "AA Arsalan Naveed Ansari GR: IES-2026-103 • Male" [ref=f1e3991]':
+              - generic [ref=f1e3992]:
+                - generic [ref=f1e3993]: AA
+                - generic [ref=f1e3994]:
+                  - generic "Arsalan Naveed Ansari" [ref=f1e3995]
+                  - generic [ref=f1e3996]: "GR: IES-2026-103 • Male"
+            - 'cell "9th – Div A #3" [ref=f1e3997]':
+              - generic [ref=f1e3998]: 9th – Div A
+              - generic [ref=f1e3999]: "#3"
+            - 'cell "22/8/2012 Grp: B+" [ref=f1e4000]':
+              - generic [ref=f1e4001]: 22/8/2012
+              - text: "Grp: B+"
+            - cell "9820110205" [ref=f1e4002]
+            - cell "•••• •••• 0103" [ref=f1e4003]
+            - cell "Active" [ref=f1e4009]
+            - cell [ref=f1e4011]:
+              - generic [ref=f1e4012]:
+                - button "View Student Master Profile" [ref=f1e4013] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4017] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4021] [cursor=pointer]
+          - row [ref=f1e4025]:
+            - 'cell "SP Sania Majid Patel GR: IES-2026-104 • Female" [ref=f1e4026]':
+              - generic [ref=f1e4027]:
+                - generic [ref=f1e4028]: SP
+                - generic [ref=f1e4029]:
+                  - generic "Sania Majid Patel" [ref=f1e4030]
+                  - generic [ref=f1e4031]: "GR: IES-2026-104 • Female"
+            - 'cell "9th – Div A #4" [ref=f1e4032]':
+              - generic [ref=f1e4033]: 9th – Div A
+              - generic [ref=f1e4034]: "#4"
+            - 'cell "18/3/2013 Grp: AB+" [ref=f1e4035]':
+              - generic [ref=f1e4036]: 18/3/2013
+              - text: "Grp: AB+"
+            - cell "9820110207" [ref=f1e4037]
+            - cell "•••• •••• 0104" [ref=f1e4038]
+            - cell "Active" [ref=f1e4044]
+            - cell [ref=f1e4046]:
+              - generic [ref=f1e4047]:
+                - button "View Student Master Profile" [ref=f1e4048] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4052] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4056] [cursor=pointer]
+          - row [ref=f1e4060]:
+            - 'cell "FS Faheem Tanweer Sayyed GR: IES-2026-105 • Male" [ref=f1e4061]':
+              - generic [ref=f1e4062]:
+                - generic [ref=f1e4063]: FS
+                - generic [ref=f1e4064]:
+                  - generic "Faheem Tanweer Sayyed" [ref=f1e4065]
+                  - generic [ref=f1e4066]: "GR: IES-2026-105 • Male"
+            - 'cell "9th – Div A #5" [ref=f1e4067]':
+              - generic [ref=f1e4068]: 9th – Div A
+              - generic [ref=f1e4069]: "#5"
+            - 'cell "31/10/2012 Grp: O-" [ref=f1e4070]':
+              - generic [ref=f1e4071]: 31/10/2012
+              - text: "Grp: O-"
+            - cell "9820110209" [ref=f1e4072]
+            - cell "•••• •••• 0105" [ref=f1e4073]
+            - cell "Active" [ref=f1e4079]
+            - cell [ref=f1e4081]:
+              - generic [ref=f1e4082]:
+                - button "View Student Master Profile" [ref=f1e4083] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4087] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4091] [cursor=pointer]
+          - row [ref=f1e4095]:
+            - 'cell "SM Simran Akhtar Momin GR: IES-2026-106 • Female" [ref=f1e4096]':
+              - generic [ref=f1e4097]:
+                - generic [ref=f1e4098]: SM
+                - generic [ref=f1e4099]:
+                  - generic "Simran Akhtar Momin" [ref=f1e4100]
+                  - generic [ref=f1e4101]: "GR: IES-2026-106 • Female"
+            - 'cell "9th – Div A #6" [ref=f1e4102]':
+              - generic [ref=f1e4103]: 9th – Div A
+              - generic [ref=f1e4104]: "#6"
+            - 'cell "14/5/2013 Grp: B+" [ref=f1e4105]':
+              - generic [ref=f1e4106]: 14/5/2013
+              - text: "Grp: B+"
+            - cell "9820110211" [ref=f1e4107]
+            - cell "•••• •••• 0106" [ref=f1e4108]
+            - cell "Active" [ref=f1e4114]
+            - cell [ref=f1e4116]:
+              - generic [ref=f1e4117]:
+                - button "View Student Master Profile" [ref=f1e4118] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4122] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4126] [cursor=pointer]
+          - row [ref=f1e4130]:
+            - 'cell "KG Kunal Ashok Gaikwad GR: IES-2026-107 • Male" [ref=f1e4131]':
+              - generic [ref=f1e4132]:
+                - generic [ref=f1e4133]: KG
+                - generic [ref=f1e4134]:
+                  - generic "Kunal Ashok Gaikwad" [ref=f1e4135]
+                  - generic [ref=f1e4136]: "GR: IES-2026-107 • Male"
+            - 'cell "9th – Div A #7" [ref=f1e4137]':
+              - generic [ref=f1e4138]: 9th – Div A
+              - generic [ref=f1e4139]: "#7"
+            - 'cell "19/6/2012 Grp: A+" [ref=f1e4140]':
+              - generic [ref=f1e4141]: 19/6/2012
+              - text: "Grp: A+"
+            - cell "9820110213" [ref=f1e4142]
+            - cell "•••• •••• 0107" [ref=f1e4143]
+            - cell "Active" [ref=f1e4149]
+            - cell [ref=f1e4151]:
+              - generic [ref=f1e4152]:
+                - button "View Student Master Profile" [ref=f1e4153] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4157] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4161] [cursor=pointer]
+          - row [ref=f1e4165]:
+            - 'cell "AQ Alishba Noor Qureshi GR: IES-2026-108 • Female" [ref=f1e4166]':
+              - generic [ref=f1e4167]:
+                - generic [ref=f1e4168]: AQ
+                - generic [ref=f1e4169]:
+                  - generic "Alishba Noor Qureshi" [ref=f1e4170]
+                  - generic [ref=f1e4171]: "GR: IES-2026-108 • Female"
+            - 'cell "9th – Div A #8" [ref=f1e4172]':
+              - generic [ref=f1e4173]: 9th – Div A
+              - generic [ref=f1e4174]: "#8"
+            - 'cell "27/2/2013 Grp: O+" [ref=f1e4175]':
+              - generic [ref=f1e4176]: 27/2/2013
+              - text: "Grp: O+"
+            - cell "9820110215" [ref=f1e4177]
+            - cell "•••• •••• 0108" [ref=f1e4178]
+            - cell "Active" [ref=f1e4184]
+            - cell [ref=f1e4186]:
+              - generic [ref=f1e4187]:
+                - button "View Student Master Profile" [ref=f1e4188] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4192] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4196] [cursor=pointer]
+          - row [ref=f1e4200]:
+            - 'cell "SC Salman Jaleel Choudhary GR: IES-2026-109 • Male" [ref=f1e4201]':
+              - generic [ref=f1e4202]:
+                - generic [ref=f1e4203]: SC
+                - generic [ref=f1e4204]:
+                  - generic "Salman Jaleel Choudhary" [ref=f1e4205]
+                  - generic [ref=f1e4206]: "GR: IES-2026-109 • Male"
+            - 'cell "9th – Div A #9" [ref=f1e4207]':
+              - generic [ref=f1e4208]: 9th – Div A
+              - generic [ref=f1e4209]: "#9"
+            - 'cell "15/11/2012 Grp: B-" [ref=f1e4210]':
+              - generic [ref=f1e4211]: 15/11/2012
+              - text: "Grp: B-"
+            - cell "9820110217" [ref=f1e4212]
+            - cell "•••• •••• 0109" [ref=f1e4213]
+            - cell "Active" [ref=f1e4219]
+            - cell [ref=f1e4221]:
+              - generic [ref=f1e4222]:
+                - button "View Student Master Profile" [ref=f1e4223] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4227] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4231] [cursor=pointer]
+          - row [ref=f1e4235]:
+            - 'cell "SS Shagufta Imran Siddiqui GR: IES-2026-110 • Female" [ref=f1e4236]':
+              - generic [ref=f1e4237]:
+                - generic [ref=f1e4238]: SS
+                - generic [ref=f1e4239]:
+                  - generic "Shagufta Imran Siddiqui" [ref=f1e4240]
+                  - generic [ref=f1e4241]: "GR: IES-2026-110 • Female"
+            - 'cell "9th – Div A #10" [ref=f1e4242]':
+              - generic [ref=f1e4243]: 9th – Div A
+              - generic [ref=f1e4244]: "#10"
+            - 'cell "9/4/2013 Grp: AB-" [ref=f1e4245]':
+              - generic [ref=f1e4246]: 9/4/2013
+              - text: "Grp: AB-"
+            - cell "9820110219" [ref=f1e4247]
+            - cell "•••• •••• 0110" [ref=f1e4248]
+            - cell "Active" [ref=f1e4254]
+            - cell [ref=f1e4256]:
+              - generic [ref=f1e4257]:
+                - button "View Student Master Profile" [ref=f1e4258] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4262] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4266] [cursor=pointer]
+          - row [ref=f1e4270]:
+            - 'cell "TK Tariq Jamil Khan GR: IES-2026-111 • Male" [ref=f1e4271]':
+              - generic [ref=f1e4272]:
+                - generic [ref=f1e4273]: TK
+                - generic [ref=f1e4274]:
+                  - generic "Tariq Jamil Khan" [ref=f1e4275]
+                  - generic [ref=f1e4276]: "GR: IES-2026-111 • Male"
+            - 'cell "10th – Div A #1" [ref=f1e4277]':
+              - generic [ref=f1e4278]: 10th – Div A
+              - generic [ref=f1e4279]: "#1"
+            - 'cell "24/3/2011 Grp: A+" [ref=f1e4280]':
+              - generic [ref=f1e4281]: 24/3/2011
+              - text: "Grp: A+"
+            - cell "9820110221" [ref=f1e4282]
+            - cell "•••• •••• 0111" [ref=f1e4283]
+            - cell "Active" [ref=f1e4289]
+            - cell [ref=f1e4291]:
+              - generic [ref=f1e4292]:
+                - button "View Student Master Profile" [ref=f1e4293] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4297] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4301] [cursor=pointer]
+          - row [ref=f1e4305]:
+            - 'cell "AS Afreen Babar Shaikh GR: IES-2026-112 • Female" [ref=f1e4306]':
+              - generic [ref=f1e4307]:
+                - generic [ref=f1e4308]: AS
+                - generic [ref=f1e4309]:
+                  - generic "Afreen Babar Shaikh" [ref=f1e4310]
+                  - generic [ref=f1e4311]: "GR: IES-2026-112 • Female"
+            - 'cell "10th – Div A #2" [ref=f1e4312]':
+              - generic [ref=f1e4313]: 10th – Div A
+              - generic [ref=f1e4314]: "#2"
+            - 'cell "18/1/2012 Grp: B+" [ref=f1e4315]':
+              - generic [ref=f1e4316]: 18/1/2012
+              - text: "Grp: B+"
+            - cell "9820110223" [ref=f1e4317]
+            - cell "•••• •••• 0112" [ref=f1e4318]
+            - cell "Active" [ref=f1e4324]
+            - cell [ref=f1e4326]:
+              - generic [ref=f1e4327]:
+                - button "View Student Master Profile" [ref=f1e4328] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4332] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4336] [cursor=pointer]
+          - row [ref=f1e4340]:
+            - 'cell "SA Sameer Rashid Ansari GR: IES-2026-113 • Male" [ref=f1e4341]':
+              - generic [ref=f1e4342]:
+                - generic [ref=f1e4343]: SA
+                - generic [ref=f1e4344]:
+                  - generic "Sameer Rashid Ansari" [ref=f1e4345]
+                  - generic [ref=f1e4346]: "GR: IES-2026-113 • Male"
+            - 'cell "10th – Div A #3" [ref=f1e4347]':
+              - generic [ref=f1e4348]: 10th – Div A
+              - generic [ref=f1e4349]: "#3"
+            - 'cell "7/9/2011 Grp: O+" [ref=f1e4350]':
+              - generic [ref=f1e4351]: 7/9/2011
+              - text: "Grp: O+"
+            - cell "9820110225" [ref=f1e4352]
+            - cell "•••• •••• 0113" [ref=f1e4353]
+            - cell "Active" [ref=f1e4359]
+            - cell [ref=f1e4361]:
+              - generic [ref=f1e4362]:
+                - button "View Student Master Profile" [ref=f1e4363] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4367] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4371] [cursor=pointer]
+          - row [ref=f1e4375]:
+            - 'cell "ZP Zainab Shoaib Patel GR: IES-2026-114 • Female" [ref=f1e4376]':
+              - generic [ref=f1e4377]:
+                - generic [ref=f1e4378]: ZP
+                - generic [ref=f1e4379]:
+                  - generic "Zainab Shoaib Patel" [ref=f1e4380]
+                  - generic [ref=f1e4381]: "GR: IES-2026-114 • Female"
+            - 'cell "10th – Div A #4" [ref=f1e4382]':
+              - generic [ref=f1e4383]: 10th – Div A
+              - generic [ref=f1e4384]: "#4"
+            - 'cell "14/2/2012 Grp: AB+" [ref=f1e4385]':
+              - generic [ref=f1e4386]: 14/2/2012
+              - text: "Grp: AB+"
+            - cell "9820110227" [ref=f1e4387]
+            - cell "•••• •••• 0114" [ref=f1e4388]
+            - cell "Active" [ref=f1e4394]
+            - cell [ref=f1e4396]:
+              - generic [ref=f1e4397]:
+                - button "View Student Master Profile" [ref=f1e4398] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4402] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4406] [cursor=pointer]
+          - row [ref=f1e4410]:
+            - 'cell "IS Irfan Habib Sayyed GR: IES-2026-115 • Male" [ref=f1e4411]':
+              - generic [ref=f1e4412]:
+                - generic [ref=f1e4413]: IS
+                - generic [ref=f1e4414]:
+                  - generic "Irfan Habib Sayyed" [ref=f1e4415]
+                  - generic [ref=f1e4416]: "GR: IES-2026-115 • Male"
+            - 'cell "10th – Div A #5" [ref=f1e4417]':
+              - generic [ref=f1e4418]: 10th – Div A
+              - generic [ref=f1e4419]: "#5"
+            - 'cell "29/12/2011 Grp: O-" [ref=f1e4420]':
+              - generic [ref=f1e4421]: 29/12/2011
+              - text: "Grp: O-"
+            - cell "9820110229" [ref=f1e4422]
+            - cell "•••• •••• 0115" [ref=f1e4423]
+            - cell "Active" [ref=f1e4429]
+            - cell [ref=f1e4431]:
+              - generic [ref=f1e4432]:
+                - button "View Student Master Profile" [ref=f1e4433] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4437] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4441] [cursor=pointer]
+          - row [ref=f1e4445]:
+            - 'cell "SM Shabnam Mukhtar Momin GR: IES-2026-116 • Female" [ref=f1e4446]':
+              - generic [ref=f1e4447]:
+                - generic [ref=f1e4448]: SM
+                - generic [ref=f1e4449]:
+                  - generic "Shabnam Mukhtar Momin" [ref=f1e4450]
+                  - generic [ref=f1e4451]: "GR: IES-2026-116 • Female"
+            - 'cell "10th – Div A #6" [ref=f1e4452]':
+              - generic [ref=f1e4453]: 10th – Div A
+              - generic [ref=f1e4454]: "#6"
+            - 'cell "22/4/2012 Grp: A+" [ref=f1e4455]':
+              - generic [ref=f1e4456]: 22/4/2012
+              - text: "Grp: A+"
+            - cell "9820110231" [ref=f1e4457]
+            - cell "•••• •••• 0116" [ref=f1e4458]
+            - cell "Active" [ref=f1e4464]
+            - cell [ref=f1e4466]:
+              - generic [ref=f1e4467]:
+                - button "View Student Master Profile" [ref=f1e4468] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4472] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4476] [cursor=pointer]
+          - row [ref=f1e4480]:
+            - 'cell "DP Deepak Ganesh Pawar GR: IES-2026-117 • Male" [ref=f1e4481]':
+              - generic [ref=f1e4482]:
+                - generic [ref=f1e4483]: DP
+                - generic [ref=f1e4484]:
+                  - generic "Deepak Ganesh Pawar" [ref=f1e4485]
+                  - generic [ref=f1e4486]: "GR: IES-2026-117 • Male"
+            - 'cell "10th – Div A #7" [ref=f1e4487]':
+              - generic [ref=f1e4488]: 10th – Div A
+              - generic [ref=f1e4489]: "#7"
+            - 'cell "15/7/2011 Grp: B+" [ref=f1e4490]':
+              - generic [ref=f1e4491]: 15/7/2011
+              - text: "Grp: B+"
+            - cell "9820110233" [ref=f1e4492]
+            - cell "•••• •••• 0117" [ref=f1e4493]
+            - cell "Active" [ref=f1e4499]
+            - cell [ref=f1e4501]:
+              - generic [ref=f1e4502]:
+                - button "View Student Master Profile" [ref=f1e4503] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4507] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4511] [cursor=pointer]
+          - row [ref=f1e4515]:
+            - 'cell "NQ Nahid Kalam Qureshi GR: IES-2026-118 • Female" [ref=f1e4516]':
+              - generic [ref=f1e4517]:
+                - generic [ref=f1e4518]: NQ
+                - generic [ref=f1e4519]:
+                  - generic "Nahid Kalam Qureshi" [ref=f1e4520]
+                  - generic [ref=f1e4521]: "GR: IES-2026-118 • Female"
+            - 'cell "10th – Div A #8" [ref=f1e4522]':
+              - generic [ref=f1e4523]: 10th – Div A
+              - generic [ref=f1e4524]: "#8"
+            - 'cell "30/3/2012 Grp: O+" [ref=f1e4525]':
+              - generic [ref=f1e4526]: 30/3/2012
+              - text: "Grp: O+"
+            - cell "9820110235" [ref=f1e4527]
+            - cell "•••• •••• 0118" [ref=f1e4528]
+            - cell "Active" [ref=f1e4534]
+            - cell [ref=f1e4536]:
+              - generic [ref=f1e4537]:
+                - button "View Student Master Profile" [ref=f1e4538] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4542] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4546] [cursor=pointer]
+          - row [ref=f1e4550]:
+            - 'cell "NC Nawaz Giasuddin Choudhary GR: IES-2026-119 • Male" [ref=f1e4551]':
+              - generic [ref=f1e4552]:
+                - generic [ref=f1e4553]: NC
+                - generic [ref=f1e4554]:
+                  - generic "Nawaz Giasuddin Choudhary" [ref=f1e4555]
+                  - generic [ref=f1e4556]: "GR: IES-2026-119 • Male"
+            - 'cell "10th – Div A #9" [ref=f1e4557]':
+              - generic [ref=f1e4558]: 10th – Div A
+              - generic [ref=f1e4559]: "#9"
+            - 'cell "18/10/2011 Grp: B-" [ref=f1e4560]':
+              - generic [ref=f1e4561]: 18/10/2011
+              - text: "Grp: B-"
+            - cell "9820110237" [ref=f1e4562]
+            - cell "•••• •••• 0119" [ref=f1e4563]
+            - cell "Active" [ref=f1e4569]
+            - cell [ref=f1e4571]:
+              - generic [ref=f1e4572]:
+                - button "View Student Master Profile" [ref=f1e4573] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4577] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4581] [cursor=pointer]
+          - row [ref=f1e4585]:
+            - 'cell "RS Rida Tanveer Siddiqui GR: IES-2026-120 • Female" [ref=f1e4586]':
+              - generic [ref=f1e4587]:
+                - generic [ref=f1e4588]: RS
+                - generic [ref=f1e4589]:
+                  - generic "Rida Tanveer Siddiqui" [ref=f1e4590]
+                  - generic [ref=f1e4591]: "GR: IES-2026-120 • Female"
+            - 'cell "10th – Div A #10" [ref=f1e4592]':
+              - generic [ref=f1e4593]: 10th – Div A
+              - generic [ref=f1e4594]: "#10"
+            - 'cell "11/5/2012 Grp: AB+" [ref=f1e4595]':
+              - generic [ref=f1e4596]: 11/5/2012
+              - text: "Grp: AB+"
+            - cell "9820110239" [ref=f1e4597]
+            - cell "•••• •••• 0120" [ref=f1e4598]
+            - cell "Active" [ref=f1e4604]
+            - cell [ref=f1e4606]:
+              - generic [ref=f1e4607]:
+                - button "View Student Master Profile" [ref=f1e4608] [cursor=pointer]
+                - button "Edit Student Information" [ref=f1e4612] [cursor=pointer]
+                - button "Delete Student Record" [ref=f1e4616] [cursor=pointer]

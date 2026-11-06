@@ -1,0 +1,191 @@
+- generic [ref=f1e53]:
+  - complementary [ref=f1e54]:
+    - generic [ref=f1e56]:
+      - generic [ref=f1e57]: H
+      - generic [ref=f1e58]:
+        - heading "H.M.Y. MATRU ENGLISH" [level=1] [ref=f1e59]
+        - paragraph [ref=f1e60]: admin Portal
+    - generic [ref=f1e61]:
+      - generic [ref=f1e62]: Modules (admin)
+      - button "Dashboard School overview & metrics" [ref=f1e63] [cursor=pointer]:
+        - generic [ref=f1e68]:
+          - generic [ref=f1e69]: Dashboard
+          - generic [ref=f1e70]: School overview & metrics
+      - button "Student Directory Master records & admission" [ref=f1e71] [cursor=pointer]:
+        - generic [ref=f1e77]:
+          - generic [ref=f1e78]: Student Directory
+          - generic [ref=f1e79]: Master records & admission
+      - button "Fees & Collections Ledgers, installments & receipts" [ref=f1e80] [cursor=pointer]:
+        - generic [ref=f1e84]:
+          - generic [ref=f1e85]: Fees & Collections
+          - generic [ref=f1e86]: Ledgers, installments & receipts
+      - button "Sales / Fee Register Audit log, re-print & void" [ref=f1e87] [cursor=pointer]:
+        - generic [ref=f1e91]:
+          - generic [ref=f1e92]: Sales / Fee Register
+          - generic [ref=f1e93]: Audit log, re-print & void
+      - button "Certificates Bonafide & character issuance" [ref=f1e94] [cursor=pointer]:
+        - generic [ref=f1e98]:
+          - generic [ref=f1e99]: Certificates
+          - generic [ref=f1e100]: Bonafide & character issuance
+      - button "ID Cards & Exports Direct Excel downloads" [ref=f1e101] [cursor=pointer]:
+        - generic [ref=f1e104]:
+          - generic [ref=f1e105]: ID Cards & Exports
+          - generic [ref=f1e106]: Direct Excel downloads
+      - button "Marks Entry Grid Grading & subject results" [ref=f1e107] [cursor=pointer]:
+        - generic [ref=f1e111]:
+          - generic [ref=f1e112]: Marks Entry Grid
+          - generic [ref=f1e113]: Grading & subject results
+      - button "User Management Manage ERP accounts & roles" [ref=f1e114] [cursor=pointer]:
+        - generic [ref=f1e117]:
+          - generic [ref=f1e118]: User Management
+          - generic [ref=f1e119]: Manage ERP accounts & roles
+      - button "Audit Logs Activity & login tracking" [ref=f1e120] [cursor=pointer]:
+        - generic [ref=f1e124]:
+          - generic [ref=f1e125]: Audit Logs
+          - generic [ref=f1e126]: Activity & login tracking
+    - generic [ref=f1e128]:
+      - generic [ref=f1e129]:
+        - generic [ref=f1e130]: System Administrator
+        - generic [ref=f1e131]: "Role: admin"
+      - button "Sign out" [ref=f1e132] [cursor=pointer]
+  - main [ref=f1e136]:
+    - generic [ref=f1e137]:
+      - heading "Dashboard" [level=2] [ref=f1e139]
+      - generic [ref=f1e140]:
+        - generic [ref=f1e141]:
+          - generic [ref=f1e142]: "Academic Year:"
+          - combobox [ref=f1e143] [cursor=pointer]:
+            - option "2027–2028"
+            - option "2026–2027" [selected]
+            - option "2025–2026"
+            - option "2024–2025"
+        - generic [ref=f1e145]:
+          - generic [ref=f1e146]: AD
+          - generic [ref=f1e147]:
+            - generic [ref=f1e148]: System Administrator
+            - generic [ref=f1e149]: admin
+    - generic [ref=f1e151]:
+      - generic [ref=f1e152]:
+        - generic [ref=f1e153]:
+          - generic [ref=f1e154]: Academic Session 2026-2027
+          - heading "H.M.Y. Matru English School Overview" [level=2] [ref=f1e155]
+          - paragraph [ref=f1e156]: Managing admissions, Aadhaar encrypted records, class divisions, and standardized examination grading from Jr. KG to 10th grade.
+        - generic [ref=f1e157]:
+          - button "Fees & Collections" [ref=f1e158] [cursor=pointer]
+          - button "Add Admission" [ref=f1e162] [cursor=pointer]
+          - button "Export Center" [ref=f1e164] [cursor=pointer]
+      - generic [ref=f1e168]:
+        - generic [ref=f1e171]:
+          - paragraph [ref=f1e172]: Active Enrolled Students
+          - heading "120" [level=3] [ref=f1e173]
+          - paragraph [ref=f1e174]: All standards Jr. KG – 10th
+        - generic [ref=f1e184]:
+          - paragraph [ref=f1e185]: Active Standards & Classes
+          - heading "12" [level=3] [ref=f1e186]
+          - paragraph [ref=f1e187]: Divisions A, B, C, D configured
+        - generic [ref=f1e195]:
+          - paragraph [ref=f1e196]: ID Cards Ready for Print
+          - heading "120" [level=3] [ref=f1e197]
+          - paragraph [ref=f1e198]: Formatted with photo filenames
+        - generic [ref=f1e204]:
+          - paragraph [ref=f1e205]: Aadhaar Data Compliance
+          - heading "100%" [level=3] [ref=f1e206]
+          - paragraph [ref=f1e207]: AES-256-CBC Encrypted
+      - generic [ref=f1e215]:
+        - generic [ref=f1e216]:
+          - generic [ref=f1e217]:
+            - heading "Direct Quick Export Actions" [level=3] [ref=f1e218]
+            - paragraph [ref=f1e222]: Stream structured and styled Excel (.xlsx) files directly from the backend API.
+          - generic [ref=f1e223]: ExcelJS Format
+        - generic [ref=f1e224]:
+          - generic [ref=f1e225]:
+            - generic [ref=f1e230]:
+              - heading "Export ID Cards (.xlsx)" [level=4] [ref=f1e231]
+              - paragraph [ref=f1e232]: Full student identity master data with formatted headers & photos.
+            - button "Download ID Cards Excel" [ref=f1e233] [cursor=pointer]
+          - generic [ref=f1e237]:
+            - generic [ref=f1e243]:
+              - heading "Export Exam Results (.xlsx)" [level=4] [ref=f1e244]
+              - paragraph [ref=f1e245]: Tabulated marks, percentages, grades, and pass/fail summary.
+            - button "Download Results Excel" [ref=f1e246] [cursor=pointer]
+          - generic [ref=f1e250]:
+            - generic [ref=f1e254]:
+              - heading "Register New Student" [level=4] [ref=f1e255]
+              - paragraph [ref=f1e256]: Enrolls student with automated Aadhaar AES-256 binary encryption.
+            - button "Open Student Directory" [ref=f1e257] [cursor=pointer]
+      - generic [ref=f1e260]:
+        - generic [ref=f1e261]:
+          - generic [ref=f1e262]:
+            - heading "Recently Enrolled Students" [level=3] [ref=f1e263]
+            - paragraph [ref=f1e269]: Latest admissions enrolled in academic year 2026-2027 with verified encryption tags.
+          - button "View Full Directory" [ref=f1e270] [cursor=pointer]
+        - table [ref=f1e274]:
+          - rowgroup [ref=f1e275]:
+            - row [ref=f1e276]:
+              - columnheader "Student Details" [ref=f1e277]
+              - columnheader "Standard & Div" [ref=f1e278]
+              - columnheader "Roll No" [ref=f1e279]
+              - columnheader "Contact" [ref=f1e280]
+              - columnheader "Identity Security" [ref=f1e281]
+              - columnheader "Status" [ref=f1e282]
+          - rowgroup [ref=f1e283]:
+            - row [ref=f1e284]:
+              - 'cell "RT Rida Tanveer Siddiqui GR: IES-2026-120" [ref=f1e285]':
+                - generic [ref=f1e286]:
+                  - generic [ref=f1e287]: RT
+                  - generic [ref=f1e288]:
+                    - generic "Rida Tanveer Siddiqui" [ref=f1e289]
+                    - generic [ref=f1e290]: "GR: IES-2026-120"
+              - cell "10th – Div A" [ref=f1e291]
+              - cell "#10" [ref=f1e293]
+              - cell "9820110239" [ref=f1e294]
+              - cell "Verified & Encrypted" [ref=f1e295]
+              - cell "Active" [ref=f1e300]
+            - row [ref=f1e302]:
+              - 'cell "NG Nawaz Giasuddin Choudhary GR: IES-2026-119" [ref=f1e303]':
+                - generic [ref=f1e304]:
+                  - generic [ref=f1e305]: NG
+                  - generic [ref=f1e306]:
+                    - generic "Nawaz Giasuddin Choudhary" [ref=f1e307]
+                    - generic [ref=f1e308]: "GR: IES-2026-119"
+              - cell "10th – Div A" [ref=f1e309]
+              - cell "#9" [ref=f1e311]
+              - cell "9820110237" [ref=f1e312]
+              - cell "Verified & Encrypted" [ref=f1e313]
+              - cell "Active" [ref=f1e318]
+            - row [ref=f1e320]:
+              - 'cell "NK Nahid Kalam Qureshi GR: IES-2026-118" [ref=f1e321]':
+                - generic [ref=f1e322]:
+                  - generic [ref=f1e323]: NK
+                  - generic [ref=f1e324]:
+                    - generic "Nahid Kalam Qureshi" [ref=f1e325]
+                    - generic [ref=f1e326]: "GR: IES-2026-118"
+              - cell "10th – Div A" [ref=f1e327]
+              - cell "#8" [ref=f1e329]
+              - cell "9820110235" [ref=f1e330]
+              - cell "Verified & Encrypted" [ref=f1e331]
+              - cell "Active" [ref=f1e336]
+            - row [ref=f1e338]:
+              - 'cell "DG Deepak Ganesh Pawar GR: IES-2026-117" [ref=f1e339]':
+                - generic [ref=f1e340]:
+                  - generic [ref=f1e341]: DG
+                  - generic [ref=f1e342]:
+                    - generic "Deepak Ganesh Pawar" [ref=f1e343]
+                    - generic [ref=f1e344]: "GR: IES-2026-117"
+              - cell "10th – Div A" [ref=f1e345]
+              - cell "#7" [ref=f1e347]
+              - cell "9820110233" [ref=f1e348]
+              - cell "Verified & Encrypted" [ref=f1e349]
+              - cell "Active" [ref=f1e354]
+            - row [ref=f1e356]:
+              - 'cell "SM Shabnam Mukhtar Momin GR: IES-2026-116" [ref=f1e357]':
+                - generic [ref=f1e358]:
+                  - generic [ref=f1e359]: SM
+                  - generic [ref=f1e360]:
+                    - generic "Shabnam Mukhtar Momin" [ref=f1e361]
+                    - generic [ref=f1e362]: "GR: IES-2026-116"
+              - cell "10th – Div A" [ref=f1e363]
+              - cell "#6" [ref=f1e365]
+              - cell "9820110231" [ref=f1e366]
+              - cell "Verified & Encrypted" [ref=f1e367]
+              - cell "Active" [ref=f1e372]

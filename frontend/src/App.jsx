@@ -23,15 +23,15 @@ const MarksEntry = lazy(() => import('./components/MarksEntry'));
 const FeesManagement = lazy(() => import('./components/FeesManagement'));
 const FeeCollectionsHistory = lazy(() => import('./components/FeeCollectionsHistory'));
 const CertificateHub = lazy(() => import('./components/CertificateHub'));
-const UserManagement = lazy(() => import('./components/UserManagement')); // Admin only
-const AuditLogViewer = lazy(() => import('./components/AuditLogViewer')); // Admin only
+const UserManagement = lazy(() => import('./components/UserManagement'));
+const AuditLogViewer = lazy(() => import('./components/AuditLogViewer'));
 
 const ALL_NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: Building2, desc: 'School overview & metrics', roles: ['admin', 'staff', 'accountant'] },
   { id: 'students', label: 'Student Directory', icon: Users, desc: 'Master records & admission', roles: ['admin', 'staff'] },
   { id: 'fees', label: 'Fees & Collections', icon: Wallet, desc: 'Ledgers, installments & receipts', roles: ['admin', 'accountant'] },
   { id: 'history', label: 'Sales / Fee Register', icon: Receipt, desc: 'Audit log, re-print & void', roles: ['admin', 'accountant'] },
-  { id: 'certificates', label: 'Certificates', icon: Award, desc: 'Bonafide & character issuance', roles: ['admin', 'accountant', 'staff'] }, // Added staff per latest prompt review
+  { id: 'certificates', label: 'Certificates', icon: Award, desc: 'Bonafide & character issuance', roles: ['admin', 'accountant', 'staff'] },
   { id: 'exports', label: 'ID Cards & Exports', icon: CreditCard, desc: 'Direct Excel downloads', roles: ['admin', 'staff'] },
   { id: 'marks', label: 'Marks Entry Grid', icon: GraduationCap, desc: 'Grading & subject results', roles: ['admin', 'staff'] },
   { id: 'users', label: 'User Management', icon: Shield, desc: 'Manage ERP accounts & roles', roles: ['admin'] },
@@ -59,7 +59,6 @@ export default function App() {
     return years;
   }, []);
 
-  // Check existing session on mount & enforce 8-hour expiry
   useEffect(() => {
     const token = localStorage.getItem('hmy_token');
     const storedUser = localStorage.getItem('hmy_user');
@@ -67,7 +66,6 @@ export default function App() {
 
     if (token && storedUser && expiry) {
       if (Date.now() > parseInt(expiry, 10)) {
-        // Session expired
         handleLogout();
       } else {
         setUser(JSON.parse(storedUser));
@@ -87,62 +85,57 @@ export default function App() {
     return <Login onLoginSuccess={(u) => { setUser(u); setActiveTab('dashboard'); }} />;
   }
 
-  // Filter navigation items based on logged-in user role
   const permittedNavItems = ALL_NAV_ITEMS.filter((item) => item.roles.includes(user.role));
-
   const closeDrawer = () => setMobileMenuOpen(false);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col antialiased w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col antialiased w-full max-w-full overflow-x-hidden">
       {/* Mobile top bar */}
-      <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+      <div className="lg:hidden bg-white border-b border-[#E2E8F0] px-4 py-3 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#044D3A] text-white flex items-center justify-center font-black text-sm">
+          <div className="w-8 h-8 rounded-xl bg-[#044D3A] text-white flex items-center justify-center font-semibold text-sm">
             H
           </div>
           <div>
-            <h1 className="text-xs font-bold text-slate-800 leading-tight">H.M.Y. Matru English</h1>
-            <p className="text-[10px] text-slate-400 capitalize">{user.role} Portal</p>
+            <h1 className="text-xs font-semibold text-[#0F172A] leading-tight">H.M.Y. Matru English</h1>
+            <p className="text-[10px] text-[#475569]">{user.role} Portal</p>
           </div>
         </div>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+          className="p-2 rounded-lg bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition-colors"
         >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
         </button>
       </div>
 
       <div className="flex-1 flex w-full">
         {/* Sidebar */}
         <aside
-          className={`fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200/90 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-            }`}
+          className={`fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-[#E2E8F0] flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${mobileMenuOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full'}`}
         >
           {/* Logo header */}
-          <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#044D3A] text-white flex items-center justify-center font-black text-lg shadow-md">
+              <div className="w-8 h-8 rounded-xl bg-[#044D3A] text-white flex items-center justify-center font-semibold text-sm shadow-sm">
                 H
               </div>
               <div>
-                <h1 className="text-xs font-bold tracking-tight text-slate-800">H.M.Y. MATRU ENGLISH</h1>
-                <p className="text-[10px] font-semibold text-[#044D3A] uppercase tracking-wider mt-0.5">
-                  {user.role} Portal
-                </p>
+                <h1 className="text-xs font-semibold text-[#0F172A] tracking-tight">H.M.Y. MATRU ENGLISH</h1>
+                <p className="text-[10px] text-[#044D3A] font-medium mt-0.5">{user.role} Portal</p>
               </div>
             </div>
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden text-slate-400 hover:text-slate-600 p-1"
+              className="lg:hidden text-[#475569] hover:text-[#0F172A] p-1"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Navigation Links */}
-          <div className="flex-1 overflow-y-auto px-4 py-6 space-y-1.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">
+          <div className="flex-1 overflow-y-auto px-4 py-5 space-y-1">
+            <div className="text-[10px] font-medium text-[#94A3B8] px-3 mb-3 uppercase tracking-tight">
               Modules ({user.role})
             </div>
             {permittedNavItems.map((item) => {
@@ -155,15 +148,15 @@ export default function App() {
                     setActiveTab(item.id);
                     closeDrawer();
                   }}
-                  className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-left transition-all duration-200 cursor-pointer ${isActive
-                      ? 'bg-[#044D3A] text-white shadow-md shadow-[#044D3A]/20 font-bold'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold'
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${isActive
+                      ? 'bg-[#044D3A]/10 text-[#044D3A] font-medium'
+                      : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] font-medium'
                     }`}
                 >
-                  <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#044D3A]' : 'text-[#94A3B8]'}`} />
                   <div>
-                    <div className="text-xs">{item.label}</div>
-                    <div className={`text-[10px] mt-0.5 line-clamp-1 ${isActive ? 'text-emerald-100' : 'text-slate-400'}`}>
+                    <div className="text-xs font-medium">{item.label}</div>
+                    <div className="text-[10px] mt-0.5 line-clamp-1 ${isActive ? 'text-[#044D3A]' : 'text-[#94A3B8]'}">
                       {item.desc}
                     </div>
                   </div>
@@ -173,16 +166,16 @@ export default function App() {
           </div>
 
           {/* User profile & Logout footer */}
-          <div className="p-4 border-t border-slate-100 bg-slate-50/50">
+          <div className="p-4 border-t border-[#E2E8F0] bg-[#F8FAFC]/50">
             <div className="flex items-center justify-between mb-3 px-2">
               <div>
-                <div className="text-xs font-bold text-slate-800">{user.full_name}</div>
-                <div className="text-[10px] text-slate-400 font-medium capitalize">Role: {user.role}</div>
+                <div className="text-xs font-medium text-[#0F172A]">{user.full_name}</div>
+                <div className="text-[10px] text-[#475569] font-medium">Role: {user.role}</div>
               </div>
               <button
                 onClick={handleLogout}
                 title="Sign out"
-                className="p-2 rounded-xl bg-white border border-slate-200 text-red-600 hover:bg-red-50 transition cursor-pointer shadow-xs"
+                className="p-2 rounded-lg border border-[#E2E8F0] text-[#044D3A] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -193,20 +186,20 @@ export default function App() {
         {/* Main Content Area */}
         <main className="flex-1 min-w-0 flex flex-col bg-[#F8FAFC]">
           {/* Top header bar */}
-          <header className="hidden lg:flex bg-white border-b border-slate-200/90 h-18 px-8 items-center justify-between sticky top-0 z-20 shadow-xs">
+          <header className="hidden lg:flex bg-white border-b border-[#E2E8F0]/90 h-16 px-6 items-center justify-between sticky top-0 z-20">
             <div className="flex items-center gap-4">
-              <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+              <h2 className="text-xs font-semibold text-[#0F172A] uppercase tracking-tight">
                 {permittedNavItems.find((i) => i.id === activeTab)?.label || 'Dashboard'}
               </h2>
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 bg-[#F1F5F9] border border-[#E2E8F0] px-3 py-1.5 rounded-lg text-[10px] font-medium text-[#475569]">
                 <span>Academic Year:</span>
                 <select
                   value={academicYear}
                   onChange={(e) => setAcademicYear(e.target.value)}
-                  className="bg-transparent text-[#044D3A] focus:outline-none cursor-pointer"
+                  className="bg-transparent text-[#044D3A] focus:outline-none cursor-pointer font-medium"
                 >
                   {academicYearOptions.map((yr) => (
                     <option key={yr} value={yr}>
@@ -216,27 +209,27 @@ export default function App() {
                 </select>
               </div>
 
-              <div className="h-6 w-[1px] bg-slate-200" />
+              <div className="h-5 w-[1px] bg-[#E2E8F0]" />
 
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#044D3A]/10 text-[#044D3A] font-bold text-xs flex items-center justify-center uppercase">
-                  {user.username.slice(0, 2)}
+                <div className="w-8 h-8 rounded-lg bg-[#044D3A]/10 text-[#044D3A] font-medium text-[10px] flex items-center justify-center">
+                  {user.username.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="text-left">
-                  <div className="text-xs font-bold text-slate-800">{user.full_name}</div>
-                  <div className="text-[10px] text-slate-400 capitalize">{user.role}</div>
+                  <div className="text-xs font-medium text-[#0F172A]">{user.full_name}</div>
+                  <div className="text-[10px] text-[#475569]">{user.role}</div>
                 </div>
               </div>
             </div>
           </header>
 
           {/* Active Tab View */}
-          <div className="p-4 sm:p-8 max-w-7xl w-full mx-auto flex-1">
+          <div className="p-4 sm:p-6 max-w-7xl w-full mx-auto flex-1">
             <Suspense
               fallback={
-                <div className="py-24 text-center">
-                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#044D3A]" />
-                  <span className="text-xs text-slate-400 mt-2 block font-medium">Loading module...</span>
+                <div className="py-20 text-center">
+                  <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#044D3A]" />
+                  <span className="text-[10px] text-[#475569] mt-2 block font-medium">Loading module...</span>
                 </div>
               }
             >

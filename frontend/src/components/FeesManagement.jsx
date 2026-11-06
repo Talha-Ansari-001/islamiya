@@ -17,8 +17,7 @@ import {
   Table,
   Building2,
   ChevronDown,
-  Sparkles,
-  ArrowUpDown,
+  ArrowRight,
   Tag,
   FileSpreadsheet,
   Plus,
@@ -41,15 +40,12 @@ const STANDARDS = [
 const DIVISIONS = ['Division A', 'Division B', 'Division C', 'Division D'];
 
 export default function FeesManagement({ academicYear = '2026-2027' }) {
-  // Navigation tab: 'ledgers' | 'matrix'
   const [activeTab, setActiveTab] = useState('ledgers');
 
-  // Filters
   const [std, setStd] = useState('1st');
   const [divName, setDivName] = useState('Division A');
   const [search, setSearch] = useState('');
 
-  // Ledgers State
   const [students, setStudents] = useState([]);
   const [loadingLedgers, setLoadingLedgers] = useState(false);
   const [ledgerError, setLedgerError] = useState('');
@@ -58,11 +54,9 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
   const [collectFeeInitialStudent, setCollectFeeInitialStudent] = useState(null);
   const [successBanner, setSuccessBanner] = useState(null);
 
-  // Structures Matrix State
   const [structures, setStructures] = useState([]);
   const [loadingStructures, setLoadingStructures] = useState(false);
 
-  // ── Fetch Student Fee Ledgers ─────────────────────────────────────────────
   const fetchLedgers = useCallback(async () => {
     setLoadingLedgers(true);
     setLedgerError('');
@@ -81,7 +75,6 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
     }
   }, [std, divName, academicYear]);
 
-  // ── Fetch Class Fee Structures ────────────────────────────────────────────
   const fetchStructures = useCallback(async () => {
     setLoadingStructures(true);
     try {
@@ -102,7 +95,6 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
     fetchStructures();
   }, [fetchStructures]);
 
-  // Find structure matching current selected standard for modal fallback
   const currentClassStructure = useMemo(() => {
     return (
       structures.find((s) => s.std === std) ||
@@ -111,7 +103,6 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
     );
   }, [structures, std, selectedStudentForEdit]);
 
-  // Filter students by search term
   const filteredStudents = useMemo(() => {
     if (!search.trim()) return students;
     const q = search.toLowerCase().trim();
@@ -122,7 +113,6 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
     );
   }, [students, search]);
 
-  // Aggregate statistics for the current class division
   const stats = useMemo(() => {
     const count = students.length;
     const totalExpected = students.reduce((sum, s) => sum + (parseFloat(s.net_payable) || 0), 0);
@@ -144,33 +134,30 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
     };
   }, [students]);
 
-  // ── Matrix Row Edit Handlers ──────────────────────────────────────────────
-
   return (
-    <div className="space-y-6 animate-in fade-in duration-150">
-      {/* ── Top Page Header & Tabs ────────────────────────────────────────── */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs">
+    <div className="space-y-6">
+      {/* Top Page Header & Tabs */}
+      <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#044D3A] to-[#06634b] text-white flex items-center justify-center shadow-md shadow-[#044D3A]/20 shrink-0">
-              <Wallet className="w-6 h-6 text-white" />
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-[#044D3A] text-white flex items-center justify-center shadow-sm shrink-0">
+              <Wallet className="w-5 h-5 text-white" />
             </div>
             <div>
-              <div className="flex items-center gap-2.5">
-                <h2 className="text-xl font-bold tracking-tight text-slate-800">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-semibold text-[#0F172A] tracking-tight">
                   Fees & Collections Management
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF8F4] text-[#044D3A] border border-[#044D3A]/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20">
                   {academicYear}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">
+              <p className="text-[10px] text-[#475569] font-medium mt-0.5">
                 Track installment receipts, student balances, concessions, and class matrix schedules
               </p>
             </div>
           </div>
 
-          {/* Actions: Prominent + Collect Fee Button & Tab Switcher */}
           <div className="flex flex-wrap items-center gap-3 shrink-0 self-start lg:self-auto">
             <button
               type="button"
@@ -178,35 +165,34 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
                 setCollectFeeInitialStudent(null);
                 setIsCollectFeeModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#044D3A] to-[#06634b] hover:from-[#033c2d] hover:to-[#044D3A] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#044D3A]/25 hover:shadow-lg transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg bg-[#044D3A] hover:bg-[#033c2d] text-white text-xs sm:text-sm font-medium shadow-sm transition-colors cursor-pointer"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <Plus className="w-3 h-3" />
               <span>Collect Fee</span>
             </button>
 
-            {/* Tab Switcher */}
-            <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <div className="flex items-center bg-[#F1F5F9] p-1 rounded-lg border border-[#E2E8F0]">
               <button
                 onClick={() => setActiveTab('ledgers')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-[10px] font-medium transition-colors cursor-pointer ${
                   activeTab === 'ledgers'
-                    ? 'bg-white text-[#044D3A] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#044D3A] shadow-sm'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                <Users className="w-4 h-4" />
+                <Users className="w-3 h-3" />
                 <span className="hidden xs:inline sm:inline">Student Fee Ledgers</span>
                 <span className="xs:hidden sm:hidden">Ledgers</span>
               </button>
               <button
                 onClick={() => setActiveTab('matrix')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-[10px] font-medium transition-colors cursor-pointer ${
                   activeTab === 'matrix'
-                    ? 'bg-white text-[#044D3A] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#044D3A] shadow-sm'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                <Table className="w-4 h-4" />
+                <Table className="w-3 h-3" />
                 <span className="hidden xs:inline sm:inline">Class Default Matrix</span>
                 <span className="xs:hidden sm:hidden">Matrix</span>
               </button>
@@ -214,169 +200,148 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
           </div>
         </div>
 
-        {/* Filter Controls (Standard, Division, Search) */}
-        <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            {/* Standard Selector */}
-            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 shadow-2xs">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-1.5 shadow-sm">
+              <span className="text-[10px] font-medium text-[#475569] uppercase tracking-tight">
                 Standard:
               </span>
               <div className="relative">
                 <select
                   value={std}
                   onChange={(e) => setStd(e.target.value)}
-                  className="bg-transparent text-xs font-bold text-slate-800 pr-5 pl-1 py-0.5 focus:outline-none cursor-pointer appearance-none"
+                  className="bg-transparent text-[10px] font-medium text-[#0F172A] pr-5 pl-1 py-0.5 focus:outline-none cursor-pointer appearance-none"
                 >
                   {STANDARDS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
+                    <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3 h-3 text-[#475569] absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
-            {/* Division Selector */}
-            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 shadow-2xs">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-1.5 shadow-sm">
+              <span className="text-[10px] font-medium text-[#475569] uppercase tracking-tight">
                 Division:
               </span>
               <div className="relative">
                 <select
                   value={divName}
                   onChange={(e) => setDivName(e.target.value)}
-                  className="bg-transparent text-xs font-bold text-slate-800 pr-5 pl-1 py-0.5 focus:outline-none cursor-pointer appearance-none"
+                  className="bg-transparent text-[10px] font-medium text-[#0F172A] pr-5 pl-1 py-0.5 focus:outline-none cursor-pointer appearance-none"
                 >
                   {DIVISIONS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
+                    <option key={d} value={d}>{d}</option>
                   ))}
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3 h-3 text-[#475569] absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
-            {/* Refresh Button */}
             <button
               onClick={() => {
                 fetchLedgers();
                 fetchStructures();
               }}
-              className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition shadow-2xs cursor-pointer"
+              className="p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A] transition-colors shadow-sm cursor-pointer"
               title="Refresh ledger data"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3 h-3" />
             </button>
           </div>
 
-          {/* Student Search */}
           {activeTab === 'ledgers' && (
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3 h-3 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by student or GR No..."
-                className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A]"
+                className="w-full pl-8 pr-3 py-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-[10px] font-medium text-[#0F172A] placeholder-[#475569] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A]"
               />
             </div>
           )}
         </div>
       </div>
 
-      {/* ── Summary Metrics Bar ───────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Net Expected */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all duration-200">
+      {/* Summary Metrics Bar */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Net Class Dues
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shadow-xs">
+            <span className="text-[10px] font-medium text-[#475569] uppercase tracking-tight">Net Class Dues</span>
+            <div className="w-8 h-8 rounded-lg bg-[#F1F5F9] text-[#475569] flex items-center justify-center shadow-sm">
               <CreditCard className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2 text-xl font-extrabold text-slate-900">
+          <div className="mt-2 text-lg font-semibold text-[#0F172A]">
             ₹{stats.totalExpected.toLocaleString('en-IN')}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">
+          <p className="text-[10px] text-[#475569] mt-1">
             Expected from {stats.count} students (after ₹{stats.totalConcession.toLocaleString('en-IN')} concessions)
           </p>
         </div>
 
-        {/* Collected to Date */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all duration-200">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Total Collected
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shadow-xs">
+            <span className="text-[10px] font-medium text-[#475569] uppercase tracking-tight">Total Collected</span>
+            <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#044D3A] flex items-center justify-center shadow-sm">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2 text-xl font-extrabold text-emerald-700">
+          <div className="mt-2 text-lg font-semibold text-[#044D3A]">
             ₹{stats.totalCollected.toLocaleString('en-IN')}
           </div>
-          <div className="flex items-center gap-1 text-[11px] text-emerald-700 font-semibold mt-1">
-            <TrendingUp className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-1 text-[10px] text-[#044D3A] font-medium mt-1">
+            <TrendingUp className="w-3 h-3" />
             <span>{stats.collectionRate}% Collection Rate</span>
           </div>
         </div>
 
-        {/* Balance Outstanding */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all duration-200">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Balance Outstanding
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-red-50 text-red-700 flex items-center justify-center shadow-xs">
+            <span className="text-[10px] font-medium text-[#475569] uppercase tracking-tight">Balance Outstanding</span>
+            <div className="w-8 h-8 rounded-lg bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shadow-sm">
               <AlertCircle className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2 text-xl font-extrabold text-red-600">
+          <div className="mt-2 text-lg font-semibold text-[#B91C1C]">
             ₹{stats.totalBalance.toLocaleString('en-IN')}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">
+          <p className="text-[10px] text-[#475569] mt-1">
             Total pending dues for {std} • {divName}
           </p>
         </div>
 
-        {/* Fully Paid Students */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all duration-200">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Clearance Status
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-[#EAF8F4] text-[#044D3A] flex items-center justify-center shadow-xs">
+            <span className="text-[10px] font-medium text-[#475569] uppercase tracking-tight">Clearance Status</span>
+            <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#044D3A] flex items-center justify-center shadow-sm">
               <Users className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2 text-xl font-extrabold text-slate-900">
+          <div className="mt-2 text-lg font-semibold text-[#0F172A]">
             {stats.fullyPaidCount} / {stats.count}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">
+          <p className="text-[10px] text-[#475569] mt-1">
             Students with zero outstanding balance
           </p>
         </div>
       </div>
 
-      {/* ── TAB 1: STUDENT FEE LEDGERS ─────────────────────────────────────── */}
+      {/* TAB 1: Student Fee Ledgers */}
       {activeTab === 'ledgers' && (
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg shadow-sm overflow-hidden">
           {successBanner && (
-            <div className="p-4 bg-emerald-50 border-b border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between gap-2 animate-in fade-in">
+            <div className="p-4 bg-[#ECFDF5] border-b border-[#044D3A]/20 text-[#044D3A] text-[10px] font-medium flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-3 h-3 text-[#044D3A]" />
                 <span>{successBanner}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setSuccessBanner(null)}
-                className="text-emerald-700 hover:text-emerald-950 font-bold cursor-pointer"
+                className="text-[#044D3A] hover:text-[#033c2d] font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -384,42 +349,42 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
           )}
 
           {ledgerError && (
-            <div className="p-4 bg-red-50 border-b border-red-200 text-red-700 text-xs font-medium flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="p-4 bg-[#FEF2F2] border-b border-[#FECACA] text-[#B91C1C] text-[10px] font-medium flex items-center gap-2">
+              <AlertCircle className="w-3 h-3 shrink-0" />
               <span>{ledgerError}</span>
             </div>
           )}
 
           {loadingLedgers ? (
-            <div className="py-20 flex flex-col items-center justify-center text-slate-500 gap-3">
-              <Loader2 className="w-8 h-8 animate-spin text-[#044D3A]" />
-              <p className="text-sm font-semibold">Loading student fee records...</p>
+            <div className="py-16 flex flex-col items-center justify-center text-[#475569] gap-3">
+              <Loader2 className="w-6 h-6 animate-spin text-[#044D3A]" />
+              <p className="text-[10px] font-semibold">Loading student fee records...</p>
             </div>
           ) : filteredStudents.length === 0 ? (
-            <div className="py-16 text-center text-slate-500">
-              <Users className="w-10 h-10 mx-auto text-slate-300 mb-2" />
-              <p className="text-sm font-semibold">No students found for this class and division.</p>
-              <p className="text-xs text-slate-400 mt-1">
+            <div className="py-12 text-center text-[#475569]">
+              <Users className="w-6 h-6 mx-auto text-[#94A3B8] mb-2" />
+              <p className="text-sm font-medium">No students found for this class and division.</p>
+              <p className="text-[10px] text-[#475569] mt-1">
                 Try selecting another Standard or Division in the filter above.
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm m-4 sm:m-6 mt-0">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] shadow-sm m-3 sm:m-5 mt-0">
+              <table className="w-full text-left text-[10px] border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    <th className="py-3.5 px-4">GR No</th>
-                    <th className="py-3.5 px-4">Student Name</th>
-                    <th className="py-3.5 px-4">Class</th>
-                    <th className="py-3.5 px-4 text-right">Total Fee</th>
-                    <th className="py-3.5 px-4 text-right">Concession</th>
-                    <th className="py-3.5 px-4 text-right">Net Payable</th>
-                    <th className="py-3.5 px-4 text-right">Paid Amount</th>
-                    <th className="py-3.5 px-4 text-center">Balance Due</th>
-                    <th className="py-3.5 px-4 text-center">Action</th>
+                  <tr className="bg-[#F8FAFC]/50 text-[#475569] font-medium border-b border-[#E2E8F0] text-[10px] uppercase tracking-tight">
+                    <th className="py-3 px-4">GR No</th>
+                    <th className="py-3 px-4">Student Name</th>
+                    <th className="py-3 px-4">Class</th>
+                    <th className="py-3 px-4 text-right">Total Fee</th>
+                    <th className="py-3 px-4 text-right">Concession</th>
+                    <th className="py-3 px-4 text-right">Net Payable</th>
+                    <th className="py-3 px-4 text-right">Paid Amount</th>
+                    <th className="py-3 px-4 text-center">Balance Due</th>
+                    <th className="py-3 px-4 text-center">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-medium">
+                <tbody className="divide-y divide-[#E2E8F0] font-medium">
                   {filteredStudents.map((st) => {
                     const balance = parseFloat(st.balance_amount) || 0;
                     const paid = parseFloat(st.paid_amount) || 0;
@@ -428,83 +393,65 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
                     const total = parseFloat(st.total_fee) || 0;
 
                     return (
-                      <tr
-                        key={st.student_id}
-                        className="hover:bg-slate-50/70 transition-colors"
-                      >
-                        {/* GR No */}
-                        <td className="py-3.5 px-4 font-mono font-bold text-slate-700 whitespace-nowrap">
+                      <tr key={st.student_id} className="hover:bg-[#F8FAFC]/50 transition-colors">
+                        <td className="py-3 px-4 font-mono font-medium text-[#475569] whitespace-nowrap">
                           {st.gr_no}
                         </td>
 
-                        {/* Student Name */}
-                        <td className="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">
+                        <td className="py-3 px-4 font-medium text-[#0F172A] whitespace-nowrap">
                           <div className="flex items-center gap-2">
                             <span className="truncate max-w-[150px] sm:max-w-xs block" title={st.name}>{st.name}</span>
                             {st.remarks && (
-                              <span
-                                className="inline-block w-2 h-2 rounded-full bg-amber-500 shrink-0"
-                                title={`Remarks: ${st.remarks}`}
-                              />
+                              <span className="inline-block w-2 h-2 rounded-full bg-[#F59E0B] shrink-0" title={`Remarks: ${st.remarks}`} />
                             )}
                           </div>
                         </td>
 
-                        {/* Standard & Division */}
-                        <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">
-                          <span className="font-semibold text-slate-700">{st.std}</span>
-                          <span className="text-slate-400 mx-1">•</span>
-                          <span className="text-slate-500">{st.div_name}</span>
+                        <td className="py-3 px-4 text-[#475569] whitespace-nowrap">
+                          <span className="font-medium text-[#0F172A]">{st.std}</span>
+                          <span className="text-[#94A3B8] mx-1">•</span>
+                          <span className="text-[#475569]">{st.div_name}</span>
                         </td>
 
-                        {/* Total Fee */}
-                        <td className="py-3.5 px-4 text-right font-medium text-slate-600 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-medium text-[#475569] whitespace-nowrap">
                           ₹{total.toLocaleString('en-IN')}
                         </td>
 
-                        {/* Compensation / Concession */}
-                        <td className="py-3.5 px-4 text-right font-medium whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-medium whitespace-nowrap">
                           {comp > 0 ? (
-                            <span className="text-amber-700 font-semibold">
-                              - ₹{comp.toLocaleString('en-IN')}
-                            </span>
+                            <span className="text-[#92400e] font-semibold">- ₹{comp.toLocaleString('en-IN')}</span>
                           ) : (
-                            <span className="text-slate-400">-</span>
+                            <span className="text-[#94A3B8]">-</span>
                           )}
                         </td>
 
-                        {/* Net Payable */}
-                        <td className="py-3.5 px-4 text-right font-bold text-slate-800 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-bold text-[#0F172A] whitespace-nowrap">
                           ₹{net.toLocaleString('en-IN')}
                         </td>
 
-                        {/* Paid Amount */}
-                        <td className="py-3.5 px-4 text-right font-bold text-emerald-700 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-bold text-[#044D3A] whitespace-nowrap">
                           ₹{paid.toLocaleString('en-IN')}
                         </td>
 
-                        {/* Balance Amount with Highlight Badges */}
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td className="py-3 px-4 text-center whitespace-nowrap">
                           {balance === 0 ? (
-                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/30">
+                              <CheckCircle2 className="w-2.5 h-2.5 text-[#044D3A]" />
                               Paid
                             </span>
                           ) : balance > 0 ? (
-                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-800 border border-red-300 shadow-2xs">
-                              <AlertCircle className="w-3.5 h-3.5 text-red-600" />
+                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold bg-[#FEF2F2] text-[#B91C1C] border border-[#B91C1C]/30 shadow-sm">
+                              <AlertCircle className="w-2.5 h-2.5 text-[#B91C1C]" />
                               ₹{balance.toLocaleString('en-IN')} Due
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-300">
-                              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold bg-[#F1F5F9] text-[#475569] border border-[#475569]/30">
                               ₹{Math.abs(balance).toLocaleString('en-IN')} Adv.
                             </span>
                           )}
                         </td>
 
-                        {/* Action: Collect Fee & Edit */}
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td className="py-3 px-4 text-center whitespace-nowrap">
                           <div className="flex items-center justify-center gap-1.5">
                             <button
                               type="button"
@@ -512,19 +459,19 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
                                 setCollectFeeInitialStudent(st);
                                 setIsCollectFeeModalOpen(true);
                               }}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#044D3A] bg-[#EAF8F4] hover:bg-[#d6f2ea] border border-[#044D3A]/20 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-all duration-200 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold text-[#044D3A] bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#044D3A]/20 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-colors cursor-pointer"
                               title="Collect fee payment"
                             >
-                              <Receipt className="w-3.5 h-3.5" />
+                              <Receipt className="w-2.5 h-2.5" />
                               Collect Fee
                             </button>
                             <button
                               type="button"
                               onClick={() => setSelectedStudentForEdit(st)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-slate-400 transition-all duration-200 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-medium text-[#0F172A] hover:text-[#044D3A] bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#E2E8F0] hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#94A3B8]/20 transition-colors cursor-pointer"
                               title="Edit installments & concession"
                             >
-                              <Edit className="w-3 h-3" />
+                              <Edit className="w-2 h-2" />
                               Edit
                             </button>
                           </div>
@@ -539,7 +486,7 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
         </div>
       )}
 
-      {/* ── TAB 2: CLASS DEFAULT INSTALLMENT MATRIX ─────────────────────────── */}
+      {/* TAB 2: Class Default Installment Matrix */}
       {activeTab === 'matrix' && (
         <FeeMatrix
           structures={structures}
@@ -551,7 +498,7 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
         />
       )}
 
-      {/* ── EDIT / COLLECT STUDENT FEE MODAL ──────────────────────────────── */}
+      {/* Edit / Collect Student Fee Modal */}
       {selectedStudentForEdit && (
         <EditStudentFeeModal
           student={selectedStudentForEdit}
@@ -564,7 +511,7 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
         />
       )}
 
-      {/* ── COLLECT FEE / ADD PAYMENT MODAL ────────────────────────────────── */}
+      {/* Collect Fee / Add Payment Modal */}
       {isCollectFeeModalOpen && (
         <CollectFeeModal
           isOpen={isCollectFeeModalOpen}
@@ -577,7 +524,7 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
             fetchStructures();
             if (receipt) {
               setSuccessBanner(
-                `Payment of ₹${(parseFloat(receipt.amount_paid) || 0).toLocaleString('en-IN')} recorded successfully for ${receipt.full_name} (Receipt: ${receipt.receipt_no})`
+                `Payment of ₹${(parseFloat(receipt.amount_paid) || 0).toLocaleString('en-IN')} recorded for ${receipt.full_name} (Receipt: ${receipt.receipt_no})`
               );
               setTimeout(() => setSuccessBanner(null), 6000);
             }

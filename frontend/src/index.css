@@ -4,8 +4,11 @@
   --breakpoint-xs: 475px;
   --color-brand-primary: #044D3A;
   --color-brand-hover: #033c2d;
-  --color-brand-accent: #EAF8F4;
   --color-brand-surface: #F8FAFC;
+  --color-neutral-900: #0F172A;
+  --color-neutral-600: #475569;
+  --color-neutral-400: #94A3B8;
+  --color-border: #E2E8F0;
 }
 
 /* Prevent horizontal body scroll globally on all viewports */
@@ -15,7 +18,7 @@ body,
   max-width: 100%;
   overflow-x: hidden;
   background-color: #F8FAFC;
-  color: #1E293B;
+  color: #0F172A;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
@@ -45,12 +48,10 @@ body,
 
 /* Global Print Styles */
 @media print {
-  /* Hide all background content and overlays by default */
   body > * {
     display: none !important;
   }
 
-  /* Force display of the printable receipt container */
   #fee-receipt-slip,
   #printable-receipt-modal {
     display: block !important;
@@ -66,13 +67,11 @@ body,
     border: none !important;
   }
 
-  /* Ensure child elements inside the receipt are fully visible */
   #fee-receipt-slip *,
   #printable-receipt-modal * {
     visibility: visible !important;
   }
 
-  /* Ensure no-print class strictly hides controls during print */
   .no-print,
   .no-print * {
     display: none !important;

@@ -12,7 +12,6 @@ const api = axios.create({
   timeout: 15000,
   withCredentials: true,
 });
-
 // ── Auth ────────────────────────────────────────────────────────────────────
 export const logout = () => api.post('/auth/logout').then(r => r.data);
 

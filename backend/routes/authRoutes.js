@@ -85,8 +85,8 @@ router.post('/login', loginLimiter, async (req, res, next) => {
     // Set JWT in HttpOnly, Secure, SameSite=Strict cookie instead of raw JSON (C-02)
     res.cookie('hmy_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      secure: true,
+      sameSite: 'none',
       maxAge: 8 * 60 * 60 * 1000,
       path: '/',
     });
@@ -159,7 +159,7 @@ router.get('/audit-logs', authenticateToken, requireRole('admin'), async (req, r
 router.post('/logout', authenticateToken, async (req, res, next) => {
   try {
     await logAudit({ userId: req.user?.user_id, username: req.user?.username, actionType: 'LOGOUT', req });
-    res.clearCookie('hmy_token', { path: '/', httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' });
+    res.clearCookie('hmy_token', { path: '/', httpOnly: true, secure: true, sameSite: 'none' });
     res.json({ success: true, message: 'Logged out successfully' });
   } catch (err) {
     next(err);

@@ -5,13 +5,21 @@ import crypto from 'crypto';
 // Aadhaar Encryption Helper
 // ---------------------------------------------------------------------------
 const ALGO = 'aes-256-cbc';
+function getEncryptionKey() {
+  const key = process.env.ENCRYPTION_KEY;
+  if (!key || typeof key !== 'string' || key.trim().length < 32) {
+    console.error('FATAL: ENCRYPTION_KEY environment variable is missing or shorter than 32 characters.');
+    process.exit(1);
+  }
+  if (key.trim().length > 32) {
+    console.warn('WARN: ENCRYPTION_KEY is longer than 32 characters; only the first 32 characters are used.');
+  }
+  return Buffer.from(key.trim().slice(0, 32));
+}
+
 function encryptAadhaar(plainText) {
   if (!plainText) return null;
-  const key = Buffer.from(
-    (process.env.ENCRYPTION_KEY || 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6')
-      .padEnd(32, '0')
-      .slice(0, 32)
-  );
+  const key = getEncryptionKey();
   const iv = crypto.randomBytes(16);
   const cipher = crypto.createCipheriv(ALGO, key, iv);
   return Buffer.concat([

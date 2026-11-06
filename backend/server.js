@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import studentRoutes     from './routes/studentRoutes.js';
@@ -20,18 +22,30 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
 
 // ── Middleware ──────────────────────────────────────────────────────────────
-app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+// Security headers (I-06): helmet with restrictive CSP
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+      imgSrc: ["'self'", "data:", "blob:"],
+      connectSrc: ["'self'", process.env.CORS_ORIGIN || 'http://localhost:5173'],
+    },
+  },
+  crossOriginEmbedderPolicy: false, // needed for inline styles/assets
+}));
 
-// Serve uploaded student photos as static files
-app.use(
-  '/uploads',
-  express.static(path.join(__dirname, 'public/uploads'), {
-    maxAge: '7d',
-    immutable: true,
-    etag: true,
-  })
-);
+// Cookie parsing for HttpOnly JWT (C-02)
+app.use(cookieParser());
+
+// CORS restricted to frontend domain with credentials (I-05, C-02)
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  credentials: true,
+}));
+
+app.use(express.json({ limit: '10mb' }));
 
 // ── API Routes ──────────────────────────────────────────────────────────────
 app.use('/api', uploadRoutes);
@@ -47,13 +61,11 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Global error handler
+// Global error handler (I-04): never leak raw error details to client
 app.use((err, _req, res, _next) => {
   console.error('Unhandled error:', err);
-  const isProd = process.env.NODE_ENV === 'production';
   res.status(500).json({
     error: 'Internal server error',
-    message: isProd ? 'An unexpected error occurred' : err.message,
   });
 });
 

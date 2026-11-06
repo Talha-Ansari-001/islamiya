@@ -3,12 +3,49 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import pool from '../config/db.js';
 
 import { authenticateToken, requireRole } from './authRoutes.js';
 
 const router = Router();
 
 router.use('/students/upload-photo', authenticateToken, requireRole('admin', 'staff'));
+
+// ── Protected student photo download (C-03) ──
+// Serves student photos only to authenticated, authorized roles.
+// Replaces the previously wide-open express.static('/uploads') mapping.
+router.get('/students/:id/photo', authenticateToken, requireRole('admin', 'staff', 'accountant'), async (req, res) => {
+  try {
+    const studentId = parseInt(req.params.id, 10);
+    if (!studentId || Number.isNaN(studentId) || studentId <= 0) {
+      return res.status(400).json({ error: 'Valid student ID is required' });
+    }
+
+    // Look up the photo filename from the database (never trust client-supplied filename)
+    const [rows] = await pool.query('SELECT photo_filename FROM students WHERE student_id = ?', [studentId]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Student not found' });
+    }
+
+    const photoFilename = rows[0].photo_filename;
+    if (!photoFilename) {
+      return res.status(404).json({ error: 'No photo on record for this student' });
+    }
+
+    // Resolve path safely — basename strips any traversal sequences
+    const safeFilename = path.basename(photoFilename);
+    const filePath = path.join(UPLOAD_DIR, safeFilename);
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'Photo file not found on server' });
+    }
+
+    res.sendFile(filePath);
+  } catch (err) {
+    console.error('Photo download error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
 
 // ---------------------------------------------------------------------------
 // Resolve __dirname in ES module context

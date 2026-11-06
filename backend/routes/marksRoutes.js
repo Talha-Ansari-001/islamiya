@@ -400,14 +400,16 @@ router.get('/marks-grid', async (req, res, next) => {
 
     const [students] = await pool.query(studentSql, studentParams);
 
-    // 3. Fetch existing marks from the student_marks table for the specified exam
+    // 3. Fetch existing marks from the exam_marks table (unified source of truth)
+    //    Keyed by enrollment_id via academic_enrollments join (I-03).
     let marks = [];
     if (exam_id) {
       const [marksRows] = await pool.query(
-        `SELECT mark_id, student_id, exam_id, subject_id, marks_obtained
-         FROM student_marks
-         WHERE exam_id = ?`,
-        [exam_id]
+        `SELECT em.mark_id, ae.student_id, em.exam_id, em.subject_id, em.marks_obtained
+         FROM exam_marks em
+         JOIN academic_enrollments ae ON em.enrollment_id = ae.enrollment_id
+         WHERE em.exam_id = ? AND ae.academic_year = ? AND ae.std = ?`,
+        [exam_id, academic_year, std]
       );
       marks = marksRows.map((m) => ({
         mark_id: m.mark_id,

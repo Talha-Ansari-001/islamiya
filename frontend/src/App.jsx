@@ -15,6 +15,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import Login from './components/Login';
+import { logout } from './api';
 
 const Dashboard = lazy(() => import('./components/Dashboard'));
 const StudentDirectory = lazy(() => import('./components/StudentDirectory'));
@@ -60,11 +61,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem('hmy_token');
     const storedUser = localStorage.getItem('hmy_user');
     const expiry = localStorage.getItem('hmy_session_expiry');
 
-    if (token && storedUser && expiry) {
+    if (storedUser && expiry) {
       if (Date.now() > parseInt(expiry, 10)) {
         handleLogout();
       } else {
@@ -73,8 +73,12 @@ export default function App() {
     }
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem('hmy_token');
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (_) {
+      // Ignore logout API errors; always clear local state
+    }
     localStorage.removeItem('hmy_user');
     localStorage.removeItem('hmy_session_expiry');
     setUser(null);

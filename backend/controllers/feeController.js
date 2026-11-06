@@ -1874,7 +1874,13 @@ export const getReceiptHistory = async (req, res, next) => {
       std,
       div_name,
       search,
+      limit: limitParam = '100',
+      offset: offsetParam = '0',
     } = req.query;
+
+    // Enforce pagination bounds (I-02)
+    const limit = Math.min(Math.max(parseInt(limitParam, 10) || 100, 1), 1000);
+    const offset = Math.max(parseInt(offsetParam, 10) || 0, 0);
 
     let query = `
       SELECT 
@@ -1954,7 +1960,8 @@ export const getReceiptHistory = async (req, res, next) => {
       params.push(pattern, pattern, pattern);
     }
 
-    query += ` ORDER BY r.created_at DESC`;
+    query += ` ORDER BY r.created_at DESC LIMIT ? OFFSET ?`;
+    params.push(limit, offset);
 
     const [rows] = await pool.query(query, params);
 

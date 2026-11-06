@@ -1,6 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import rateLimit from 'express-rate-limit';
 import pool from '../config/db.js';
 import { logAudit } from '../utils/auditLogger.js';
 
@@ -16,10 +17,24 @@ function validateJwtSecret() {
 
 const JWT_SECRET = validateJwtSecret();
 
-// Middleware to verify JWT & Role
+// ── Rate limiting: 5 failed login attempts per minute per IP (C-01) ──
+const loginLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 5,
+  message: { error: 'Too many login attempts. Please try again after 1 minute.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Middleware to verify JWT & Role (supports HttpOnly cookie from C-02)
 export function authenticateToken(req, res, next) {
+  let token = null;
   const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.split(' ')[1];
+  } else if (req.cookies && req.cookies.hmy_token) {
+    token = req.cookies.hmy_token;
+  }
   if (!token) return res.status(401).json({ error: 'Access token required' });
 
   jwt.verify(token, JWT_SECRET, (err, user) => {
@@ -38,8 +53,8 @@ export function requireRole(...allowedRoles) {
   };
 }
 
-// 1. Login Endpoint (8-hour session)
-router.post('/login', async (req, res, next) => {
+// 1. Login Endpoint (8-hour session) — sets HttpOnly cookie (C-02), rate-limited (C-01)
+router.post('/login', loginLimiter, async (req, res, next) => {
   try {
     const { username, password } = req.body;
     if (!username || !password) {
@@ -67,9 +82,17 @@ router.post('/login', async (req, res, next) => {
 
     await logAudit({ userId: user.user_id, username: user.username, actionType: 'LOGIN_SUCCESS', req });
 
+    // Set JWT in HttpOnly, Secure, SameSite=Strict cookie instead of raw JSON (C-02)
+    res.cookie('hmy_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 8 * 60 * 60 * 1000,
+      path: '/',
+    });
+
     res.json({
       success: true,
-      token,
       user: { user_id: user.user_id, username: user.username, role: user.role, full_name: user.full_name }
     });
   } catch (err) {
@@ -127,6 +150,17 @@ router.get('/audit-logs', authenticateToken, requireRole('admin'), async (req, r
   try {
     const [rows] = await pool.query('SELECT * FROM audit_logs ORDER BY log_id DESC LIMIT 200');
     res.json(rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Logout endpoint — clears HttpOnly session cookie (C-02)
+router.post('/logout', authenticateToken, async (req, res, next) => {
+  try {
+    await logAudit({ userId: req.user?.user_id, username: req.user?.username, actionType: 'LOGOUT', req });
+    res.clearCookie('hmy_token', { path: '/', httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' });
+    res.json({ success: true, message: 'Logged out successfully' });
   } catch (err) {
     next(err);
   }

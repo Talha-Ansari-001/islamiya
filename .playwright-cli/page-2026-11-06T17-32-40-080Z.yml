@@ -1,0 +1,62 @@
+- generic [ref=f1e3]:
+  - generic [ref=f1e4]:
+    - generic [ref=f1e5]:
+      - generic [ref=f1e6]: H
+      - generic [ref=f1e7]:
+        - heading "H.M.Y. Matru English" [level=1] [ref=f1e8]
+        - paragraph [ref=f1e9]: admin Portal
+    - button [ref=f1e10]
+  - generic [ref=f1e12]:
+    - complementary [ref=f1e13]:
+      - generic [ref=f1e14]:
+        - generic [ref=f1e15]:
+          - generic [ref=f1e16]: H
+          - generic [ref=f1e17]:
+            - heading "H.M.Y. MATRU ENGLISH" [level=1] [ref=f1e18]
+            - paragraph [ref=f1e19]: admin Portal
+        - button [ref=f1e20]
+      - generic [ref=f1e24]:
+        - generic [ref=f1e25]: Modules (admin)
+        - button "Dashboard School overview & metrics" [ref=f1e26] [cursor=pointer]:
+          - generic [ref=f1e31]:
+            - generic [ref=f1e32]: Dashboard
+            - generic [ref=f1e33]: School overview & metrics
+        - button "Student Directory Master records & admission" [ref=f1e34] [cursor=pointer]:
+          - generic [ref=f1e40]:
+            - generic [ref=f1e41]: Student Directory
+            - generic [ref=f1e42]: Master records & admission
+        - button "Fees & Collections Ledgers, installments & receipts" [ref=f1e43] [cursor=pointer]:
+          - generic [ref=f1e47]:
+            - generic [ref=f1e48]: Fees & Collections
+            - generic [ref=f1e49]: Ledgers, installments & receipts
+        - button "Sales / Fee Register Audit log, re-print & void" [ref=f1e50] [cursor=pointer]:
+          - generic [ref=f1e54]:
+            - generic [ref=f1e55]: Sales / Fee Register
+            - generic [ref=f1e56]: Audit log, re-print & void
+        - button "Certificates Bonafide & character issuance" [ref=f1e57] [cursor=pointer]:
+          - generic [ref=f1e61]:
+            - generic [ref=f1e62]: Certificates
+            - generic [ref=f1e63]: Bonafide & character issuance
+        - button "ID Cards & Exports Direct Excel downloads" [ref=f1e64] [cursor=pointer]:
+          - generic [ref=f1e67]:
+            - generic [ref=f1e68]: ID Cards & Exports
+            - generic [ref=f1e69]: Direct Excel downloads
+        - button "Marks Entry Grid Grading & subject results" [ref=f1e70] [cursor=pointer]:
+          - generic [ref=f1e74]:
+            - generic [ref=f1e75]: Marks Entry Grid
+            - generic [ref=f1e76]: Grading & subject results
+        - button "User Management Manage ERP accounts & roles" [ref=f1e77] [cursor=pointer]:
+          - generic [ref=f1e80]:
+            - generic [ref=f1e81]: User Management
+            - generic [ref=f1e82]: Manage ERP accounts & roles
+        - button "Audit Logs Activity & login tracking" [ref=f1e83] [cursor=pointer]:
+          - generic [ref=f1e87]:
+            - generic [ref=f1e88]: Audit Logs
+            - generic [ref=f1e89]: Activity & login tracking
+      - generic [ref=f1e91]:
+        - generic [ref=f1e92]:
+          - generic [ref=f1e93]: System Administrator
+          - generic [ref=f1e94]: "Role: admin"
+        - button "Sign out" [ref=f1e95] [cursor=pointer]
+    - main [ref=f1e99]:
+      - generic [ref=f1e100]: Loading module...

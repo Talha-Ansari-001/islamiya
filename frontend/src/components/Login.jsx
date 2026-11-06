@@ -20,10 +20,10 @@ export default function Login({ onLoginSuccess }) {
 
     try {
       const res = await api.post('/auth/login', { username, password });
-      if (res.data.success && res.data.token) {
-        localStorage.setItem('hmy_token', res.data.token);
+      if (res.data.success) {
+        // JWT is now set as HttpOnly cookie by backend (C-02); store only non-sensitive user data
         localStorage.setItem('hmy_user', JSON.stringify(res.data.user));
-        // Set an 8-hour session expiration timer
+        // Set an 8-hour session expiration timer for UI logout
         localStorage.setItem('hmy_session_expiry', String(Date.now() + 8 * 60 * 60 * 1000));
         
         onLoginSuccess(res.data.user);

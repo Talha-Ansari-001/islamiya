@@ -5,20 +5,16 @@ const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000
 const CLEAN_BASE_URL = RAW_BASE_URL.replace(/\/+$/, ''); // Remove trailing slashes
 
 // Centralized Axios Instance configured for Render / local development
+// withCredentials: true ensures HttpOnly session cookies (C-02) are sent with requests
 const api = axios.create({
   baseURL: `${CLEAN_BASE_URL}/api`,
   headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
+  withCredentials: true,
 });
 
-// Attach JWT token automatically
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('hmy_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-}, (error) => Promise.reject(error));
+// ── Auth ────────────────────────────────────────────────────────────────────
+export const logout = () => api.post('/auth/logout').then(r => r.data);
 
 // ── Students ────────────────────────────────────────────────────────────────
 export const getStudents = (params) => api.get('/students', { params }).then(r => r.data);

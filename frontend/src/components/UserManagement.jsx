@@ -3,7 +3,7 @@ import { Shield, UserPlus, Users, Loader2, CheckCircle2, AlertCircle, ChevronDow
 import api from '../api';
 
 const ROLES = [
-  { value: 'staff', label: 'Staff (Directory, Exports, Marks, Certificates)' },
+  { value: 'staff', label: 'Principal (Directory, Exports, Marks, Certificates)' },
   { value: 'accountant', label: 'Accountant (Fees, Register, Certificates)' },
   { value: 'admin', label: 'Admin (Full ERP Access)' },
 ];
@@ -175,7 +175,7 @@ export default function UserManagement() {
                   onChange={(e) => setRole(e.target.value)}
                   className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-[10px] font-medium text-[#0F172A] appearance-none focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] cursor-pointer"
                 >
-                  <option value="staff">Staff</option>
+                  <option value="staff">Principal</option>
                   <option value="accountant">Accountant</option>
                   <option value="admin">Admin</option>
                 </select>
@@ -234,7 +234,7 @@ export default function UserManagement() {
                               : 'bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20'
                           }`}
                         >
-                          {u.role}
+                          {u.role === 'staff' ? 'Principal' : u.role}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-[#475569] text-[10px]">

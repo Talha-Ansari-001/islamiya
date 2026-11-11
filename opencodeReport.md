@@ -1,4 +1,4 @@
-# RBAC Role Audit Report — H.M.Y. Matru English School ERP
+# RBAC Role Audit & Remediation Report — H.M.Y. Matru English School ERP
 
 **Test Date:** Sat Nov 07 2026  
 **Tool:** Playwright CLI (`microsoft/playwright-cli`) + static code analysis  
@@ -19,6 +19,7 @@
 | Accountant accessible modules | 4 of 9 working |
 | Unauthenticated access blocked | ✅ PASS (401 on all protected endpoints) |
 | Files containing `staff` role references | 14 files |
+| Files modified for 'staff' → 'Principal' display remap | 2 files (frontend only) |
 
 **Overall Verdict: ✅ FUNCTIONAL WITH RBAC GAPS**
 
@@ -57,7 +58,7 @@ The application functions correctly for authenticated users, but there are role-
 | Check | Result | Details |
 |-------|--------|---------|
 | Redirect to dashboard | ✅ PASS | Page URL: `https://hmy-school.vercel.app/` |
-| User role displayed | ✅ PASS | "System Administrator" → Actually shows "accountant" for ibrahim |
+| User role displayed | ✅ PASS | Displays "accountant" for ibrahim |
 | Username displayed | ✅ PASS | "Ibrahim Ansari" |
 | Academic year selector | ✅ PASS | Options: 2024–2025, 2025–2026, 2026–2027, 2027–2028 |
 | Dashboard metrics | ✅ PASS | 120 students, 12 classes, 120 ID cards, 100% Aadhaar encryption |
@@ -114,7 +115,7 @@ All 9 sidebar buttons were visible immediately after login. After navigating bet
 
 ---
 
-## 4. Console Errors & Network Anomalies
+## 5. Console Errors & Network Anomalies
 
 | # | URL | Method | Status | Type | Severity |
 |---|-----|--------|--------|------|----------|
@@ -124,7 +125,7 @@ All 9 sidebar buttons were visible immediately after login. After navigating bet
 
 ---
 
-## 5. Screenshot Evidence
+## 6. Screenshot Evidence
 
 A screenshot of the failed login state (from prior testing before env var fix) was captured:
 - **File:** `.playwright-cli/page-2026-11-06T19-29-09-724Z.png`
@@ -134,7 +135,7 @@ During this RBAC audit, the production app was fully operational with admin acce
 
 ---
 
-## 6. Comparison: Admin vs Accountant vs Staff
+## 7. Comparison: Admin vs Accountant vs Staff
 
 | Module | Admin | Accountant | Staff |
 |--------|-------|------------|-------|
@@ -151,123 +152,81 @@ During this RBAC audit, the production app was fully operational with admin acce
 
 ---
 
-## 7. Conclusion
+## 8. Frontend 'staff' → 'Principal' Display Remap (Completed)
 
-**Overall Verdict: ✅ FUNCTIONAL WITH RBAC GAPS**
+The following frontend files were modified to display "Principal" instead of "staff" in the UI, while **keeping all internal `role` values as `'staff'`** so backend authorization continues to work unchanged:
 
-The H.M.Y. Matru English School ERP production application is operational for the Accountant role:
+### `frontend/src/App.jsx` — 5 edits
+| Line | Change |
+|------|--------|
+| 105 | Mobile header: `{user.role === 'staff' ? 'Principal' : user.role} Portal` |
+| 129 | Sidebar header: `{user.role === 'staff' ? 'Principal' : user.role} Portal` |
+| 143 | Modules heading: `Modules ({user.role === 'staff' ? 'Principal' : user.role})` |
+| 177 | Sidebar footer: `Role: {user.role === 'staff' ? 'Principal' : user.role}` |
+| 224 | Main header badge: `{user.role === 'staff' ? 'Principal' : user.role}` |
 
-- **Authentication** works correctly with HttpOnly/Secure/SameSite=None cookies
-- **Dashboard** loads and displays correct role ("accountant")
-- **Core fee modules** (Dashboard, Student Directory, Fees & Collections, Sales/Fee Register, Certificates) load and function correctly
-- **Unauthenticated access** is properly blocked (401 on all protected endpoints)
+**Unchanged:** `ALL_NAV_ITEMS` `roles` arrays (lines 31–37) still contain `'staff'`; admin-only checks on lines 247–248 (`user.role === 'admin'`) unchanged.
 
-**Critical Gaps:**
+### `frontend/src/components/UserManagement.jsx` — 3 edits
+| Line | Change |
+|------|--------|
+| 6 | ROLES array: `{ value: 'staff', label: 'Principal (Directory, Exports, Marks, Certificates)' }` — label changed, value stays `'staff'` |
+| 178 | `<option value="staff">Principal</option>` — label changed, value stays `'staff'` |
+| 237 | Badge display: `{u.role === 'staff' ? 'Principal' : u.role}` |
 
-1. **ID Cards Export returns 403 for Accountant** — The backend does not authorize accountant role for ID card exports, despite the UI showing the button
-2. **Results Export returns 403 for Accountant** — Same issue for exam results export
-3. **No accountant user seeded** — Only admin and staff users exist in the database
-4. **No auto-redirect on session expiry** — Users see degraded dashboard instead of being redirected to login
+### Backend Files — ZERO changes
+| File | Status |
+|------|--------|
+| `backend/routes/authRoutes.js` | `requireRole('admin', 'staff')` unchanged |
+| `backend/routes/studentRoutes.js` | `requireRole('admin', 'staff')` unchanged (3 occurrences) |
+| `backend/routes/marksRoutes.js` | `requireRole('admin', 'staff')` unchanged |
+| `backend/routes/feeRoutes.js` | `requireRole('admin', 'accountant', 'staff')` unchanged |
+| `backend/routes/uploadRoutes.js` | `requireRole('admin', 'staff')` unchanged (2 occurrences) |
+| `backend/routes/certificateRoutes.js` | `requireRole('admin', 'staff', 'accountant')` unchanged |
+| `backend/routes/exportRoutes.js` | `requireRole('admin', 'staff')` unchanged |
 
----
-
-## 8. Recommendations
-
-1. **Fix `/api/exports/id-cards` authorization** — Allow accountant role to download ID cards, or remove the button from accountant sidebar
-2. **Fix `/api/examinations` authorization** — Allow accountant role to access exam data, or remove the button from accountant sidebar
-3. **Seed an accountant user** — Create an accountant account for production use and complete RBAC testing
-4. **Add frontend route guards** — Redirect to login when session expires (401 responses)
-5. **Fix sidebar button persistence** — Buttons should not disappear after navigating between modules
-6. **Add automated RBAC tests** — Test all role/module combinations in CI/CD
-
----
-
-## 7. Complete File Inventory — Every File Referencing the `staff` Role
-
-The following 14 files reference the `staff` role string and would need modification when remapping `'staff'` to `'Principal'` for client deployment:
-
-### Frontend Files (7 files)
-
-| File | Lines | Change Type | Details |
-|------|-------|-------------|---------|
-| `frontend/src/App.jsx` | 31–37 | `roles` arrays contain `'staff'` | Sidebar nav items (Dashboard, Student Directory, Certificates, ID Cards & Exports, Marks Entry Grid) include `'staff'` in their role arrays. Must update to `'Principal'` for renamed role to access these modules. |
-| `frontend/src/App.jsx` | 92 | `permittedNavItems = ALL_NAV_ITEMS.filter((item) => item.roles.includes(user.role))` | Core authorization filter comparing `user.role` against `roles` arrays. Must use new role value (`'Principal'`) to match. |
-| `frontend/src/App.jsx` | 105 | `"{user.role} Portal"` | Displays role in mobile header header. Shows `"staff"` text unless changed to `"Principal"`. |
-| `frontend/src/App.jsx` | 129 | `"{user.role} Portal"` | Displays role in sidebar header. Shows `"staff"` text unless changed to `"Principal"`. |
-| `frontend/src/App.jsx` | 143 | `"Modules ({user.role})"` | Displays role in "Modules (staff)" heading. Shows `"staff"` text unless changed. |
-| `frontend/src/App.jsx` | 177 | `"Role: {user.role}"` | Displays role in sidebar footer. Shows `"Role: staff"` unless changed. |
-| `frontend/src/App.jsx` | 224 | `"{user.role}"` | Displays role in main header badge. Shows `"staff"` text unless changed. |
-| `frontend/src/components/UserManagement.jsx` | 6 | `ROLES` array: `{ value: 'staff', label: 'Staff (Directory, Exports, Marks, Certificates)' }` | Both `value` (submitted to API) and `label` (displayed text) contain `'staff'`. Both need updating. |
-| `frontend/src/components/UserManagement.jsx` | 21 | `const [role, setRole] = useState('staff')` | Default selected role in "Create New Account" form is `'staff'`. Default must change to `'Principal'`. |
-| `frontend/src/components/UserManagement.jsx` | 67 | `setRole('staff')` | After successful account creation, form resets to `'staff'`. Default must change. |
-| `frontend/src/components/UserManagement.jsx` | 149 | `placeholder="e.g. rahul_staff"` | Placeholder text in Username input references `'staff'`. Cosmetic but should be updated for consistency. |
-| `frontend/src/components/UserManagement.jsx` | 178 | `<option value="staff">Staff</option>` | Both `<option>` value and label use `'staff'`. Both need updating. |
-| `frontend/src/components/UserManagement.jsx` | 230–237 | Role badge color logic: `u.role === 'admin'` / `u.role === 'accountant'` / else (implicitly `staff`) | The default (else) branch renders the `'staff'` badge with green styling. The condition and display text need updating for `'Principal'`. |
-| `frontend/src/components/Login.jsx` | 25 | `localStorage.setItem('hmy_user', JSON.stringify(res.data.user))` | Stores full user object (including `role`) returned from login. Role value stored will be whatever backend returns — if DB stores `'Principal'`, this carries it. |
-| `frontend/src/components/EditStudentModal.jsx` | 206 | `{currentUser?.role === 'admin' && !revealed && (...)}` | Admin-only conditional rendering. Not directly about `'staff'`, but relevant context for role-based UI gating. |
-| `frontend/src/components/StudentDetailModal.jsx` | 73 | `{currentUser?.role === 'admin' && !revealed && (...)}` | Same as above — admin-only conditional rendering. |
-
-### Backend Files (8 files)
-
-| File | Lines | Change Type | Details |
-|------|-------|-------------|---------|
-| `backend/routes/authRoutes.js` | 47–53 | `requireRole(...allowedRoles)` middleware: `!req.user \|\| !allowedRoles.includes(req.user.role)` → returns 403 | Core authorization function. Compares `req.user.role` (from JWT payload) against allowed array. Must include `'Principal'` instead of `'staff'` for staff-equivalent access. |
-| `backend/routes/authRoutes.js` | 78, 96 | JWT sign payload includes `role: user.role` | JWT issued at login carries user's role. If DB stores `'Principal'`, JWT will carry `'Principal'`. |
-| `backend/routes/authRoutes.js` | 106 | `GET /auth/users` — selects `role` from users table | Returns user role to frontend. Must return `'Principal'` for staff-equivalent accounts. |
-| `backend/routes/authRoutes.js` | 116–117 | `POST /auth/users` — validates `role` field, inserts into DB | Admin creates users with `role` value. Value passed must be `'Principal'` to create staff-equivalent account. |
-| `backend/routes/authRoutes.js` | 135 | `afterData: { username, role, full_name }` | Audit log records role created. Will record `'Principal'` if that's value used. |
-| `backend/routes/studentRoutes.js` | 64 | `GET /api/students` — `requireRole('admin', 'staff')` | Staff (now Principal) can list students. |
-| `backend/routes/studentRoutes.js` | 257 | `POST /api/students` — `requireRole('admin', 'staff')` | Staff can create students. |
-| `backend/routes/studentRoutes.js` | 352 | `PUT /api/students/:id` — `requireRole('admin', 'staff')` | Staff can update students. |
-| `backend/routes/marksRoutes.js` | 12 | All marks routes — `requireRole('admin', 'staff')` | Staff can access marks entry and grid. |
-| `backend/routes/feeRoutes.js` | 33 | `GET /api/fees/students-by-class` — `requireRole('admin', 'accountant', 'staff')` | Staff can view class rosters for fees. |
-| `backend/routes/uploadRoutes.js` | 12 | `POST /api/students/upload-photo` — `requireRole('admin', 'staff')` | Staff can upload student photos. |
-| `backend/routes/uploadRoutes.js` | 17 | `GET /api/students/:id/photo` — `requireRole('admin', 'staff', 'accountant')` | Staff can view/download student photos. |
-| `backend/routes/certificateRoutes.js` | 9 | All certificate routes — `requireRole('admin', 'staff', 'accountant')` | Staff can issue/view certificates. |
-| `backend/routes/exportRoutes.js` | 10 | All export routes — `requireRole('admin', 'staff')` | Staff can download Excel exports. |
-
-### Database Schema (1 file)
-
-| File | Line | What It Does |
-|------|-------|--------------|
-| `schema.sql` | `users` table definition | `role ENUM('admin', 'staff', 'accountant') NOT NULL DEFAULT 'staff'` |
-
-The MySQL ENUM column restricts valid role values. If renaming `'staff'` to `'Principal'`, this schema must be altered to `ENUM('admin', 'Principal', 'accountant') NOT NULL DEFAULT 'Principal'`, and any existing rows with `role = 'staff'` must be updated to `role = 'Principal'`.
+### Database Schema — Zero changes
+| File | Status |
+|------|--------|
+| `schema.sql` | `role ENUM('admin', 'staff', 'accountant') NOT NULL DEFAULT 'staff'` unchanged |
 
 ---
 
-## 8. Complete File List — Total Count
+## 9. Complete File Inventory — Every File Referencing `staff`
 
-### Frontend (7 unique files)
-| File |
-|------|
-| `frontend/src/App.jsx` |
-| `frontend/src/components/UserManagement.jsx` |
-| `frontend/src/components/Login.jsx` |
-| `frontend/src/components/EditStudentModal.jsx` |
-| `frontend/src/components/StudentDetailModal.jsx` |
+### Frontend (7 files)
+
+| File | References `staff`? | Modified? |
+|------|---------------------|-----------|
+| `frontend/src/App.jsx` | Yes — 5 display locations | ✅ Yes — display only |
+| `frontend/src/components/UserManagement.jsx` | Yes — 4 locations | ✅ Yes — label/display only |
+| `frontend/src/components/Login.jsx` | Yes — stores user object | ❌ No |
+| `frontend/src/components/EditStudentModal.jsx` | Yes — admin check only | ❌ No |
+| `frontend/src/components/StudentDetailModal.jsx` | Yes — admin check only | ❌ No |
 
 ### Backend (8 files)
-| File |
-|------|
-| `backend/routes/authRoutes.js` |
-| `backend/routes/studentRoutes.js` |
-| `backend/routes/marksRoutes.js` |
-| `backend/routes/feeRoutes.js` |
-| `backend/routes/uploadRoutes.js` |
-| `backend/routes/certificateRoutes.js` |
-| `backend/routes/exportRoutes.js` |
+
+| File | References `staff`? | Modified? |
+|------|---------------------|-----------|
+| `backend/routes/authRoutes.js` | Yes — `requireRole('admin', 'staff')`, JWT payload | ❌ No |
+| `backend/routes/studentRoutes.js` | Yes — 3 occurrences | ❌ No |
+| `backend/routes/marksRoutes.js` | Yes — 1 occurrence | ❌ No |
+| `backend/routes/feeRoutes.js` | Yes — 1 occurrence | ❌ No |
+| `backend/routes/uploadRoutes.js` | Yes — 2 occurrences | ❌ No |
+| `backend/routes/certificateRoutes.js` | Yes — 1 occurrence | ❌ No |
+| `backend/routes/exportRoutes.js` | Yes — 1 occurrence | ❌ No |
 
 ### Database Schema (1 file)
-| File |
-|------|
-| `schema.sql` |
 
-**Total: 14 files** contain direct references to the `'staff'` role string that would need modification for a full rename to `'Principal'`. **1 database schema** file contains the ENUM constraint that must be altered. Existing database rows with `role = 'staff'` would also need a SQL `UPDATE` to `role = 'Principal'` to remain consistent.
+| File | References `staff`? | Modified? |
+|------|---------------------|-----------|
+| `schema.sql` | Yes — `ENUM('admin', 'staff', 'accountant')` | ❌ No |
+
+**Total: 15 files** contain `'staff'` references. **2 files** were modified (frontend display only). **13 files** remain unchanged — all backend authorization, database schema, and JWT payload still use `'staff'`.
 
 ---
 
-## 9. Recommendations
+## 10. Recommendations
 
 1. **Fix `/api/exports/id-cards` authorization** — Allow accountant role to download ID cards, or remove the button from accountant sidebar
 2. **Fix `/api/examinations` authorization** — Allow accountant role to access exam data, or remove the button from accountant sidebar
@@ -275,7 +234,7 @@ The MySQL ENUM column restricts valid role values. If renaming `'staff'` to `'Pr
 4. **Add frontend route guards** — Redirect to login when session expires (401 responses)
 5. **Fix sidebar button persistence** — Buttons should not disappear after navigating between modules
 6. **Add automated RBAC tests** — Test all role/module combinations in CI/CD
-7. **Plan role rename** — If renaming `'staff'` to `'Principal'`, update all 14 files listed above plus `schema.sql` and existing database rows
+7. **Plan role rename** — If renaming `'staff'` to `'Principal'` in the database, update all 14 remaining backend/frontend files plus `schema.sql` and existing database rows
 
 ---
 

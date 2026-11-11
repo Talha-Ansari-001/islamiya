@@ -32,7 +32,7 @@ const ALL_NAV_ITEMS = [
   { id: 'students', label: 'Student Directory', icon: Users, desc: 'Master records & admission', roles: ['admin', 'staff'] },
   { id: 'fees', label: 'Fees & Collections', icon: Wallet, desc: 'Ledgers, installments & receipts', roles: ['admin', 'accountant'] },
   { id: 'history', label: 'Sales / Fee Register', icon: Receipt, desc: 'Audit log, re-print & void', roles: ['admin', 'accountant'] },
-  { id: 'certificates', label: 'Certificates', icon: Award, desc: 'Bonafide & character issuance', roles: ['admin', 'accountant', 'staff'] },
+  { id: 'certificates', label: 'Bonafide Certificates', icon: Award, desc: 'Bonafide & character issuance', roles: ['admin', 'accountant', 'staff'] },
   { id: 'exports', label: 'ID Cards & Exports', icon: CreditCard, desc: 'Direct Excel downloads', roles: ['admin', 'staff'] },
   { id: 'marks', label: 'Marks Entry Grid', icon: GraduationCap, desc: 'Grading & subject results', roles: ['admin', 'staff'] },
   { id: 'users', label: 'User Management', icon: Shield, desc: 'Manage ERP accounts & roles', roles: ['admin'] },
@@ -102,7 +102,7 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-xs font-semibold text-[#0F172A] leading-tight">H.M.Y. Matru English</h1>
-            <p className="text-[10px] text-[#475569]">{user.role} Portal</p>
+            <p className="text-[10px] text-[#475569]">{user.role === 'staff' ? 'Principal' : user.role} Portal</p>
           </div>
         </div>
         <button
@@ -126,7 +126,7 @@ export default function App() {
               </div>
               <div>
                 <h1 className="text-xs font-semibold text-[#0F172A] tracking-tight">H.M.Y. MATRU ENGLISH</h1>
-                <p className="text-[10px] text-[#044D3A] font-medium mt-0.5">{user.role} Portal</p>
+                <p className="text-[10px] text-[#044D3A] font-medium mt-0.5">{user.role === 'staff' ? 'Principal' : user.role} Portal</p>
               </div>
             </div>
             <button
@@ -140,7 +140,7 @@ export default function App() {
           {/* Navigation Links */}
           <div className="flex-1 overflow-y-auto px-4 py-5 space-y-1">
             <div className="text-[10px] font-medium text-[#94A3B8] px-3 mb-3 uppercase tracking-tight">
-              Modules ({user.role})
+              Modules ({user.role === 'staff' ? 'Principal' : user.role})
             </div>
             {permittedNavItems.map((item) => {
               const Icon = item.icon;
@@ -174,7 +174,7 @@ export default function App() {
             <div className="flex items-center justify-between mb-3 px-2">
               <div>
                 <div className="text-xs font-medium text-[#0F172A]">{user.full_name}</div>
-                <div className="text-[10px] text-[#475569] font-medium">Role: {user.role}</div>
+                <div className="text-[10px] text-[#475569] font-medium">Role: {user.role === 'staff' ? 'Principal' : user.role}</div>
               </div>
               <button
                 onClick={handleLogout}
@@ -221,7 +221,7 @@ export default function App() {
                 </div>
                 <div className="text-left">
                   <div className="text-xs font-medium text-[#0F172A]">{user.full_name}</div>
-                  <div className="text-[10px] text-[#475569]">{user.role}</div>
+                  <div className="text-[10px] text-[#475569]">{user.role === 'staff' ? 'Principal' : user.role}</div>
                 </div>
               </div>
             </div>

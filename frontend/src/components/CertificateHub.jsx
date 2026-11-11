@@ -100,7 +100,8 @@ function buildCertificateHtml(data) {
       .header { position: relative; z-index: 1; text-align: center; border-bottom: 2px solid #044D3A; padding-bottom: 6px; margin-bottom: 8px; }
       .header h2 { margin: 0; font-size: 20px; font-weight: bold; color: #044D3A; letter-spacing: 0.5px; }
       .header p { margin: 2px 0 0; font-size: 11px; color: #333; }
-      .header p.rec { font-size: 10px; font-style: italic; }
+      .header p.rec { position: relative; font: 10px bold; }
+      .header p.rec .udise { position: absolute; left: 0; top: 0; white-space: nowrap; }
 
       .top { position: relative; z-index: 1; height: 92px; }
       .meta-left { font-weight: bold; font-size: 12px; }
@@ -138,7 +139,7 @@ function buildCertificateHtml(data) {
       <div class="header">
         <h2>H. M. Y. MATRU ENGLISH SCHOOL</h2>
         <p>Hafiz Nagar, Dargah Diwan Shah, Narpoli, Bhiwandi-421305, Dist. Thane</p>
-        <p class="rec">(Recognised by Government of Maharashtra - UDISE No. : ${UDISE_No})</p>
+        <p class="rec"><span class="udise">UDISE No. : ${UDISE_No}</span>(Recognised by Government of Maharashtra)</p>
       </div>
 
       <div class="top">
@@ -373,7 +374,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
           </div>
           <div>
             <h2 className="text-xl font-semibold text-[#0F172A] tracking-tight">
-              Certificate Issuance & Registry
+              Bonafide Certificate Issuance & Registry
             </h2>
             <p className="text-[10px] text-[#475569] font-medium mt-0.5">
               Issue official Bonafide & Character certificates formatted for A5 paper

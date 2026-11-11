@@ -1,0 +1,47 @@
+- generic [ref=e28]:
+  - complementary [ref=e29]:
+    - generic [ref=e31]:
+      - generic [ref=e32]: H
+      - generic [ref=e33]:
+        - heading "H.M.Y. MATRU ENGLISH" [level=1] [ref=e34]
+        - paragraph [ref=e35]: accountant Portal
+    - generic [ref=e36]:
+      - generic [ref=e37]: Modules (accountant)
+      - button "Dashboard School overview & metrics" [ref=e38] [cursor=pointer]:
+        - generic [ref=e43]:
+          - generic [ref=e44]: Dashboard
+          - generic [ref=e45]: School overview & metrics
+      - button "Fees & Collections Ledgers, installments & receipts" [ref=e46] [cursor=pointer]:
+        - generic [ref=e50]:
+          - generic [ref=e51]: Fees & Collections
+          - generic [ref=e52]: Ledgers, installments & receipts
+      - button "Sales / Fee Register Audit log, re-print & void" [ref=e53] [cursor=pointer]:
+        - generic [ref=e57]:
+          - generic [ref=e58]: Sales / Fee Register
+          - generic [ref=e59]: Audit log, re-print & void
+      - button "Certificates Bonafide & character issuance" [ref=e60] [cursor=pointer]:
+        - generic [ref=e64]:
+          - generic [ref=e65]: Certificates
+          - generic [ref=e66]: Bonafide & character issuance
+    - generic [ref=e68]:
+      - generic [ref=e69]:
+        - generic [ref=e70]: Ibrahim Ansari
+        - generic [ref=e71]: "Role: accountant"
+      - button "Sign out" [ref=e72] [cursor=pointer]
+  - main [ref=e76]:
+    - generic [ref=e77]:
+      - heading "Dashboard" [level=2] [ref=e79]
+      - generic [ref=e80]:
+        - generic [ref=e81]:
+          - generic [ref=e82]: "Academic Year:"
+          - combobox [ref=e83] [cursor=pointer]:
+            - option "2027–2028"
+            - option "2026–2027" [selected]
+            - option "2025–2026"
+            - option "2024–2025"
+        - generic [ref=e85]:
+          - generic [ref=e86]: IB
+          - generic [ref=e87]:
+            - generic [ref=e88]: Ibrahim Ansari
+            - generic [ref=e89]: accountant
+    - paragraph [ref=e94]: Loading school dashboard...

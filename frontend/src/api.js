@@ -1,18 +1,21 @@
 import axios from 'axios';
 
 // 1. Resolve API Base URL from Vercel environment variable or fallback to localhost
-const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+const RAW_BASE_URL = import.meta.env.DEV
+  ? 'http://localhost:5000'
+  : (import.meta.env.VITE_API_BASE_URL || 'https://islamiya.onrender.com');
 const CLEAN_BASE_URL = RAW_BASE_URL.replace(/\/+$/, ''); // Remove trailing slashes
 
 // Centralized Axios Instance configured for Render / local development
-// withCredentials: true ensures HttpOnly session cookies (C-02) are sent with requests
 const api = axios.create({
   baseURL: `${CLEAN_BASE_URL}/api`,
   headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
-  withCredentials: true,
+  withCredentials: true, // Required for cookies across domains in production
 });
+
 // ── Auth ────────────────────────────────────────────────────────────────────
+export const login = (credentials) => api.post('/auth/login', credentials).then(r => r.data);
 export const logout = () => api.post('/auth/logout').then(r => r.data);
 
 // ── Students ────────────────────────────────────────────────────────────────
@@ -76,10 +79,10 @@ export const getNextReceiptNumber = (params) => api.get('/fees/next-receipt-no',
 
 // ── Fees Reports  ────────────────────────────────────────────────
 
-export const getReceiptHistory = (params) => 
+export const getReceiptHistory = (params) =>
   api.get('/fees/receipts/history', { params }).then(r => r.data);
 
-export const voidReceipt = (receiptId, data) => 
+export const voidReceipt = (receiptId, data) =>
   api.post(`/fees/receipts/${receiptId}/void`, data).then(r => r.data);
 
 // ── Exports (blob downloads) ────────────────────────────────────────────────

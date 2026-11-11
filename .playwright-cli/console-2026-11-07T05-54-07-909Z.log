@@ -1,0 +1,13 @@
+[     685ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://hmy-school.vercel.app/vite.svg:0
+[     707ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) %o @ https://hmy-school.vercel.app/:0
+[  418861ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://islamiya.onrender.com/api/exports/id-cards?academic_year=2026-2027:0
+[  418866ms] [ERROR] AxiosError: Request failed with status code 403
+    at ny (https://hmy-school.vercel.app/assets/index-43L3PdUc.js:162:12196)
+    at XMLHttpRequest.L (https://hmy-school.vercel.app/assets/index-43L3PdUc.js:162:19598)
+    at Bn.request (https://hmy-school.vercel.app/assets/index-43L3PdUc.js:164:2279)
+    at async f2 (https://hmy-school.vercel.app/assets/index-43L3PdUc.js:168:7924)
+    at async R (https://hmy-school.vercel.app/assets/Dashboard-Dl7fQYQw.js:6:783) @ https://hmy-school.vercel.app/assets/Dashboard-Dl7fQYQw.js:5
+[  463651ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://islamiya.onrender.com/api/examinations?academic_year=2026-2027:0
+[  463652ms] [ERROR] AxiosError: Request failed with status code 403
+    at ny (https://hmy-school.vercel.app/assets/index-43L3PdUc.js:162:12196)
+    at XMLHttpRequest.L (https://hmy-school.vercel.app/assets/index-43L3PdUc.js:162:19598) @ https://hmy-school.vercel.app/assets/Dashboard-Dl7fQYQw.js:5

@@ -1,0 +1,67 @@
+- generic [ref=f5e4]:
+  - complementary [ref=f5e5]:
+    - generic [ref=f5e7]:
+      - generic [ref=f5e8]: H
+      - generic [ref=f5e9]:
+        - heading "H.M.Y. MATRU ENGLISH" [level=1] [ref=f5e10]
+        - paragraph [ref=f5e11]: admin Portal
+    - generic [ref=f5e12]:
+      - generic [ref=f5e13]: Modules (admin)
+      - button "Dashboard School overview & metrics" [ref=f5e14] [cursor=pointer]:
+        - generic [ref=f5e19]:
+          - generic [ref=f5e20]: Dashboard
+          - generic [ref=f5e21]: School overview & metrics
+      - button "Student Directory Master records & admission" [ref=f5e22] [cursor=pointer]:
+        - generic [ref=f5e28]:
+          - generic [ref=f5e29]: Student Directory
+          - generic [ref=f5e30]: Master records & admission
+      - button "Fees & Collections Ledgers, installments & receipts" [ref=f5e31] [cursor=pointer]:
+        - generic [ref=f5e35]:
+          - generic [ref=f5e36]: Fees & Collections
+          - generic [ref=f5e37]: Ledgers, installments & receipts
+      - button "Sales / Fee Register Audit log, re-print & void" [ref=f5e38] [cursor=pointer]:
+        - generic [ref=f5e42]:
+          - generic [ref=f5e43]: Sales / Fee Register
+          - generic [ref=f5e44]: Audit log, re-print & void
+      - button "Certificates Bonafide & character issuance" [ref=f5e45] [cursor=pointer]:
+        - generic [ref=f5e49]:
+          - generic [ref=f5e50]: Certificates
+          - generic [ref=f5e51]: Bonafide & character issuance
+      - button "ID Cards & Exports Direct Excel downloads" [ref=f5e52] [cursor=pointer]:
+        - generic [ref=f5e55]:
+          - generic [ref=f5e56]: ID Cards & Exports
+          - generic [ref=f5e57]: Direct Excel downloads
+      - button "Marks Entry Grid Grading & subject results" [ref=f5e58] [cursor=pointer]:
+        - generic [ref=f5e62]:
+          - generic [ref=f5e63]: Marks Entry Grid
+          - generic [ref=f5e64]: Grading & subject results
+      - button "User Management Manage ERP accounts & roles" [ref=f5e65] [cursor=pointer]:
+        - generic [ref=f5e68]:
+          - generic [ref=f5e69]: User Management
+          - generic [ref=f5e70]: Manage ERP accounts & roles
+      - button "Audit Logs Activity & login tracking" [ref=f5e71] [cursor=pointer]:
+        - generic [ref=f5e75]:
+          - generic [ref=f5e76]: Audit Logs
+          - generic [ref=f5e77]: Activity & login tracking
+    - generic [ref=f5e79]:
+      - generic [ref=f5e80]:
+        - generic [ref=f5e81]: System Administrator
+        - generic [ref=f5e82]: "Role: admin"
+      - button "Sign out" [ref=f5e83] [cursor=pointer]
+  - main [ref=f5e87]:
+    - generic [ref=f5e88]:
+      - heading "Dashboard" [level=2] [ref=f5e90]
+      - generic [ref=f5e91]:
+        - generic [ref=f5e92]:
+          - generic [ref=f5e93]: "Academic Year:"
+          - combobox [ref=f5e94] [cursor=pointer]:
+            - option "2027–2028"
+            - option "2026–2027" [selected]
+            - option "2025–2026"
+            - option "2024–2025"
+        - generic [ref=f5e96]:
+          - generic [ref=f5e97]: AD
+          - generic [ref=f5e98]:
+            - generic [ref=f5e99]: System Administrator
+            - generic [ref=f5e100]: admin
+    - generic [ref=f5e101]: Loading module...

@@ -1,0 +1,5 @@
+[     993ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://islamiya.onrender.com/api/students/stats?academic_year=2026-2027:0
+[     995ms] [ERROR] Failed to load dashboard data: AxiosError: Request failed with status code 401
+    at ny (https://hmy-school.vercel.app/assets/index-43L3PdUc.js:162:12196)
+    at XMLHttpRequest.L (https://hmy-school.vercel.app/assets/index-43L3PdUc.js:162:19598) @ https://hmy-school.vercel.app/assets/Dashboard-Dl7fQYQw.js:5
+[    1427ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://islamiya.onrender.com/api/students/recent?academic_year=2026-2027:0

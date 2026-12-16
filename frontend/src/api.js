@@ -14,8 +14,31 @@ const api = axios.create({
   withCredentials: true, // Required for cookies across domains in production
 });
 
+let onUnauthorizedCallback = null;
+export const setUnauthorizedHandler = (fn) => {
+  onUnauthorizedCallback = fn;
+};
+
+api.interceptors.response.use(
+  (response) => response,
+  (err) => {
+    const status = err.response?.status;
+    const url = err.config?.url || '';
+    const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/logout');
+    const isExpiredSession =
+      status === 401 ||
+      (status === 403 && /session expired|invalid/i.test(err.response?.data?.error || ''));
+
+    if (!isAuthEndpoint && isExpiredSession && onUnauthorizedCallback) {
+      onUnauthorizedCallback();
+    }
+    return Promise.reject(err);
+  }
+);
+
 // ── Auth ────────────────────────────────────────────────────────────────────
-export const login = (credentials) => api.post('/auth/login', credentials).then(r => r.data);
+export const login = (credentials) =>
+  api.post('/auth/login', credentials, { timeout: 30000 }).then(r => r.data);
 export const logout = () => api.post('/auth/logout').then(r => r.data);
 
 // ── Students ────────────────────────────────────────────────────────────────
@@ -26,8 +49,12 @@ export const getStudentStats = (academic_year) =>
   api.get('/students/stats', { params: { academic_year } }).then(r => r.data);
 export const createStudent = (data) => api.post('/students', data).then(r => r.data);
 export const updateStudent = (id, data) => api.put(`/students/${id}`, data).then(r => r.data);
+export const archiveStudent = (id, academic_year) =>
+  api.patch(`/students/${id}/archive`, { academic_year }).then(r => r.data);
 export const deleteStudent = (id) => api.delete(`/students/${id}`).then(r => r.data);
 export const getStudentAadhaar = (id) => api.get(`/students/${id}/aadhaar`).then(r => r.data);
+export const getStudentPhotoBlob = (id) =>
+  api.get(`/students/${id}/photo`, { responseType: 'blob' }).then(r => r.data);
 
 // ── Photo Upload ─────────────────────────────────────────────────────────────
 export const uploadStudentPhoto = (file, grNo, onProgress) => {
@@ -93,7 +120,7 @@ export const downloadIdCards = async (params) => {
 
 export const downloadResults = async (params) => {
   const res = await api.get('/exports/results', { params, responseType: 'blob' });
-  triggerDownload(res.data, `Results_${params.std || 'All'}_Exam${params.exam_id}.xlsx`);
+  triggerDownload(res.data, `Results_${params.std || 'All'}_${params.division || 'All'}_Exam${params.exam_id}.xlsx`);
 };
 
 function triggerDownload(blob, filename) {

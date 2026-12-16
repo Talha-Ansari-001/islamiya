@@ -20,7 +20,7 @@ const DIVISIONS = ['A', 'B', 'C', 'D'];
 export default function ExportHub({ academicYear = '2026-2027' }) {
   const [exams, setExams] = useState([]);
   const [downloading, setDownloading] = useState({ idCards: false, results: false });
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(null);
 
   const [idFilters, setIdFilters] = useState({ std: '', division: '' });
   const [resFilters, setResFilters] = useState({ std: '', division: '', exam_id: '' });
@@ -28,22 +28,32 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
   useEffect(() => {
     getExams({ academic_year: academicYear, std: resFilters.std || undefined })
       .then(setExams)
-      .catch(console.error);
+      .catch((err) => {
+        console.error(err);
+        if (err.response?.status === 403) {
+          setMessage({ type: 'error', text: 'Access denied: Insufficient permissions to load examinations.' });
+        }
+      });
   }, [academicYear, resFilters.std]);
 
   const handleIdCardsDownload = async () => {
     setDownloading((p) => ({ ...p, idCards: true }));
-    setMessage('');
+    setMessage(null);
     try {
       await downloadIdCards({
         academic_year: academicYear,
         std: idFilters.std || undefined,
         division: idFilters.division || undefined,
       });
-      setMessage('ID Cards Excel workbook downloaded');
-      setTimeout(() => setMessage(''), 5000);
-    } catch {
-      setMessage('Failed to generate ID Cards Excel.');
+      setMessage({ type: 'success', text: 'ID Cards Excel workbook downloaded.' });
+      setTimeout(() => setMessage(null), 5000);
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err.response?.status === 403
+          ? 'Access denied: Insufficient permissions to download ID Cards.'
+          : 'Failed to generate ID Cards Excel.',
+      });
     } finally {
       setDownloading((p) => ({ ...p, idCards: false }));
     }
@@ -51,11 +61,11 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
 
   const handleResultsDownload = async () => {
     if (!resFilters.exam_id) {
-      setMessage('Please select an examination to export results.');
+      setMessage({ type: 'error', text: 'Please select an examination to export results.' });
       return;
     }
     setDownloading((p) => ({ ...p, results: true }));
-    setMessage('');
+    setMessage(null);
     try {
       await downloadResults({
         academic_year: academicYear,
@@ -63,10 +73,15 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
         std: resFilters.std || undefined,
         division: resFilters.division || undefined,
       });
-      setMessage('Examination Results spreadsheet downloaded');
-      setTimeout(() => setMessage(''), 5000);
-    } catch {
-      setMessage('Failed to generate Examination Results spreadsheet.');
+      setMessage({ type: 'success', text: 'Examination Results spreadsheet downloaded.' });
+      setTimeout(() => setMessage(null), 5000);
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err.response?.status === 403
+          ? 'Access denied: Insufficient permissions to download examination results.'
+          : 'Failed to generate Examination Results spreadsheet.',
+      });
     } finally {
       setDownloading((p) => ({ ...p, results: false }));
     }
@@ -88,10 +103,10 @@ export default function ExportHub({ academicYear = '2026-2027' }) {
 
       {message && (
         <div
-          className={`flex items-center gap-2 px-4 py-3 rounded-lg text-[10px] font-medium transition ${message.includes('success') ? 'bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20' : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'}`}
+          className={`flex items-center gap-2 px-4 py-3 rounded-lg text-[10px] font-medium transition ${message.type === 'success' ? 'bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20' : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'}`}
         >
           <CheckCircle2 className="w-3 h-3 shrink-0" />
-          <span>{message}</span>
+          <span>{message.text}</span>
         </div>
       )}
 

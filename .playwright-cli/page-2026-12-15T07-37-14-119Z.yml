@@ -1,0 +1,140 @@
+- generic [ref=e28]:
+  - complementary [ref=e29]:
+    - generic [ref=e31]:
+      - generic [ref=e32]: H
+      - generic [ref=e33]:
+        - heading "H.M.Y. MATRU ENGLISH" [level=1] [ref=e34]
+        - paragraph [ref=e35]: admin Portal
+    - generic [ref=e36]:
+      - generic [ref=e37]: Modules (admin)
+      - button "Dashboard School overview & metrics" [ref=e38] [cursor=pointer]:
+        - generic [ref=e43]:
+          - generic [ref=e44]: Dashboard
+          - generic [ref=e45]: School overview & metrics
+      - button "Student Directory Master records & admission" [ref=e46] [cursor=pointer]:
+        - generic [ref=e52]:
+          - generic [ref=e53]: Student Directory
+          - generic [ref=e54]: Master records & admission
+      - button "Fees & Collections Ledgers, installments & receipts" [ref=e55] [cursor=pointer]:
+        - generic [ref=e59]:
+          - generic [ref=e60]: Fees & Collections
+          - generic [ref=e61]: Ledgers, installments & receipts
+      - button "Sales / Fee Register Audit log, re-print & void" [ref=e62] [cursor=pointer]:
+        - generic [ref=e66]:
+          - generic [ref=e67]: Sales / Fee Register
+          - generic [ref=e68]: Audit log, re-print & void
+      - button "Bonafide Certificates Bonafide & character issuance" [ref=e69] [cursor=pointer]:
+        - generic [ref=e73]:
+          - generic [ref=e74]: Bonafide Certificates
+          - generic [ref=e75]: Bonafide & character issuance
+      - button "ID Cards & Exports Direct Excel downloads" [ref=e76] [cursor=pointer]:
+        - generic [ref=e79]:
+          - generic [ref=e80]: ID Cards & Exports
+          - generic [ref=e81]: Direct Excel downloads
+      - button "Marks Entry Grid Grading & subject results" [ref=e82] [cursor=pointer]:
+        - generic [ref=e86]:
+          - generic [ref=e87]: Marks Entry Grid
+          - generic [ref=e88]: Grading & subject results
+      - button "User Management Manage ERP accounts & roles" [ref=e89] [cursor=pointer]:
+        - generic [ref=e92]:
+          - generic [ref=e93]: User Management
+          - generic [ref=e94]: Manage ERP accounts & roles
+      - button "Audit Logs Activity & login tracking" [ref=e95] [cursor=pointer]:
+        - generic [ref=e99]:
+          - generic [ref=e100]: Audit Logs
+          - generic [ref=e101]: Activity & login tracking
+    - generic [ref=e103]:
+      - generic [ref=e104]:
+        - generic [ref=e105]: QA Admin
+        - generic [ref=e106]: "Role: admin"
+      - button "Sign out" [ref=e107] [cursor=pointer]
+  - main [ref=e111]:
+    - generic [ref=e112]:
+      - heading "Student Directory" [level=2] [ref=e349]
+      - generic [ref=e115]:
+        - generic [ref=e116]:
+          - generic [ref=e117]: "Academic Year:"
+          - combobox [ref=e118] [cursor=pointer]:
+            - option "2027–2028"
+            - option "2026–2027" [selected]
+            - option "2025–2026"
+            - option "2024–2025"
+        - generic [ref=e120]:
+          - generic [ref=e121]: QA
+          - generic [ref=e122]:
+            - generic [ref=e123]: QA Admin
+            - generic [ref=e124]: admin
+    - generic [ref=e350]:
+      - generic [ref=e351]:
+        - generic [ref=e352]:
+          - heading "Student Master Directory" [level=2] [ref=e353]
+          - paragraph [ref=e359]: Manage student admissions, encrypted identities, and class allocations for 2026-2027.
+        - generic [ref=e360]:
+          - button "Export ID Cards" [ref=e361]
+          - button "Add Student" [ref=e364] [cursor=pointer]
+      - generic [ref=e5236]: Student record updated.
+      - generic [ref=e366]:
+        - generic [ref=e367]:
+          - generic [ref=e368]: Standard Filter
+          - combobox [ref=e369] [cursor=pointer]:
+            - option "All Standards (Jr. KG - 10th)" [selected]
+            - option "Jr. KG"
+            - option "Sr. KG"
+            - option "1st"
+            - option "2nd"
+            - option "3rd"
+            - option "4th"
+            - option "5th"
+            - option "6th"
+            - option "7th"
+            - option "8th"
+            - option "9th"
+            - option "10th"
+        - generic [ref=e370]:
+          - generic [ref=e371]: Division Filter
+          - combobox [ref=e372] [cursor=pointer]:
+            - option "All Divisions" [selected]
+            - option "Division A"
+            - option "Division B"
+            - option "Division C"
+            - option "Division D"
+        - generic [ref=e373]:
+          - generic [ref=e374]: Search Student
+          - textbox "Search by student name, GR No, or surname..." [ref=e379]: IES-2026-111
+        - generic [ref=e380]:
+          - text: Showing
+          - strong [ref=e381]: "1"
+          - text: enrolled records
+      - table [ref=e5241]:
+        - rowgroup [ref=e5242]:
+          - row [ref=e5243]:
+            - columnheader "Student Info" [ref=e5244]
+            - columnheader "Class Allocation" [ref=e5245]
+            - columnheader "DOB & Blood" [ref=e5246]
+            - columnheader "Primary Contact" [ref=e5247]
+            - columnheader "Masked Identity Status" [ref=e5248]
+            - columnheader "Status" [ref=e5249]
+            - columnheader "Actions" [ref=e5250]
+        - rowgroup [ref=e5251]:
+          - row [ref=e5252]:
+            - 'cell "TK Tariq Jamil Khan GR: IES-2026-111 • Male" [ref=e5253]':
+              - generic [ref=e5254]:
+                - generic [ref=e5255]: TK
+                - generic [ref=e5256]:
+                  - generic "Tariq Jamil Khan" [ref=e5257]
+                  - generic [ref=e5258]: "GR: IES-2026-111 • Male"
+            - 'cell "10th – Div A #1" [ref=e5259]':
+              - generic [ref=e5260]: 10th – Div A
+              - generic [ref=e5261]: "#1"
+            - 'cell "24/3/2011 Grp: A+" [ref=e5262]':
+              - generic [ref=e5263]: 24/3/2011
+              - text: "Grp: A+"
+            - cell "9820110221" [ref=e5264]
+            - cell "•••• •••• 0111" [ref=e5265]
+            - cell "Active" [ref=e5271]
+            - cell [ref=e5273]:
+              - generic [ref=e5274]:
+                - button "View Student Master Profile" [ref=e5275] [cursor=pointer]
+                - button "Edit Student Information" [ref=e5279] [cursor=pointer]
+                - button "Archive Student Enrollment (Mark as Left)" [ref=e5283] [cursor=pointer]
+                - button "Delete Student Record" [ref=e5287] [cursor=pointer]

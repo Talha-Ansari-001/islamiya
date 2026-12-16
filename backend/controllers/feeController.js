@@ -1624,6 +1624,25 @@ export const collectFeePayment = async (req, res, next) => {
 
     await conn.commit();
 
+    await logAudit({
+      userId: req.user?.user_id,
+      username: req.user?.username,
+      actionType: 'COLLECT_FEE',
+      targetEntity: 'fee_receipts',
+      targetId: receiptResult.insertId,
+      afterData: {
+        receipt_id: receiptResult.insertId,
+        receipt_no,
+        student_id: student.student_id,
+        gr_no: student.gr_no,
+        amount_paid: totalReceived,
+        payment_mode: normalizedMode,
+        academic_year: year,
+        remaining_balance: new_balance_amount,
+      },
+      req,
+    });
+
     const divName = student.division
       ? (student.division.startsWith('Division') ? student.division : `Division ${student.division}`)
       : 'Division A';

@@ -1,5 +1,6 @@
 import express from 'express';
 import pool from '../config/db.js';
+import { logAudit } from '../utils/auditLogger.js';
 
 import { authenticateToken, requireRole } from './authRoutes.js';
 
@@ -39,14 +40,34 @@ router.post('/issue', async (req, res, next) => {
     try {
         await conn.beginTransaction();
         const { student_id, academic_year, place, issue_date, ref_no } = req.body;
+        const resolvedDate = toCalendarDate(issue_date) || toCalendarDate(new Date());
+        const resolvedPlace = place || 'BHIWANDI';
 
         const [result] = await conn.execute(
             `INSERT INTO certificate_records (ref_no, student_id, academic_year, issue_date, place)
              VALUES (?, ?, ?, ?, ?)`,
-            [ref_no, student_id, academic_year, issue_date || new Date().toISOString().slice(0, 10), place || 'BHIWANDI']
+            [ref_no, student_id, academic_year, resolvedDate, resolvedPlace]
         );
 
         await conn.commit();
+
+        await logAudit({
+            userId: req.user?.user_id,
+            username: req.user?.username,
+            actionType: 'ISSUE_CERTIFICATE',
+            targetEntity: 'certificate_records',
+            targetId: result.insertId,
+            afterData: {
+                certificate_id: result.insertId,
+                ref_no,
+                student_id,
+                academic_year,
+                issue_date: resolvedDate,
+                place: resolvedPlace,
+            },
+            req,
+        });
+
         res.status(201).json({ success: true, certificate_id: result.insertId, ref_no });
     } catch (err) {
         if (conn) await conn.rollback();

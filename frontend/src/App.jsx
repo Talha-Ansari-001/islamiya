@@ -15,7 +15,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import Login from './components/Login';
-import { logout } from './api';
+import { logout, setUnauthorizedHandler } from './api';
 
 const Dashboard = lazy(() => import('./components/Dashboard'));
 const StudentDirectory = lazy(() => import('./components/StudentDirectory'));
@@ -42,6 +42,7 @@ const ALL_NAV_ITEMS = [
 export default function App() {
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [sessionMessage, setSessionMessage] = useState('');
   const [academicYear, setAcademicYear] = useState(() => {
     const d = new Date();
     const start = d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1;
@@ -61,6 +62,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    setUnauthorizedHandler(() => {
+      localStorage.removeItem('hmy_user');
+      localStorage.removeItem('hmy_session_expiry');
+      setUser(null);
+      setActiveTab('dashboard');
+      setSessionMessage('Your session has expired. Please sign in again.');
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
+  useEffect(() => {
     const storedUser = localStorage.getItem('hmy_user');
     const expiry = localStorage.getItem('hmy_session_expiry');
 
@@ -68,7 +80,12 @@ export default function App() {
       if (Date.now() > parseInt(expiry, 10)) {
         handleLogout();
       } else {
-        setUser(JSON.parse(storedUser));
+        try {
+          setUser(JSON.parse(storedUser));
+        } catch (_) {
+          localStorage.removeItem('hmy_user');
+          localStorage.removeItem('hmy_session_expiry');
+        }
       }
     }
   }, []);
@@ -81,15 +98,35 @@ export default function App() {
     }
     localStorage.removeItem('hmy_user');
     localStorage.removeItem('hmy_session_expiry');
+    setSessionMessage('');
     setUser(null);
     setActiveTab('dashboard');
   };
 
+  const permittedNavItems = useMemo(
+    () => (user ? ALL_NAV_ITEMS.filter((item) => item.roles.includes(user.role)) : []),
+    [user?.role]
+  );
+
   if (!user) {
-    return <Login onLoginSuccess={(u) => { setUser(u); setActiveTab('dashboard'); }} />;
+    return (
+      <Login
+        sessionMessage={sessionMessage}
+        onLoginSuccess={(u) => {
+          setSessionMessage('');
+          setUser(u);
+          setActiveTab('dashboard');
+        }}
+      />
+    );
   }
 
-  const permittedNavItems = ALL_NAV_ITEMS.filter((item) => item.roles.includes(user.role));
+  const canAccess = (tabId) => permittedNavItems.some((item) => item.id === tabId);
+  const handleNavigate = (tabId) => {
+    if (canAccess(tabId)) {
+      setActiveTab(tabId);
+    }
+  };
   const closeDrawer = () => setMobileMenuOpen(false);
 
   return (
@@ -116,7 +153,7 @@ export default function App() {
       <div className="flex-1 flex w-full">
         {/* Sidebar */}
         <aside
-          className={`fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-[#E2E8F0] flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${mobileMenuOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full'}`}
+          className={`fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-[#E2E8F0] flex flex-col transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${mobileMenuOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full'}`}
         >
           {/* Logo header */}
           <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between">
@@ -160,7 +197,7 @@ export default function App() {
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#044D3A]' : 'text-[#94A3B8]'}`} />
                   <div>
                     <div className="text-xs font-medium">{item.label}</div>
-                    <div className="text-[10px] mt-0.5 line-clamp-1 ${isActive ? 'text-[#044D3A]' : 'text-[#94A3B8]'}">
+                    <div className={`text-[10px] mt-0.5 line-clamp-1 ${isActive ? 'text-[#044D3A]' : 'text-[#94A3B8]'}`}>
                       {item.desc}
                     </div>
                   </div>
@@ -237,13 +274,27 @@ export default function App() {
                 </div>
               }
             >
-              {activeTab === 'dashboard' && <Dashboard academicYear={academicYear} onNavigate={setActiveTab} />}
-              {activeTab === 'students' && <StudentDirectory academicYear={academicYear} currentUser={user} />}
-              {activeTab === 'fees' && <FeesManagement academicYear={academicYear} currentUser={user} />}
-              {activeTab === 'history' && <FeeCollectionsHistory academicYear={academicYear} />}
-              {activeTab === 'certificates' && <CertificateHub academicYear={academicYear} />}
-              {activeTab === 'exports' && <ExportHub academicYear={academicYear} />}
-              {activeTab === 'marks' && <MarksEntry academicYear={academicYear} />}
+              {(activeTab === 'dashboard' || !canAccess(activeTab)) && (
+                <Dashboard academicYear={academicYear} onNavigate={handleNavigate} currentUser={user} />
+              )}
+              {activeTab === 'students' && canAccess('students') && (
+                <StudentDirectory academicYear={academicYear} currentUser={user} />
+              )}
+              {activeTab === 'fees' && canAccess('fees') && (
+                <FeesManagement academicYear={academicYear} currentUser={user} />
+              )}
+              {activeTab === 'history' && canAccess('history') && (
+                <FeeCollectionsHistory academicYear={academicYear} currentUser={user} />
+              )}
+              {activeTab === 'certificates' && canAccess('certificates') && (
+                <CertificateHub academicYear={academicYear} />
+              )}
+              {activeTab === 'exports' && canAccess('exports') && (
+                <ExportHub academicYear={academicYear} />
+              )}
+              {activeTab === 'marks' && canAccess('marks') && (
+                <MarksEntry academicYear={academicYear} />
+              )}
               {activeTab === 'users' && user.role === 'admin' && <UserManagement />}
               {activeTab === 'audit' && user.role === 'admin' && <AuditLogViewer />}
             </Suspense>

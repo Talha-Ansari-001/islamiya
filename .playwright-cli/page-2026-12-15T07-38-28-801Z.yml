@@ -1,0 +1,445 @@
+- generic [ref=e28]:
+  - complementary [ref=e29]:
+    - generic [ref=e31]:
+      - generic [ref=e32]: H
+      - generic [ref=e33]:
+        - heading "H.M.Y. MATRU ENGLISH" [level=1] [ref=e34]
+        - paragraph [ref=e35]: admin Portal
+    - generic [ref=e36]:
+      - generic [ref=e37]: Modules (admin)
+      - button "Dashboard School overview & metrics" [ref=e38] [cursor=pointer]:
+        - generic [ref=e43]:
+          - generic [ref=e44]: Dashboard
+          - generic [ref=e45]: School overview & metrics
+      - button "Student Directory Master records & admission" [ref=e46] [cursor=pointer]:
+        - generic [ref=e52]:
+          - generic [ref=e53]: Student Directory
+          - generic [ref=e54]: Master records & admission
+      - button "Fees & Collections Ledgers, installments & receipts" [ref=e55] [cursor=pointer]:
+        - generic [ref=e59]:
+          - generic [ref=e60]: Fees & Collections
+          - generic [ref=e61]: Ledgers, installments & receipts
+      - button "Sales / Fee Register Audit log, re-print & void" [ref=e62] [cursor=pointer]:
+        - generic [ref=e66]:
+          - generic [ref=e67]: Sales / Fee Register
+          - generic [ref=e68]: Audit log, re-print & void
+      - button "Bonafide Certificates Bonafide & character issuance" [ref=e69] [cursor=pointer]:
+        - generic [ref=e73]:
+          - generic [ref=e74]: Bonafide Certificates
+          - generic [ref=e75]: Bonafide & character issuance
+      - button "ID Cards & Exports Direct Excel downloads" [ref=e76] [cursor=pointer]:
+        - generic [ref=e79]:
+          - generic [ref=e80]: ID Cards & Exports
+          - generic [ref=e81]: Direct Excel downloads
+      - button "Marks Entry Grid Grading & subject results" [active] [ref=e82] [cursor=pointer]:
+        - generic [ref=e86]:
+          - generic [ref=e87]: Marks Entry Grid
+          - generic [ref=e88]: Grading & subject results
+      - button "User Management Manage ERP accounts & roles" [ref=e89] [cursor=pointer]:
+        - generic [ref=e92]:
+          - generic [ref=e93]: User Management
+          - generic [ref=e94]: Manage ERP accounts & roles
+      - button "Audit Logs Activity & login tracking" [ref=e95] [cursor=pointer]:
+        - generic [ref=e99]:
+          - generic [ref=e100]: Audit Logs
+          - generic [ref=e101]: Activity & login tracking
+    - generic [ref=e103]:
+      - generic [ref=e104]:
+        - generic [ref=e105]: QA Admin
+        - generic [ref=e106]: "Role: admin"
+      - button "Sign out" [ref=e107] [cursor=pointer]
+  - main [ref=e111]:
+    - generic [ref=e112]:
+      - heading "Marks Entry Grid" [level=2] [ref=e5567]
+      - generic [ref=e115]:
+        - generic [ref=e116]:
+          - generic [ref=e117]: "Academic Year:"
+          - combobox [ref=e118] [cursor=pointer]:
+            - option "2027–2028"
+            - option "2026–2027" [selected]
+            - option "2025–2026"
+            - option "2024–2025"
+        - generic [ref=e120]:
+          - generic [ref=e121]: QA
+          - generic [ref=e122]:
+            - generic [ref=e123]: QA Admin
+            - generic [ref=e124]: admin
+    - generic [ref=e5568]:
+      - generic [ref=e5569]:
+        - generic [ref=e5570]:
+          - heading "Marks Entry Grid & Grading" [level=2] [ref=e5571]
+          - paragraph [ref=e5575]: Interactive spreadsheet editor for subject scores with real-time percentage, grade, and pass/fail calculation.
+        - generic [ref=e5576]:
+          - button "Add Exam" [ref=e5577] [cursor=pointer]
+          - button "Add Subject" [ref=e5579] [cursor=pointer]
+          - button "Save Changes" [ref=e5581] [cursor=pointer]
+      - generic [ref=e5586]:
+        - generic [ref=e5587]:
+          - generic [ref=e5588]: Standard
+          - combobox [ref=e5589] [cursor=pointer]:
+            - option "Jr. KG"
+            - option "Sr. KG"
+            - option "1st" [selected]
+            - option "2nd"
+            - option "3rd"
+            - option "4th"
+            - option "5th"
+            - option "6th"
+            - option "7th"
+            - option "8th"
+            - option "9th"
+            - option "10th"
+        - generic [ref=e5590]:
+          - generic [ref=e5591]: Division
+          - combobox [ref=e5592] [cursor=pointer]:
+            - option "Division A" [selected]
+            - option "Division B"
+            - option "Division C"
+            - option "Division D"
+        - generic [ref=e5593]:
+          - generic [ref=e5594]:
+            - generic [ref=e5595]: Examination
+            - generic [ref=e5596]: 4 exam(s) available
+          - generic [ref=e5597]:
+            - combobox [ref=e5598] [cursor=pointer]:
+              - option "Select Exam"
+              - option "Semester 1 Exam (1st)" [selected]
+              - option "Semester 2 Annual Exam (1st)"
+              - option "Unit Test 1 (1st)"
+              - option "Semester I (1st)"
+            - button "Add Exam" [ref=e5599] [cursor=pointer]
+      - generic [ref=e5602]:
+        - generic [ref=e5610]:
+          - paragraph [ref=e5611]: Students
+          - paragraph [ref=e5612]: "10"
+        - generic [ref=e5618]:
+          - paragraph [ref=e5619]: Class Average
+          - paragraph [ref=e5620]: 2.8%
+        - generic [ref=e5626]:
+          - paragraph [ref=e5627]: Passing (≥40%)
+          - paragraph [ref=e5628]:
+            - text: "0"
+            - generic [ref=e5629]: / 10
+        - generic [ref=e5636]:
+          - paragraph [ref=e5637]: Failing (<40%)
+          - paragraph [ref=e5638]: "10"
+      - generic [ref=e5639]:
+        - table [ref=e5641]:
+          - rowgroup [ref=e5657]:
+            - row [ref=e5658]:
+              - columnheader "Roll" [ref=e5659]
+              - columnheader "Student Name" [ref=e5660]
+              - 'columnheader "English Max: 100 • Pass: 35" [ref=e5661]':
+                - generic [ref=e5662]: English
+                - generic [ref=e5663]: "Max: 100 • Pass: 35"
+              - 'columnheader "Hindi Max: 100 • Pass: 35" [ref=e5664]':
+                - generic [ref=e5665]: Hindi
+                - generic [ref=e5666]: "Max: 100 • Pass: 35"
+              - 'columnheader "Marathi Max: 100 • Pass: 35" [ref=e5667]':
+                - generic [ref=e5668]: Marathi
+                - generic [ref=e5669]: "Max: 100 • Pass: 35"
+              - 'columnheader "Mathematics Max: 100 • Pass: 35" [ref=e5670]':
+                - generic [ref=e5671]: Mathematics
+                - generic [ref=e5672]: "Max: 100 • Pass: 35"
+              - 'columnheader "EVS I Max: 100 • Pass: 35" [ref=e5673]':
+                - generic [ref=e5674]: EVS I
+                - generic [ref=e5675]: "Max: 100 • Pass: 35"
+              - 'columnheader "EVS II Max: 100 • Pass: 35" [ref=e5676]':
+                - generic [ref=e5677]: EVS II
+                - generic [ref=e5678]: "Max: 100 • Pass: 35"
+              - 'columnheader "Urdu Max: 100 • Pass: 35" [ref=e5679]':
+                - generic [ref=e5680]: Urdu
+                - generic [ref=e5681]: "Max: 100 • Pass: 35"
+              - 'columnheader "General Science / EVS Max: 100 • Pass: 35" [ref=e5682]':
+                - generic [ref=e5683]: General Science / EVS
+                - generic [ref=e5684]: "Max: 100 • Pass: 35"
+              - 'columnheader "Social Studies Max: 100 • Pass: 35" [ref=e5685]':
+                - generic [ref=e5686]: Social Studies
+                - generic [ref=e5687]: "Max: 100 • Pass: 35"
+              - columnheader "Total" [ref=e5688]
+              - columnheader "%" [ref=e5689]
+              - columnheader "Grade" [ref=e5690]
+          - rowgroup [ref=e5691]:
+            - row [ref=e5692]:
+              - cell "#1" [ref=e5693]
+              - 'cell "Ayesha Imran Shaikh GR: 1001" [ref=e5694]':
+                - generic [ref=e5695]: Ayesha Imran Shaikh
+                - generic [ref=e5696]: "GR: 1001"
+              - cell [ref=e5697]:
+                - spinbutton "0" [ref=e5698]: "85"
+              - cell [ref=e5699]:
+                - spinbutton "0" [ref=e5700]: "90"
+              - cell [ref=e5701]:
+                - spinbutton "0" [ref=e5702]
+              - cell [ref=e5703]:
+                - spinbutton "0" [ref=e5704]
+              - cell [ref=e5705]:
+                - spinbutton "0" [ref=e5706]
+              - cell [ref=e5707]:
+                - spinbutton "0" [ref=e5708]
+              - cell [ref=e5709]:
+                - spinbutton "0" [ref=e5710]
+              - cell [ref=e5711]:
+                - spinbutton "0" [ref=e5712]
+              - cell [ref=e5713]:
+                - spinbutton "0" [ref=e5714]
+              - cell "175 /900" [ref=e5715]:
+                - text: "175"
+                - generic [ref=e5716]: /900
+              - cell "19.4%" [ref=e5717]
+              - cell "F" [ref=e5718]
+            - row [ref=e5720]:
+              - cell "#2" [ref=e5721]
+              - 'cell "Sana Abdul Rahman Khan GR: 1002" [ref=e5722]':
+                - generic [ref=e5723]: Sana Abdul Rahman Khan
+                - generic [ref=e5724]: "GR: 1002"
+              - cell [ref=e5725]:
+                - spinbutton "0" [ref=e5726]: "75"
+              - cell [ref=e5727]:
+                - spinbutton "0" [ref=e5728]
+              - cell [ref=e5729]:
+                - spinbutton "0" [ref=e5730]
+              - cell [ref=e5731]:
+                - spinbutton "0" [ref=e5732]
+              - cell [ref=e5733]:
+                - spinbutton "0" [ref=e5734]
+              - cell [ref=e5735]:
+                - spinbutton "0" [ref=e5736]
+              - cell [ref=e5737]:
+                - spinbutton "0" [ref=e5738]
+              - cell [ref=e5739]:
+                - spinbutton "0" [ref=e5740]
+              - cell [ref=e5741]:
+                - spinbutton "0" [ref=e5742]
+              - cell "75 /900" [ref=e5743]:
+                - text: "75"
+                - generic [ref=e5744]: /900
+              - cell "8.3%" [ref=e5745]
+              - cell "F" [ref=e5746]
+            - row [ref=e5748]:
+              - cell "#3" [ref=e5749]
+              - 'cell "Ibrahim Yusuf Shaikh GR: 1003" [ref=e5750]':
+                - generic [ref=e5751]: Ibrahim Yusuf Shaikh
+                - generic [ref=e5752]: "GR: 1003"
+              - cell [ref=e5753]:
+                - spinbutton "0" [ref=e5754]
+              - cell [ref=e5755]:
+                - spinbutton "0" [ref=e5756]
+              - cell [ref=e5757]:
+                - spinbutton "0" [ref=e5758]
+              - cell [ref=e5759]:
+                - spinbutton "0" [ref=e5760]
+              - cell [ref=e5761]:
+                - spinbutton "0" [ref=e5762]
+              - cell [ref=e5763]:
+                - spinbutton "0" [ref=e5764]
+              - cell [ref=e5765]:
+                - spinbutton "0" [ref=e5766]
+              - cell [ref=e5767]:
+                - spinbutton "0" [ref=e5768]
+              - cell [ref=e5769]:
+                - spinbutton "0" [ref=e5770]
+              - cell "0 /900" [ref=e5771]:
+                - text: "0"
+                - generic [ref=e5772]: /900
+              - cell "0.0%" [ref=e5773]
+              - cell "F" [ref=e5774]
+            - row [ref=e5776]:
+              - cell "#4" [ref=e5777]
+              - 'cell "Fatima Ismail Patel GR: IES-2026-024" [ref=e5778]':
+                - generic [ref=e5779]: Fatima Ismail Patel
+                - generic [ref=e5780]: "GR: IES-2026-024"
+              - cell [ref=e5781]:
+                - spinbutton "0" [ref=e5782]
+              - cell [ref=e5783]:
+                - spinbutton "0" [ref=e5784]
+              - cell [ref=e5785]:
+                - spinbutton "0" [ref=e5786]
+              - cell [ref=e5787]:
+                - spinbutton "0" [ref=e5788]
+              - cell [ref=e5789]:
+                - spinbutton "0" [ref=e5790]
+              - cell [ref=e5791]:
+                - spinbutton "0" [ref=e5792]
+              - cell [ref=e5793]:
+                - spinbutton "0" [ref=e5794]
+              - cell [ref=e5795]:
+                - spinbutton "0" [ref=e5796]
+              - cell [ref=e5797]:
+                - spinbutton "0" [ref=e5798]
+              - cell "0 /900" [ref=e5799]:
+                - text: "0"
+                - generic [ref=e5800]: /900
+              - cell "0.0%" [ref=e5801]
+              - cell "F" [ref=e5802]
+            - row [ref=e5804]:
+              - cell "#5" [ref=e5805]
+              - 'cell "Rayan Tariq Ansari GR: IES-2026-025" [ref=e5806]':
+                - generic [ref=e5807]: Rayan Tariq Ansari
+                - generic [ref=e5808]: "GR: IES-2026-025"
+              - cell [ref=e5809]:
+                - spinbutton "0" [ref=e5810]
+              - cell [ref=e5811]:
+                - spinbutton "0" [ref=e5812]
+              - cell [ref=e5813]:
+                - spinbutton "0" [ref=e5814]
+              - cell [ref=e5815]:
+                - spinbutton "0" [ref=e5816]
+              - cell [ref=e5817]:
+                - spinbutton "0" [ref=e5818]
+              - cell [ref=e5819]:
+                - spinbutton "0" [ref=e5820]
+              - cell [ref=e5821]:
+                - spinbutton "0" [ref=e5822]
+              - cell [ref=e5823]:
+                - spinbutton "0" [ref=e5824]
+              - cell [ref=e5825]:
+                - spinbutton "0" [ref=e5826]
+              - cell "0 /900" [ref=e5827]:
+                - text: "0"
+                - generic [ref=e5828]: /900
+              - cell "0.0%" [ref=e5829]
+              - cell "F" [ref=e5830]
+            - row [ref=e5832]:
+              - cell "#6" [ref=e5833]
+              - 'cell "Maryam Rizwan Sayyed GR: IES-2026-026" [ref=e5834]':
+                - generic [ref=e5835]: Maryam Rizwan Sayyed
+                - generic [ref=e5836]: "GR: IES-2026-026"
+              - cell [ref=e5837]:
+                - spinbutton "0" [ref=e5838]
+              - cell [ref=e5839]:
+                - spinbutton "0" [ref=e5840]
+              - cell [ref=e5841]:
+                - spinbutton "0" [ref=e5842]
+              - cell [ref=e5843]:
+                - spinbutton "0" [ref=e5844]
+              - cell [ref=e5845]:
+                - spinbutton "0" [ref=e5846]
+              - cell [ref=e5847]:
+                - spinbutton "0" [ref=e5848]
+              - cell [ref=e5849]:
+                - spinbutton "0" [ref=e5850]
+              - cell [ref=e5851]:
+                - spinbutton "0" [ref=e5852]
+              - cell [ref=e5853]:
+                - spinbutton "0" [ref=e5854]
+              - cell "0 /900" [ref=e5855]:
+                - text: "0"
+                - generic [ref=e5856]: /900
+              - cell "0.0%" [ref=e5857]
+              - cell "F" [ref=e5858]
+            - row [ref=e5860]:
+              - cell "#7" [ref=e5861]
+              - 'cell "Ibrahim Wasim Qureshi GR: IES-2026-027" [ref=e5862]':
+                - generic [ref=e5863]: Ibrahim Wasim Qureshi
+                - generic [ref=e5864]: "GR: IES-2026-027"
+              - cell [ref=e5865]:
+                - spinbutton "0" [ref=e5866]
+              - cell [ref=e5867]:
+                - spinbutton "0" [ref=e5868]
+              - cell [ref=e5869]:
+                - spinbutton "0" [ref=e5870]
+              - cell [ref=e5871]:
+                - spinbutton "0" [ref=e5872]
+              - cell [ref=e5873]:
+                - spinbutton "0" [ref=e5874]
+              - cell [ref=e5875]:
+                - spinbutton "0" [ref=e5876]
+              - cell [ref=e5877]:
+                - spinbutton "0" [ref=e5878]
+              - cell [ref=e5879]:
+                - spinbutton "0" [ref=e5880]
+              - cell [ref=e5881]:
+                - spinbutton "0" [ref=e5882]
+              - cell "0 /900" [ref=e5883]:
+                - text: "0"
+                - generic [ref=e5884]: /900
+              - cell "0.0%" [ref=e5885]
+              - cell "F" [ref=e5886]
+            - row [ref=e5888]:
+              - cell "#8" [ref=e5889]
+              - 'cell "Sara Nadeem Siddiqui GR: IES-2026-028" [ref=e5890]':
+                - generic [ref=e5891]: Sara Nadeem Siddiqui
+                - generic [ref=e5892]: "GR: IES-2026-028"
+              - cell [ref=e5893]:
+                - spinbutton "0" [ref=e5894]
+              - cell [ref=e5895]:
+                - spinbutton "0" [ref=e5896]
+              - cell [ref=e5897]:
+                - spinbutton "0" [ref=e5898]
+              - cell [ref=e5899]:
+                - spinbutton "0" [ref=e5900]
+              - cell [ref=e5901]:
+                - spinbutton "0" [ref=e5902]
+              - cell [ref=e5903]:
+                - spinbutton "0" [ref=e5904]
+              - cell [ref=e5905]:
+                - spinbutton "0" [ref=e5906]
+              - cell [ref=e5907]:
+                - spinbutton "0" [ref=e5908]
+              - cell [ref=e5909]:
+                - spinbutton "0" [ref=e5910]
+              - cell "0 /900" [ref=e5911]:
+                - text: "0"
+                - generic [ref=e5912]: /900
+              - cell "0.0%" [ref=e5913]
+              - cell "F" [ref=e5914]
+            - row [ref=e5916]:
+              - cell "#9" [ref=e5917]
+              - 'cell "Hamza Nasir Khan GR: IES-2026-029" [ref=e5918]':
+                - generic [ref=e5919]: Hamza Nasir Khan
+                - generic [ref=e5920]: "GR: IES-2026-029"
+              - cell [ref=e5921]:
+                - spinbutton "0" [ref=e5922]
+              - cell [ref=e5923]:
+                - spinbutton "0" [ref=e5924]
+              - cell [ref=e5925]:
+                - spinbutton "0" [ref=e5926]
+              - cell [ref=e5927]:
+                - spinbutton "0" [ref=e5928]
+              - cell [ref=e5929]:
+                - spinbutton "0" [ref=e5930]
+              - cell [ref=e5931]:
+                - spinbutton "0" [ref=e5932]
+              - cell [ref=e5933]:
+                - spinbutton "0" [ref=e5934]
+              - cell [ref=e5935]:
+                - spinbutton "0" [ref=e5936]
+              - cell [ref=e5937]:
+                - spinbutton "0" [ref=e5938]
+              - cell "0 /900" [ref=e5939]:
+                - text: "0"
+                - generic [ref=e5940]: /900
+              - cell "0.0%" [ref=e5941]
+              - cell "F" [ref=e5942]
+            - row [ref=e5944]:
+              - cell "#10" [ref=e5945]
+              - 'cell "Ananya Rajesh Sharma GR: IES-2026-030" [ref=e5946]':
+                - generic [ref=e5947]: Ananya Rajesh Sharma
+                - generic [ref=e5948]: "GR: IES-2026-030"
+              - cell [ref=e5949]:
+                - spinbutton "0" [ref=e5950]
+              - cell [ref=e5951]:
+                - spinbutton "0" [ref=e5952]
+              - cell [ref=e5953]:
+                - spinbutton "0" [ref=e5954]
+              - cell [ref=e5955]:
+                - spinbutton "0" [ref=e5956]
+              - cell [ref=e5957]:
+                - spinbutton "0" [ref=e5958]
+              - cell [ref=e5959]:
+                - spinbutton "0" [ref=e5960]
+              - cell [ref=e5961]:
+                - spinbutton "0" [ref=e5962]
+              - cell [ref=e5963]:
+                - spinbutton "0" [ref=e5964]
+              - cell [ref=e5965]:
+                - spinbutton "0" [ref=e5966]
+              - cell "0 /900" [ref=e5967]:
+                - text: "0"
+                - generic [ref=e5968]: /900
+              - cell "0.0%" [ref=e5969]
+              - cell "F" [ref=e5970]
+        - generic [ref=e5972]:
+          - generic [ref=e5973]: Scores are validated between 0 and 100 with real-time percentage and grade calculations. Click "Save Changes" to commit edited cells only.
+          - button "Save Changes" [ref=e5975] [cursor=pointer]

@@ -2,7 +2,8 @@ import pool from '../config/db.js';
 
 export async function logAudit({ userId, username, actionType, targetEntity, targetId, beforeData, afterData, req }) {
   try {
-    const ip = req?.ip || req?.headers?.['x-forwarded-for'] || '127.0.0.1';
+    // req.ip honours the trust-proxy setting and cannot be forged by a client header
+    const ip = (req?.ip || req?.socket?.remoteAddress || '127.0.0.1').slice(0, 45);
     await pool.execute(
       `INSERT INTO audit_logs (user_id, username, action_type, target_entity, target_id, before_data, after_data, ip_address)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,

@@ -1,12 +1,37 @@
-import { useState } from 'react';
-import { X, ShieldCheck, User, Calendar, Phone, MapPin, Mail, Award } from 'lucide-react';
-import { getStudentAadhaar } from '../api';
+import { useState, useEffect } from 'react';
+import { X, ShieldCheck, User, Phone, MapPin, Mail, Award } from 'lucide-react';
+import { getStudentAadhaar, getStudentPhotoBlob } from '../api';
 
 export default function StudentDetailModal({ student, onClose, currentUser }) {
-  if (!student) return null;
-
   const [revealed, setRevealed] = useState(null);
   const [revealing, setRevealing] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl = null;
+    setPhotoUrl(null);
+    setRevealed(null);
+
+    if (student?.student_id && student?.photo_filename) {
+      getStudentPhotoBlob(student.student_id)
+        .then((blob) => {
+          if (!active || !blob) return;
+          objectUrl = URL.createObjectURL(blob);
+          setPhotoUrl(objectUrl);
+        })
+        .catch(() => {
+          if (active) setPhotoUrl(null);
+        });
+    }
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [student?.student_id, student?.photo_filename]);
+
+  if (!student) return null;
 
   async function handleReveal() {
     setRevealing(true);
@@ -26,8 +51,17 @@ export default function StudentDetailModal({ student, onClose, currentUser }) {
       <div className="relative w-full max-w-lg bg-white rounded-lg shadow-lg border border-[#E2E8F0] overflow-hidden my-3 sm:my-4 flex flex-col max-h-[90vh]">
         <div className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-[#E2E8F0] bg-[#044D3A] text-white shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white/20 flex items-center justify-center font-medium shrink-0">
-              {initials}
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-white/20 border border-white/25 overflow-hidden flex items-center justify-center font-medium shrink-0">
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt={student.student_name}
+                  onError={() => setPhotoUrl(null)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                initials
+              )}
             </div>
             <div className="min-w-0">
               <h3 className="text-sm sm:text-base font-semibold truncate">{student.student_name}</h3>

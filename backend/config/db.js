@@ -11,6 +11,11 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  // DATE columns are calendar values, not instants: keep them as 'YYYY-MM-DD'
+  // so JSON serialisation cannot shift the day in non-UTC timezones.
+  dateStrings: ['DATE'],
+  connectionLimit: 10,
+  queueLimit: 0,
   // Automatically disable SSL for local MySQL, enable SSL for Aiven in production
   ssl: isProduction
     ? {
@@ -18,6 +23,7 @@ const pool = mysql.createPool({
         ...(process.env.DB_SSL_CA ? { ca: process.env.DB_SSL_CA } : {}),
       }
     : false,
+  dateStrings: ['DATE'],
 });
 
 export default pool;

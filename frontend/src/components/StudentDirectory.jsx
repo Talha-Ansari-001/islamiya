@@ -7,14 +7,13 @@ import {
   Eye,
   Edit,
   Trash2,
+  Archive,
   ShieldCheck,
   CreditCard,
-  Download,
   AlertCircle,
   CheckCircle2,
-  Filter,
 } from 'lucide-react';
-import { getStudents, deleteStudent, downloadIdCards } from '../api';
+import { getStudents, deleteStudent, archiveStudent, downloadIdCards } from '../api';
 import AddStudentModal from './AddStudentModal';
 import EditStudentModal from './EditStudentModal';
 import StudentDetailModal from './StudentDetailModal';
@@ -34,11 +33,19 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
   const [selectedStudentForView, setSelectedStudentForView] = useState(null);
   const [selectedStudentForEdit, setSelectedStudentForEdit] = useState(null);
   const [studentToDelete, setStudentToDelete] = useState(null);
+  const [studentToArchive, setStudentToArchive] = useState(null);
+  const [deleteError, setDeleteError] = useState('');
   const [deleting, setDeleting] = useState(false);
-  const [notification, setNotification] = useState('');
+  const [archiving, setArchiving] = useState(false);
+  const [notification, setNotification] = useState(null);
   const [error, setError] = useState(null);
   const [downloadingId, setDownloadingId] = useState(false);
   const requestIdRef = useRef(0);
+
+  const showToast = (text, type = 'success') => {
+    setNotification({ text, type });
+    setTimeout(() => setNotification(null), 4000);
+  };
 
   const [filters, setFilters] = useState({
     std: '',
@@ -83,17 +90,48 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
   const handleDeleteConfirm = async () => {
     if (!studentToDelete) return;
     setDeleting(true);
+    setDeleteError('');
     try {
       await deleteStudent(studentToDelete.student_id);
-      setNotification(`Student ${studentToDelete.student_name} deleted`);
-      setTimeout(() => setNotification(''), 4000);
+      showToast(`Student ${studentToDelete.student_name} deleted successfully.`, 'success');
       setStudentToDelete(null);
       fetchStudents();
     } catch (err) {
       console.error(err);
-      setNotification('Failed to delete student.');
+      const msg =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Failed to delete student.';
+      setDeleteError(msg);
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleArchiveConfirm = async (targetStudent) => {
+    const target = targetStudent || studentToArchive || studentToDelete;
+    if (!target) return;
+    setArchiving(true);
+    setDeleteError('');
+    try {
+      await archiveStudent(target.student_id, academicYear);
+      showToast(`Student ${target.student_name} archived (marked as Left).`, 'success');
+      setStudentToArchive(null);
+      setStudentToDelete(null);
+      fetchStudents();
+    } catch (err) {
+      console.error(err);
+      const msg =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Failed to archive student.';
+      if (studentToDelete) {
+        setDeleteError(msg);
+      } else {
+        showToast(msg, 'error');
+      }
+    } finally {
+      setArchiving(false);
     }
   };
 
@@ -105,11 +143,10 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
         std: filters.std || undefined,
         division: filters.division || undefined,
       });
-      setNotification('Filtered class ID Cards exported');
-      setTimeout(() => setNotification(''), 4000);
+      showToast('Filtered class ID Cards exported.', 'success');
     } catch (err) {
       console.error(err);
-      setNotification('Failed to download ID cards.');
+      showToast('Failed to download ID cards.', 'error');
     } finally {
       setDownloadingId(false);
     }
@@ -147,9 +184,13 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
       </div>
 
       {notification && (
-        <div className={`flex items-center gap-2 px-4 py-3 rounded-lg text-[10px] font-medium transition ${notification.includes('success') ? 'bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20' : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'}`}>
-          <CheckCircle2 className="w-3 h-3 shrink-0" />
-          <span>{notification}</span>
+        <div className={`flex items-center gap-2 px-4 py-3 rounded-lg text-[10px] font-medium transition ${notification.type === 'success' ? 'bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20' : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'}`}>
+          {notification.type === 'success' ? (
+            <CheckCircle2 className="w-3 h-3 shrink-0" />
+          ) : (
+            <AlertCircle className="w-3 h-3 shrink-0" />
+          )}
+          <span>{notification.text}</span>
         </div>
       )}
 
@@ -310,8 +351,14 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                       </td>
 
                       <td className="py-3 px-3 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#044D3A]">
-                          {st.status || 'Active'}
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            st.status === 'Left'
+                              ? 'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]'
+                              : 'bg-[#ECFDF5] text-[#044D3A]'
+                          }`}
+                        >
+                          {st.status === 'Left' ? 'Left (Archived)' : st.status || 'Active'}
                         </span>
                       </td>
 
@@ -333,13 +380,28 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                             <Edit className="w-3 h-3" />
                           </button>
 
-                          <button
-                            onClick={() => setStudentToDelete(st)}
-                            title="Delete Student Record"
-                            className="p-1.5 rounded-lg text-[#475569] hover:text-[#B91C1C] hover:bg-[#FEF2F2] focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                          </button>
+                          {st.status !== 'Left' && (
+                            <button
+                              onClick={() => setStudentToArchive(st)}
+                              title="Archive Student Enrollment (Mark as Left)"
+                              className="p-1.5 rounded-lg text-[#475569] hover:text-[#B45309] hover:bg-[#FEF3C7] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/20 transition-colors cursor-pointer"
+                            >
+                              <Archive className="w-3 h-3" />
+                            </button>
+                          )}
+
+                          {currentUser?.role === 'admin' && (
+                            <button
+                              onClick={() => {
+                                setDeleteError('');
+                                setStudentToDelete(st);
+                              }}
+                              title="Delete Student Record"
+                              className="p-1.5 rounded-lg text-[#475569] hover:text-[#B91C1C] hover:bg-[#FEF2F2] focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20 transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -358,8 +420,7 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
           onClose={() => setShowAddModal(false)}
           onSuccess={() => {
             setShowAddModal(false);
-            setNotification('New student admission created');
-            setTimeout(() => setNotification(''), 4000);
+            showToast('New student admission created.', 'success');
             fetchStudents();
           }}
         />
@@ -379,12 +440,52 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
           onClose={() => setSelectedStudentForEdit(null)}
           onSuccess={() => {
             setSelectedStudentForEdit(null);
-            setNotification('Student record updated');
-            setTimeout(() => setNotification(''), 4000);
+            showToast('Student record updated.', 'success');
             fetchStudents();
           }}
           currentUser={currentUser}
         />
+      )}
+
+      {studentToArchive && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#000000]/40 backdrop-blur-sm">
+          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-5 max-w-md w-full max-h-[90vh] overflow-y-auto border border-[#E2E8F0] space-y-4">
+            <div className="flex items-center gap-3 text-[#B45309]">
+              <div className="p-2.5 bg-[#FEF3C7] rounded-lg shrink-0">
+                <Archive className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#0F172A]">Archive Student Enrollment?</h3>
+                <p className="text-[10px] text-[#475569]">
+                  Marks enrollment as Left while preserving fee receipts, certificates, and audit history.
+                </p>
+              </div>
+            </div>
+
+            <p className="text-[10px] sm:text-xs text-[#475569] bg-[#F8FAFC] p-3 rounded-lg border border-[#E2E8F0]">
+              Archive <strong className="text-[#0F172A]">{studentToArchive.student_name}</strong> (GR No: {studentToArchive.gr_no}) for {academicYear}?
+            </p>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setStudentToArchive(null)}
+                className="px-4 py-2 border border-[#E2E8F0] text-[#0F172A] font-medium rounded-lg text-[10px] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={archiving}
+                onClick={() => handleArchiveConfirm(studentToArchive)}
+                className="flex items-center gap-1.5 px-4 py-2 bg-[#B45309] text-white text-[10px] font-medium rounded-lg hover:bg-[#92400E] transition-colors disabled:opacity-60 shadow-sm cursor-pointer"
+              >
+                {archiving && <Loader2 className="w-2.5 h-2.5 animate-spin" />}
+                {archiving ? 'Archiving...' : 'Archive Enrollment'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {studentToDelete && (
@@ -405,17 +506,37 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
               <strong className="text-[#0F172A]">{studentToDelete.student_name}</strong> (GR No: {studentToDelete.gr_no})?
             </p>
 
-            <div className="flex justify-end gap-2 pt-2">
+            {deleteError && (
+              <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] px-3 py-2.5 rounded-lg text-[10px] font-medium space-y-2">
+                <p>{deleteError}</p>
+              </div>
+            )}
+
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setStudentToDelete(null)}
+                onClick={() => {
+                  setDeleteError('');
+                  setStudentToDelete(null);
+                }}
                 className="px-4 py-2 border border-[#E2E8F0] text-[#0F172A] font-medium rounded-lg text-[10px] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
               >
                 Cancel
               </button>
+              {studentToDelete.status !== 'Left' && (
+                <button
+                  type="button"
+                  disabled={archiving || deleting}
+                  onClick={() => handleArchiveConfirm(studentToDelete)}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-[#B45309] text-white text-[10px] font-medium rounded-lg hover:bg-[#92400E] transition-colors disabled:opacity-60 shadow-sm cursor-pointer"
+                >
+                  {archiving && <Loader2 className="w-2.5 h-2.5 animate-spin" />}
+                  {archiving ? 'Archiving...' : 'Archive Enrollment Instead'}
+                </button>
+              )}
               <button
                 type="button"
-                disabled={deleting}
+                disabled={deleting || archiving}
                 onClick={handleDeleteConfirm}
                 className="flex items-center gap-1.5 px-4 py-2 bg-[#B91C1C] text-white text-[10px] font-medium rounded-lg hover:bg-[#991B1B] transition-colors disabled:opacity-60 shadow-sm hover:shadow-md cursor-pointer"
               >

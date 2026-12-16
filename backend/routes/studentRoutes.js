@@ -180,7 +180,7 @@ router.get('/students/:id/aadhaar', authenticateToken, requireRole('admin'), asy
 // ---------------------------------------------------------------------------
 // GET /api/students/recent  — Recently enrolled students (limit 5)
 // ---------------------------------------------------------------------------
-router.get('/students/recent', authenticateToken, async (req, res, next) => {
+router.get('/students/recent', authenticateToken, requireRole('admin', 'staff'), async (req, res, next) => {
   try {
     const academic_year = req.query.academic_year || '2026-2027';
 
@@ -214,7 +214,8 @@ router.get('/students/recent', authenticateToken, async (req, res, next) => {
 // ---------------------------------------------------------------------------
 // GET /api/students/stats  — Dashboard counters & security metrics
 // ---------------------------------------------------------------------------
-router.get('/students/stats', authenticateToken, async (req, res, next) => {
+// Aggregate counters only (no names) — every role needs these for the dashboard.
+router.get('/students/stats', authenticateToken, requireRole('admin', 'staff'), async (req, res, next) => {
   try {
     const academic_year = req.query.academic_year || '2026-2027';
 
@@ -320,13 +321,18 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
 
     await conn.commit();
 
+    const fullName = [first_name, middle_name, last_name]
+      .map((p) => (typeof p === 'string' ? p.trim() : ''))
+      .filter(Boolean)
+      .join(' ');
+
     await logAudit({
       userId: req.user.user_id,
       username: req.user.username,
       actionType: 'CREATE_STUDENT',
       targetEntity: 'student',
       targetId: studentId,
-      afterData: { gr_no, full_name: `${first_name} ${last_name}`, std, division, roll_no },
+      afterData: { gr_no: gr_no.trim(), full_name: fullName, std, division, roll_no },
       req,
     });
 
@@ -470,6 +476,69 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
 });
 
 // ---------------------------------------------------------------------------
+// PATCH /api/students/:id/archive  — Archive student enrollment (mark as Left)
+// ---------------------------------------------------------------------------
+router.patch('/students/:id/archive', authenticateToken, requireRole('admin', 'staff'), async (req, res, next) => {
+  try {
+    const studentId = parseInt(req.params.id, 10);
+    if (!studentId || Number.isNaN(studentId) || studentId <= 0) {
+      return res.status(400).json({ error: 'Valid student ID is required' });
+    }
+
+    const academicYear = req.body?.academic_year || req.query?.academic_year;
+    const [students] = await pool.query(
+      'SELECT student_id, gr_no, first_name, middle_name, last_name FROM students WHERE student_id = ?',
+      [studentId]
+    );
+    if (students.length === 0) {
+      return res.status(404).json({ error: 'Student not found' });
+    }
+
+    const [enrollments] = academicYear
+      ? await pool.query('SELECT enrollment_id, academic_year, status FROM academic_enrollments WHERE student_id = ? AND academic_year = ?', [studentId, academicYear])
+      : await pool.query('SELECT enrollment_id, academic_year, status FROM academic_enrollments WHERE student_id = ?', [studentId]);
+
+    if (enrollments.length === 0) {
+      return res.status(404).json({ error: 'No enrollment record found to archive' });
+    }
+
+    if (academicYear) {
+      await pool.execute(
+        "UPDATE academic_enrollments SET status = 'Left' WHERE student_id = ? AND academic_year = ?",
+        [studentId, academicYear]
+      );
+    } else {
+      await pool.execute(
+        "UPDATE academic_enrollments SET status = 'Left' WHERE student_id = ?",
+        [studentId]
+      );
+    }
+
+    await logAudit({
+      userId: req.user.user_id,
+      username: req.user.username,
+      actionType: 'ARCHIVE_STUDENT',
+      targetEntity: 'student',
+      targetId: studentId,
+      beforeData: {
+        gr_no: students[0].gr_no,
+        statuses: enrollments.map((e) => ({ academic_year: e.academic_year, status: e.status })),
+      },
+      afterData: {
+        gr_no: students[0].gr_no,
+        status: 'Left',
+        academic_year: academicYear || 'ALL',
+      },
+      req,
+    });
+
+    res.json({ success: true, message: 'Student enrollment archived (marked as Left).' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
 // DELETE /api/students/:id  — Delete student (ADMIN ONLY)
 // ---------------------------------------------------------------------------
 router.delete('/students/:id', authenticateToken, requireRole('admin'), async (req, res, next) => {
@@ -489,6 +558,19 @@ router.delete('/students/:id', authenticateToken, requireRole('admin'), async (r
       return res.status(409).json({
         error: 'Deletion Blocked',
         message: `Cannot delete student because financial payment receipts (e.g. ${receipts[0].receipt_no}) exist. Archive the student enrollment instead.`,
+      });
+    }
+
+    // Check for existing issued certificates to preserve official records
+    const [certs] = await pool.query(
+      'SELECT certificate_id, ref_no FROM certificate_records WHERE student_id = ? LIMIT 1',
+      [studentId]
+    );
+
+    if (certs.length > 0) {
+      return res.status(409).json({
+        error: 'Deletion Blocked',
+        message: `Cannot delete student because issued certificates (e.g. ${certs[0].ref_no}) exist. Archive the student enrollment instead.`,
       });
     }
 

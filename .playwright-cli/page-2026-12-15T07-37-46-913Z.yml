@@ -1,0 +1,212 @@
+- generic [ref=e28]:
+  - complementary [ref=e29]:
+    - generic [ref=e31]:
+      - generic [ref=e32]: H
+      - generic [ref=e33]:
+        - heading "H.M.Y. MATRU ENGLISH" [level=1] [ref=e34]
+        - paragraph [ref=e35]: admin Portal
+    - generic [ref=e36]:
+      - generic [ref=e37]: Modules (admin)
+      - button "Dashboard School overview & metrics" [ref=e38] [cursor=pointer]:
+        - generic [ref=e43]:
+          - generic [ref=e44]: Dashboard
+          - generic [ref=e45]: School overview & metrics
+      - button "Student Directory Master records & admission" [ref=e46] [cursor=pointer]:
+        - generic [ref=e52]:
+          - generic [ref=e53]: Student Directory
+          - generic [ref=e54]: Master records & admission
+      - button "Fees & Collections Ledgers, installments & receipts" [ref=e55] [cursor=pointer]:
+        - generic [ref=e59]:
+          - generic [ref=e60]: Fees & Collections
+          - generic [ref=e61]: Ledgers, installments & receipts
+      - button "Sales / Fee Register Audit log, re-print & void" [ref=e62] [cursor=pointer]:
+        - generic [ref=e66]:
+          - generic [ref=e67]: Sales / Fee Register
+          - generic [ref=e68]: Audit log, re-print & void
+      - button "Bonafide Certificates Bonafide & character issuance" [ref=e69] [cursor=pointer]:
+        - generic [ref=e73]:
+          - generic [ref=e74]: Bonafide Certificates
+          - generic [ref=e75]: Bonafide & character issuance
+      - button "ID Cards & Exports Direct Excel downloads" [ref=e76] [cursor=pointer]:
+        - generic [ref=e79]:
+          - generic [ref=e80]: ID Cards & Exports
+          - generic [ref=e81]: Direct Excel downloads
+      - button "Marks Entry Grid Grading & subject results" [ref=e82] [cursor=pointer]:
+        - generic [ref=e86]:
+          - generic [ref=e87]: Marks Entry Grid
+          - generic [ref=e88]: Grading & subject results
+      - button "User Management Manage ERP accounts & roles" [ref=e89] [cursor=pointer]:
+        - generic [ref=e92]:
+          - generic [ref=e93]: User Management
+          - generic [ref=e94]: Manage ERP accounts & roles
+      - button "Audit Logs Activity & login tracking" [ref=e95] [cursor=pointer]:
+        - generic [ref=e99]:
+          - generic [ref=e100]: Audit Logs
+          - generic [ref=e101]: Activity & login tracking
+    - generic [ref=e103]:
+      - generic [ref=e104]:
+        - generic [ref=e105]: QA Admin
+        - generic [ref=e106]: "Role: admin"
+      - button "Sign out" [ref=e107] [cursor=pointer]
+  - main [ref=e111]:
+    - generic [ref=e112]:
+      - heading "Bonafide Certificates" [level=2] [ref=e5291]
+      - generic [ref=e115]:
+        - generic [ref=e116]:
+          - generic [ref=e117]: "Academic Year:"
+          - combobox [ref=e118] [cursor=pointer]:
+            - option "2027–2028"
+            - option "2026–2027" [selected]
+            - option "2025–2026"
+            - option "2024–2025"
+        - generic [ref=e120]:
+          - generic [ref=e121]: QA
+          - generic [ref=e122]:
+            - generic [ref=e123]: QA Admin
+            - generic [ref=e124]: admin
+    - generic [ref=e5292]:
+      - generic [ref=e5293]:
+        - generic [ref=e5299]:
+          - heading "Bonafide Certificate Issuance & Registry" [level=2] [ref=e5300]
+          - paragraph [ref=e5301]: Issue official Bonafide & Character certificates formatted for A5 paper
+        - generic [ref=e5302]:
+          - button "Issue Certificate" [ref=e5303] [cursor=pointer]
+          - button "Issued Log (16)" [active] [ref=e5307] [cursor=pointer]
+      - table [ref=e5429]:
+        - rowgroup [ref=e5430]:
+          - row [ref=e5431]:
+            - columnheader "Ref. No." [ref=e5432]
+            - columnheader "Student Name" [ref=e5433]
+            - columnheader "Standard" [ref=e5434]
+            - columnheader "Issue Date" [ref=e5435]
+            - columnheader "Place" [ref=e5436]
+            - columnheader "Actions" [ref=e5437]
+        - rowgroup [ref=e5438]:
+          - row [ref=e5439]:
+            - cell "HMYMES/BONA-2026-900" [ref=e5440]
+            - cell "Tariq Jamil Khan" [ref=e5441]
+            - cell "10th • A" [ref=e5442]
+            - cell "2026-12-15" [ref=e5443]
+            - cell "BHIWANDI" [ref=e5444]
+            - cell [ref=e5445]:
+              - button "Re-Print" [ref=e5446] [cursor=pointer]
+          - row [ref=e5447]:
+            - cell "HMYMES/BONA-2026-015" [ref=e5448]
+            - cell "Sana Abdul Rahman Khan" [ref=e5449]
+            - cell "1st • A" [ref=e5450]
+            - cell "2026-11-05" [ref=e5451]
+            - cell "BHIWANDI" [ref=e5452]
+            - cell [ref=e5453]:
+              - button "Re-Print" [ref=e5454] [cursor=pointer]
+          - row [ref=e5455]:
+            - cell "HMYMES/BONA-2026-014" [ref=e5456]
+            - cell "Ayesha Imran Shaikh" [ref=e5457]
+            - cell "1st • A" [ref=e5458]
+            - cell "2026-11-04" [ref=e5459]
+            - cell "BHIWANDI" [ref=e5460]
+            - cell [ref=e5461]:
+              - button "Re-Print" [ref=e5462] [cursor=pointer]
+          - row [ref=e5463]:
+            - cell "HMYMES/BONA-2026-013" [ref=e5464]
+            - cell "Rayan Tariq Ansari" [ref=e5465]
+            - cell "1st • A" [ref=e5466]
+            - cell "2026-11-03" [ref=e5467]
+            - cell "BHIWANDI" [ref=e5468]
+            - cell [ref=e5469]:
+              - button "Re-Print" [ref=e5470] [cursor=pointer]
+          - row [ref=e5471]:
+            - cell "HMYMES/BONA-2026-012" [ref=e5472]
+            - cell "Ayesha Imran Shaikh" [ref=e5473]
+            - cell "1st • A" [ref=e5474]
+            - cell "2026-11-03" [ref=e5475]
+            - cell "BHIWANDI" [ref=e5476]
+            - cell [ref=e5477]:
+              - button "Re-Print" [ref=e5478] [cursor=pointer]
+          - row [ref=e5479]:
+            - cell "HMYMES/BONA-2026-011" [ref=e5480]
+            - cell "Ayesha Imran Shaikh" [ref=e5481]
+            - cell "1st • A" [ref=e5482]
+            - cell "2026-11-03" [ref=e5483]
+            - cell "BHIWANDI" [ref=e5484]
+            - cell [ref=e5485]:
+              - button "Re-Print" [ref=e5486] [cursor=pointer]
+          - row [ref=e5487]:
+            - cell "HMYMES/BONA-2026-010" [ref=e5488]
+            - cell "Sana Abdul Rahman Khan" [ref=e5489]
+            - cell "1st • A" [ref=e5490]
+            - cell "2026-11-03" [ref=e5491]
+            - cell "BHIWANDI" [ref=e5492]
+            - cell [ref=e5493]:
+              - button "Re-Print" [ref=e5494] [cursor=pointer]
+          - row [ref=e5495]:
+            - cell "HMYMES/BONA-2026-009" [ref=e5496]
+            - cell "Ayesha Imran Shaikh" [ref=e5497]
+            - cell "1st • A" [ref=e5498]
+            - cell "2026-11-03" [ref=e5499]
+            - cell "BHIWANDI" [ref=e5500]
+            - cell [ref=e5501]:
+              - button "Re-Print" [ref=e5502] [cursor=pointer]
+          - row [ref=e5503]:
+            - cell "HMYMES/BONA-2026-008" [ref=e5504]
+            - cell "Ayesha Imran Shaikh" [ref=e5505]
+            - cell "1st • A" [ref=e5506]
+            - cell "2026-11-03" [ref=e5507]
+            - cell "BHIWANDI" [ref=e5508]
+            - cell [ref=e5509]:
+              - button "Re-Print" [ref=e5510] [cursor=pointer]
+          - row [ref=e5511]:
+            - cell "HMYMES/BONA-2026-007" [ref=e5512]
+            - cell "Ayesha Imran Shaikh" [ref=e5513]
+            - cell "1st • A" [ref=e5514]
+            - cell "2026-11-03" [ref=e5515]
+            - cell "BHIWANDI" [ref=e5516]
+            - cell [ref=e5517]:
+              - button "Re-Print" [ref=e5518] [cursor=pointer]
+          - row [ref=e5519]:
+            - cell "HMYMES/BONA-2026-006" [ref=e5520]
+            - cell "Ayesha Imran Shaikh" [ref=e5521]
+            - cell "1st • A" [ref=e5522]
+            - cell "2026-11-03" [ref=e5523]
+            - cell "BHIWANDI" [ref=e5524]
+            - cell [ref=e5525]:
+              - button "Re-Print" [ref=e5526] [cursor=pointer]
+          - row [ref=e5527]:
+            - cell "HMYMES/BONA-2026-005" [ref=e5528]
+            - cell "Ayesha Imran Shaikh" [ref=e5529]
+            - cell "1st • A" [ref=e5530]
+            - cell "2026-11-03" [ref=e5531]
+            - cell "BHIWANDI" [ref=e5532]
+            - cell [ref=e5533]:
+              - button "Re-Print" [ref=e5534] [cursor=pointer]
+          - row [ref=e5535]:
+            - cell "HMYMES/BONA-2026-004" [ref=e5536]
+            - cell "Ayesha Imran Shaikh" [ref=e5537]
+            - cell "1st • A" [ref=e5538]
+            - cell "2026-11-03" [ref=e5539]
+            - cell "BHIWANDI" [ref=e5540]
+            - cell [ref=e5541]:
+              - button "Re-Print" [ref=e5542] [cursor=pointer]
+          - row [ref=e5543]:
+            - cell "HMYMES/BONA-2026-003" [ref=e5544]
+            - cell "Ayesha Imran Shaikh" [ref=e5545]
+            - cell "1st • A" [ref=e5546]
+            - cell "2026-11-02" [ref=e5547]
+            - cell "BHIWANDI" [ref=e5548]
+            - cell [ref=e5549]:
+              - button "Re-Print" [ref=e5550] [cursor=pointer]
+          - row [ref=e5551]:
+            - cell "HMYMES/BONA-2026-002" [ref=e5552]
+            - cell "Sana Abdul Rahman Khan" [ref=e5553]
+            - cell "1st • A" [ref=e5554]
+            - cell "2026-11-02" [ref=e5555]
+            - cell "BHIWANDI" [ref=e5556]
+            - cell [ref=e5557]:
+              - button "Re-Print" [ref=e5558] [cursor=pointer]
+          - row [ref=e5559]:
+            - cell "HMYMES/BONA-2026-001" [ref=e5560]
+            - cell "Bilal Anwar Shaikh" [ref=e5561]
+            - cell "2nd • A" [ref=e5562]
+            - cell "2026-11-02" [ref=e5563]
+            - cell "BHIWANDI" [ref=e5564]
+            - cell [ref=e5565]:
+              - button "Re-Print" [ref=e5566] [cursor=pointer]

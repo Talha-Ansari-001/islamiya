@@ -1,0 +1,185 @@
+- generic [ref=e28]:
+  - complementary [ref=e29]:
+    - generic [ref=e31]:
+      - generic [ref=e32]: H
+      - generic [ref=e33]:
+        - heading "H.M.Y. MATRU ENGLISH" [level=1] [ref=e34]
+        - paragraph [ref=e35]: admin Portal
+    - generic [ref=e36]:
+      - generic [ref=e37]: Modules (admin)
+      - button "Dashboard School overview & metrics" [ref=e38] [cursor=pointer]:
+        - generic [ref=e43]:
+          - generic [ref=e44]: Dashboard
+          - generic [ref=e45]: School overview & metrics
+      - button "Student Directory Master records & admission" [ref=e46] [cursor=pointer]:
+        - generic [ref=e52]:
+          - generic [ref=e53]: Student Directory
+          - generic [ref=e54]: Master records & admission
+      - button "Fees & Collections Ledgers, installments & receipts" [ref=e55] [cursor=pointer]:
+        - generic [ref=e59]:
+          - generic [ref=e60]: Fees & Collections
+          - generic [ref=e61]: Ledgers, installments & receipts
+      - button "Sales / Fee Register Audit log, re-print & void" [ref=e62] [cursor=pointer]:
+        - generic [ref=e66]:
+          - generic [ref=e67]: Sales / Fee Register
+          - generic [ref=e68]: Audit log, re-print & void
+      - button "Bonafide Certificates Bonafide & character issuance" [active] [ref=e69] [cursor=pointer]:
+        - generic [ref=e73]:
+          - generic [ref=e74]: Bonafide Certificates
+          - generic [ref=e75]: Bonafide & character issuance
+      - button "ID Cards & Exports Direct Excel downloads" [ref=e76] [cursor=pointer]:
+        - generic [ref=e79]:
+          - generic [ref=e80]: ID Cards & Exports
+          - generic [ref=e81]: Direct Excel downloads
+      - button "Marks Entry Grid Grading & subject results" [ref=e82] [cursor=pointer]:
+        - generic [ref=e86]:
+          - generic [ref=e87]: Marks Entry Grid
+          - generic [ref=e88]: Grading & subject results
+      - button "User Management Manage ERP accounts & roles" [ref=e89] [cursor=pointer]:
+        - generic [ref=e92]:
+          - generic [ref=e93]: User Management
+          - generic [ref=e94]: Manage ERP accounts & roles
+      - button "Audit Logs Activity & login tracking" [ref=e95] [cursor=pointer]:
+        - generic [ref=e99]:
+          - generic [ref=e100]: Audit Logs
+          - generic [ref=e101]: Activity & login tracking
+    - generic [ref=e103]:
+      - generic [ref=e104]:
+        - generic [ref=e105]: QA Admin
+        - generic [ref=e106]: "Role: admin"
+      - button "Sign out" [ref=e107] [cursor=pointer]
+  - main [ref=e111]:
+    - generic [ref=e112]:
+      - heading "Bonafide Certificates" [level=2] [ref=e5291]
+      - generic [ref=e115]:
+        - generic [ref=e116]:
+          - generic [ref=e117]: "Academic Year:"
+          - combobox [ref=e118] [cursor=pointer]:
+            - option "2027–2028"
+            - option "2026–2027" [selected]
+            - option "2025–2026"
+            - option "2024–2025"
+        - generic [ref=e120]:
+          - generic [ref=e121]: QA
+          - generic [ref=e122]:
+            - generic [ref=e123]: QA Admin
+            - generic [ref=e124]: admin
+    - generic [ref=e5292]:
+      - generic [ref=e5293]:
+        - generic [ref=e5299]:
+          - heading "Bonafide Certificate Issuance & Registry" [level=2] [ref=e5300]
+          - paragraph [ref=e5301]: Issue official Bonafide & Character certificates formatted for A5 paper
+        - generic [ref=e5302]:
+          - button "Issue Certificate" [ref=e5303] [cursor=pointer]
+          - button "Issued Log (16)" [ref=e5307] [cursor=pointer]
+      - generic [ref=e5313]:
+        - generic [ref=e5314]:
+          - heading "1. Select Student & Class" [level=3] [ref=e5315]
+          - generic [ref=e5320]:
+            - generic [ref=e5321]:
+              - generic [ref=e5322]: Standard
+              - combobox [ref=e5324] [cursor=pointer]:
+                - option "Jr. KG"
+                - option "Sr. KG"
+                - option "1st" [selected]
+                - option "2nd"
+                - option "3rd"
+                - option "4th"
+                - option "5th"
+                - option "6th"
+                - option "7th"
+                - option "8th"
+                - option "9th"
+                - option "10th"
+            - generic [ref=e5325]:
+              - generic [ref=e5326]: Division
+              - combobox [ref=e5328] [cursor=pointer]:
+                - option "Division A" [selected]
+                - option "Division B"
+                - option "Division C"
+                - option "Division D"
+          - textbox "Search student or GR No..." [ref=e5333]
+          - generic [ref=e5334]:
+            - generic [ref=e5335] [cursor=pointer]:
+              - generic [ref=e5336]: Ayesha Imran Shaikh
+              - generic [ref=e5337]:
+                - generic [ref=e5338]: "GR: 1001"
+                - generic [ref=e5339]: "Roll: 1"
+            - generic [ref=e5340] [cursor=pointer]:
+              - generic [ref=e5341]: Sana Abdul Rahman Khan
+              - generic [ref=e5342]:
+                - generic [ref=e5343]: "GR: 1002"
+                - generic [ref=e5344]: "Roll: 2"
+            - generic [ref=e5345] [cursor=pointer]:
+              - generic [ref=e5346]: Ibrahim Yusuf Shaikh
+              - generic [ref=e5347]:
+                - generic [ref=e5348]: "GR: 1003"
+                - generic [ref=e5349]: "Roll: 3"
+            - generic [ref=e5350] [cursor=pointer]:
+              - generic [ref=e5351]: Fatima Ismail Patel
+              - generic [ref=e5352]:
+                - generic [ref=e5353]: "GR: IES-2026-024"
+                - generic [ref=e5354]: "Roll: 4"
+            - generic [ref=e5355] [cursor=pointer]:
+              - generic [ref=e5356]: Rayan Tariq Ansari
+              - generic [ref=e5357]:
+                - generic [ref=e5358]: "GR: IES-2026-025"
+                - generic [ref=e5359]: "Roll: 5"
+            - generic [ref=e5360] [cursor=pointer]:
+              - generic [ref=e5361]: Maryam Rizwan Sayyed
+              - generic [ref=e5362]:
+                - generic [ref=e5363]: "GR: IES-2026-026"
+                - generic [ref=e5364]: "Roll: 6"
+            - generic [ref=e5365] [cursor=pointer]:
+              - generic [ref=e5366]: Ibrahim Wasim Qureshi
+              - generic [ref=e5367]:
+                - generic [ref=e5368]: "GR: IES-2026-027"
+                - generic [ref=e5369]: "Roll: 7"
+            - generic [ref=e5370] [cursor=pointer]:
+              - generic [ref=e5371]: Sara Nadeem Siddiqui
+              - generic [ref=e5372]:
+                - generic [ref=e5373]: "GR: IES-2026-028"
+                - generic [ref=e5374]: "Roll: 8"
+            - generic [ref=e5375] [cursor=pointer]:
+              - generic [ref=e5376]: Hamza Nasir Khan
+              - generic [ref=e5377]:
+                - generic [ref=e5378]: "GR: IES-2026-029"
+                - generic [ref=e5379]: "Roll: 9"
+            - generic [ref=e5380] [cursor=pointer]:
+              - generic [ref=e5381]: Ananya Rajesh Sharma
+              - generic [ref=e5382]:
+                - generic [ref=e5383]: "GR: IES-2026-030"
+                - generic [ref=e5384]: "Roll: 10"
+        - generic [ref=e5385]:
+          - generic [ref=e5386]:
+            - heading "2. Certificate Details & Preview Settings (A5 Format)" [level=3] [ref=e5387]
+            - generic [ref=e5391]:
+              - generic [ref=e5392]:
+                - generic [ref=e5393]: Serial Ref. No.
+                - textbox [ref=e5394]: HMYMES/BONA-2026-901
+              - generic [ref=e5395]:
+                - generic [ref=e5396]: Issue Date
+                - textbox [ref=e5397]: 2026-12-15
+              - generic [ref=e5398]:
+                - generic [ref=e5399]: Place
+                - textbox [ref=e5400]: BHIWANDI
+            - generic [ref=e5401]:
+              - generic [ref=e5402]:
+                - heading "H. M. Y. MATRU ENGLISH SCHOOL" [level=4] [ref=e5403]
+                - paragraph [ref=e5404]: Hafiz Nagar, Dargah Diwan Shah, Narpoli, Bhiwandi-421305
+              - generic [ref=e5405]:
+                - generic [ref=e5406]:
+                  - generic [ref=e5407]: "Ref. No.: HMYMES/BONA-2026-901"
+                  - generic [ref=e5408]: "Gr. No.: ______"
+                - generic [ref=e5409]:
+                  - generic [ref=e5410]: "Date: 2026-12-15"
+                  - generic [ref=e5411]: Affix Passport Photo(3.5 × 4.5 cm)
+              - generic [ref=e5413]: BONAFIDE AND CHARACTER CERTIFICATE
+              - generic [ref=e5414]:
+                - paragraph [ref=e5415]: This is to certify that [ Select Student ] is a bonafide student of this institute. He / She is studying in 1st class during academic year 2026-2027.
+                - paragraph [ref=e5416]: "His / Her Date of Birth: ________________"
+                - paragraph [ref=e5417]: "His / Her Place of Birth: ________________"
+                - paragraph [ref=e5418]: "His / Her Caste: ________________"
+                - paragraph [ref=e5419]: He / She bears a good moral character.
+              - generic [ref=e5420]: "Place: BHIWANDI"
+          - button "Print A5 & Issue Certificate" [disabled] [ref=e5423] [cursor=pointer]

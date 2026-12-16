@@ -13,6 +13,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import api from '../api';
+import { toCalendarDate } from '../utils/date';
 
 const STANDARDS = [
   'Jr. KG', 'Sr. KG',
@@ -36,14 +37,11 @@ const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
 const photoUrl = (filename) =>
   !filename ? '' : /^https?:\/\//i.test(filename) ? filename : `${API_ORIGIN}/uploads/${filename}`;
 
-// 'YYYY-MM-DD...' -> 'DD-MM-YYYY' by splitting the text (no timezone shifts)
+// Calendar date 'YYYY-MM-DD' -> 'DD-MM-YYYY'; timestamps are normalised to the local day first.
 const formatDate = (d) => {
   if (!d) return '________________';
-  const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-  const dateObj = new Date(d);
-  if (isNaN(dateObj.getTime())) return esc(d);
-  return dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-');
+  const calendar = toCalendarDate(d);
+  return calendar ? calendar.split('-').reverse().join('-') : esc(d);
 };
 
 // Certificate layout: A5 landscape
@@ -56,7 +54,7 @@ function buildCertificateHtml(data) {
   const studentName = esc(data.full_name || `${data.first_name || ''} ${data.last_name || ''}`.trim());
   const refNo = esc(data.ref_no);
   const grNo = esc(data.gr_no || '');
-  const issueDate = esc(data.issue_date ? String(data.issue_date).slice(0, 10) : new Date().toISOString().slice(0, 10));
+  const issueDate = esc(toCalendarDate(data.issue_date) || toCalendarDate(new Date()));
   const academicYear = esc(data.academic_year);
   const std = esc(data.std || data.selectedStd || '');
   const place = esc(data.place || 'BHIWANDI');
@@ -233,7 +231,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
   const [selectedStudent, setSelectedStudent] = useState(null);
 
   const [nextRefNo, setNextRefNo] = useState('');
-  const [issueDate, setIssueDate] = useState(new Date().toISOString().slice(0, 10));
+  const [issueDate, setIssueDate] = useState(() => toCalendarDate(new Date()));
   const [place, setPlace] = useState('BHIWANDI');
   const [issuing, setIssuing] = useState(false);
 
@@ -601,7 +599,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#044D3A] hover:bg-[#033c2d] text-white text-[10px] font-medium shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
               >
                 {issuing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Printer className="w-3 h-3" />}
-                <span>Print A5 & Issue Certificate</span>
+                <span>Print & Issue Certificate</span>
               </button>
             </div>
           </div>
@@ -634,7 +632,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
                       <td className="py-3 px-4 font-mono font-medium text-[#0F172A]">{row.ref_no}</td>
                       <td className="py-3 px-4 font-medium text-[#0F172A]">{row.full_name}</td>
                       <td className="py-3 px-4 text-[#475569]">{row.std} • {row.division || 'Div A'}</td>
-                      <td className="py-3 px-4 text-[#475569]">{row.issue_date ? row.issue_date.slice(0, 10) : '—'}</td>
+                      <td className="py-3 px-4 text-[#475569]">{toCalendarDate(row.issue_date) || '—'}</td>
                       <td className="py-3 px-4 text-[#475569]">{row.place}</td>
                       <td className="py-3 px-4 text-right">
                         <button

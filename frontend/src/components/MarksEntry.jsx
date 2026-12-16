@@ -26,6 +26,21 @@ const STANDARDS = [
 
 const DIVISIONS = ['Division A', 'Division B', 'Division C', 'Division D'];
 
+// 8-tier grades returned by utils/grading.js — each tier gets its own badge tone.
+const GRADE_BADGES = {
+  A1: 'bg-[#ECFDF5] text-[#044D3A] border-[#044D3A]/20 font-black',
+  A2: 'bg-[#ECFDF5] text-[#044D3A] border-[#044D3A]/20 font-medium',
+  B1: 'bg-[#F0FDFA] text-[#0F766E] border-[#0F766E]/20 font-medium',
+  B2: 'bg-[#EFF6FF] text-[#155E75] border-[#155E75]/20 font-medium',
+  C1: 'bg-[#FFFBEB] text-[#92400e] border-[#FCD34D]/30 font-medium',
+  C2: 'bg-[#FFFBEB] text-[#92400e] border-[#FCD34D]/30 font-medium',
+  D: 'bg-[#FFF7ED] text-[#9A3412] border-[#FDBA74]/40 font-medium',
+  F: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] font-black',
+};
+
+const toNumber = (value) =>
+  value === '' || value === undefined || value === null ? 0 : Number(value) || 0;
+
 export default function MarksEntry({ academicYear = '2026-2027' }) {
   const [exams, setExams] = useState([]);
   const [filters, setFilters] = useState({
@@ -161,9 +176,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
   const hasUnsavedChanges = useMemo(() => {
     const keys = Object.keys(marksMap);
     for (const k of keys) {
-      const current = marksMap[k] === '' ? 0 : Number(marksMap[k]);
-      const initial = initialMarksMap[k] === '' ? 0 : Number(initialMarksMap[k]);
-      if (current !== initial) return true;
+      if (toNumber(marksMap[k]) !== toNumber(initialMarksMap[k])) return true;
     }
     return false;
   }, [marksMap, initialMarksMap]);
@@ -171,24 +184,32 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
   const handleSaveMarks = async () => {
     if (!filters.exam_id || students.length === 0 || subjects.length === 0) return;
 
+    // Only cells the teacher actually changed are written; untouched blanks stay
+    // absent instead of being materialised as zero marks for the whole class.
+    const marksData = [];
+    for (const student of students) {
+      for (const sub of subjects) {
+        const key = `${student.student_id}_${sub.subject_id}`;
+        const val = toNumber(marksMap[key]);
+        if (val === toNumber(initialMarksMap[key])) continue;
+        marksData.push({
+          student_id: student.student_id,
+          subject_id: sub.subject_id,
+          marks_obtained: Math.max(0, Math.min(sub.max_marks || 100, val)),
+        });
+      }
+    }
+
+    if (marksData.length === 0) {
+      setStatusMessage({ type: 'success', text: 'No mark changes to save.' });
+      setTimeout(() => setStatusMessage(null), 4000);
+      return;
+    }
+
     setSaving(true);
     setStatusMessage(null);
 
     try {
-      const marksData = [];
-      for (const student of students) {
-        for (const sub of subjects) {
-          const key = `${student.student_id}_${sub.subject_id}`;
-          const raw = marksMap[key];
-          const val = raw === '' || raw === undefined || raw === null ? 0 : Number(raw);
-          marksData.push({
-            student_id: student.student_id,
-            subject_id: sub.subject_id,
-            marks_obtained: Math.max(0, Math.min(sub.max_marks || 100, val)),
-          });
-        }
-      }
-
       const response = await saveMarksGrid({
         exam_id: parseInt(filters.exam_id, 10),
         marksData,
@@ -198,7 +219,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
       setInitialMarksMap({ ...marksMap });
       setStatusMessage({
         type: 'success',
-        text: response.message || `Successfully saved ${marksData.length} marks entries`,
+        text: response.message || `Successfully saved ${marksData.length} changed mark entries`,
       });
 
       setTimeout(() => {
@@ -358,7 +379,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
               } disabled:opacity-60`}
             >
               {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
-              {saving ? 'Saving...' : 'Save All Marks'}
+              {saving ? 'Saving...' : 'Save Changes'}
             </button>
           )}
         </div>
@@ -577,7 +598,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
                       className="py-3 px-3 text-center whitespace-nowrap min-w-[100px] bg-[#044D3A] text-white font-medium border-b border-[#0F172A]/20 border-l border-[#0F172A]/20"
                     >
                       <div className="font-medium text-[10px]">{sub.subject_name}</div>
-                      <div className="text-[10px] font-normal text-[#044D3A]/80">
+                      <div className="text-[10px] font-normal text-[#f5ebeb]/80">
                         Max: {sub.max_marks || 100} • Pass: {sub.passing_marks || 35}
                       </div>
                     </th>
@@ -663,27 +684,9 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
                       </td>
 
                       <td className="py-2.5 px-3.5 text-center bg-[#F8FAFC]/50 border-b border-[#E2E8F0] border-l border-[#E2E8F0]/80">
-                        {metrics.grade === 'F' ? (
-                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-black bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] shadow-sm">
-                            F
-                          </span>
-                        ) : metrics.grade === 'A+' ? (
-                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-black bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20">
-                            A+
-                          </span>
-                        ) : metrics.grade === 'A' ? (
-                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-medium bg-[#F0FDFA] text-[#0F766E] border border-[#0F766E]/20">
-                            A
-                          </span>
-                        ) : metrics.grade === 'B' ? (
-                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-medium bg-[#EFF6FF] text-[#155E75] border border-[#155E75]/20">
-                            B
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-medium bg-[#FFFBEB] text-[#92400e] border border-[#FCD34D]/20">
-                            C
-                          </span>
-                        )}
+                        <span className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] border shadow-sm ${GRADE_BADGES[metrics.grade] || GRADE_BADGES.F}`}>
+                          {metrics.grade}
+                        </span>
                       </td>
                     </tr>
                   );
@@ -695,7 +698,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
           <div className="p-4 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-3">
             <span className="text-[10px] text-[#475569] font-medium">
               Scores are validated between 0 and 100 with real-time percentage and grade calculations.
-              Click "Save All Marks" to commit changes.
+              Click "Save Changes" to commit edited cells only.
             </span>
 
             <div className="flex items-center gap-2">
@@ -715,7 +718,7 @@ export default function MarksEntry({ academicYear = '2026-2027' }) {
                 className="flex items-center gap-2 px-6 py-2.5 bg-[#044D3A] text-white font-medium text-[10px] sm:text-xs rounded-lg hover:bg-[#033c2d] transition-colors disabled:opacity-60 cursor-pointer"
               >
                 {saving && <Loader2 className="w-3 h-3 animate-spin" />}
-                {saving ? 'Saving Marks...' : 'Save All Marks'}
+                {saving ? 'Saving Marks...' : 'Save Changes'}
               </button>
             </div>
           </div>

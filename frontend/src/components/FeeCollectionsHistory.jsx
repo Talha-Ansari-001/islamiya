@@ -23,7 +23,7 @@ const PAYMENT_MODES = ['All Modes', 'Cash', 'UPI / Online', 'Cheque', 'Bank Tran
 const STANDARDS = ['All Standards', 'Jr. KG', 'Sr. KG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
 const DIVISIONS = ['All Divisions', 'Division A', 'Division B', 'Division C', 'Division D'];
 
-export default function FeeCollectionsHistory({ academicYear = '2026-2027' }) {
+export default function FeeCollectionsHistory({ academicYear = '2026-2027', currentUser = null }) {
   const [receipts, setReceipts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -364,7 +364,7 @@ export default function FeeCollectionsHistory({ academicYear = '2026-2027' }) {
                           >
                             <Printer className="w-2.5 h-2.5" />
                           </button>
-                          {!isVoided && (
+                          {!isVoided && currentUser?.role === 'admin' && (
                             <button
                               type="button"
                               onClick={() => handleOpenVoidModal(r)}

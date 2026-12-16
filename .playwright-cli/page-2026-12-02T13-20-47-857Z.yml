@@ -1,0 +1,107 @@
+- generic [ref=f1e4]:
+  - complementary [ref=f1e5]:
+    - generic [ref=f1e7]:
+      - generic [ref=f1e8]: H
+      - generic [ref=f1e9]:
+        - heading "H.M.Y. MATRU ENGLISH" [level=1] [ref=f1e10]
+        - paragraph [ref=f1e11]: admin Portal
+    - generic [ref=f1e12]:
+      - generic [ref=f1e13]: Modules (admin)
+      - button "Dashboard School overview & metrics" [ref=f1e14] [cursor=pointer]:
+        - generic [ref=f1e19]:
+          - generic [ref=f1e20]: Dashboard
+          - generic [ref=f1e21]: School overview & metrics
+      - button "Student Directory Master records & admission" [active] [ref=f1e22] [cursor=pointer]:
+        - generic [ref=f1e28]:
+          - generic [ref=f1e29]: Student Directory
+          - generic [ref=f1e30]: Master records & admission
+      - button "Fees & Collections Ledgers, installments & receipts" [ref=f1e31] [cursor=pointer]:
+        - generic [ref=f1e35]:
+          - generic [ref=f1e36]: Fees & Collections
+          - generic [ref=f1e37]: Ledgers, installments & receipts
+      - button "Sales / Fee Register Audit log, re-print & void" [ref=f1e38] [cursor=pointer]:
+        - generic [ref=f1e42]:
+          - generic [ref=f1e43]: Sales / Fee Register
+          - generic [ref=f1e44]: Audit log, re-print & void
+      - button "Bonafide Certificates Bonafide & character issuance" [ref=f1e45] [cursor=pointer]:
+        - generic [ref=f1e49]:
+          - generic [ref=f1e50]: Bonafide Certificates
+          - generic [ref=f1e51]: Bonafide & character issuance
+      - button "ID Cards & Exports Direct Excel downloads" [ref=f1e52] [cursor=pointer]:
+        - generic [ref=f1e55]:
+          - generic [ref=f1e56]: ID Cards & Exports
+          - generic [ref=f1e57]: Direct Excel downloads
+      - button "Marks Entry Grid Grading & subject results" [ref=f1e58] [cursor=pointer]:
+        - generic [ref=f1e62]:
+          - generic [ref=f1e63]: Marks Entry Grid
+          - generic [ref=f1e64]: Grading & subject results
+      - button "User Management Manage ERP accounts & roles" [ref=f1e65] [cursor=pointer]:
+        - generic [ref=f1e68]:
+          - generic [ref=f1e69]: User Management
+          - generic [ref=f1e70]: Manage ERP accounts & roles
+      - button "Audit Logs Activity & login tracking" [ref=f1e71] [cursor=pointer]:
+        - generic [ref=f1e75]:
+          - generic [ref=f1e76]: Audit Logs
+          - generic [ref=f1e77]: Activity & login tracking
+    - generic [ref=f1e79]:
+      - generic [ref=f1e80]:
+        - generic [ref=f1e81]: System Administrator
+        - generic [ref=f1e82]: "Role: admin"
+      - button "Sign out" [ref=f1e83] [cursor=pointer]
+  - main [ref=f1e87]:
+    - generic [ref=f1e88]:
+      - heading "Student Directory" [level=2] [ref=f1e329]
+      - generic [ref=f1e91]:
+        - generic [ref=f1e92]:
+          - generic [ref=f1e93]: "Academic Year:"
+          - combobox [ref=f1e94] [cursor=pointer]:
+            - option "2027–2028"
+            - option "2026–2027" [selected]
+            - option "2025–2026"
+            - option "2024–2025"
+        - generic [ref=f1e96]:
+          - generic [ref=f1e97]: AD
+          - generic [ref=f1e98]:
+            - generic [ref=f1e99]: System Administrator
+            - generic [ref=f1e100]: admin
+    - generic [ref=f1e330]:
+      - generic [ref=f1e331]:
+        - generic [ref=f1e332]:
+          - heading "Student Master Directory" [level=2] [ref=f1e333]
+          - paragraph [ref=f1e339]: Manage student admissions, encrypted identities, and class allocations for 2026-2027.
+        - generic [ref=f1e340]:
+          - button "Export ID Cards" [ref=f1e341]
+          - button "Add Student" [ref=f1e344] [cursor=pointer]
+      - generic [ref=f1e346]:
+        - generic [ref=f1e347]:
+          - generic [ref=f1e348]: Standard Filter
+          - combobox [ref=f1e349] [cursor=pointer]:
+            - option "All Standards (Jr. KG - 10th)" [selected]
+            - option "Jr. KG"
+            - option "Sr. KG"
+            - option "1st"
+            - option "2nd"
+            - option "3rd"
+            - option "4th"
+            - option "5th"
+            - option "6th"
+            - option "7th"
+            - option "8th"
+            - option "9th"
+            - option "10th"
+        - generic [ref=f1e350]:
+          - generic [ref=f1e351]: Division Filter
+          - combobox [ref=f1e352] [cursor=pointer]:
+            - option "All Divisions" [selected]
+            - option "Division A"
+            - option "Division B"
+            - option "Division C"
+            - option "Division D"
+        - generic [ref=f1e353]:
+          - generic [ref=f1e354]: Search Student
+          - textbox "Search by student name, GR No, or surname..." [ref=f1e359]
+        - generic [ref=f1e360]:
+          - text: Showing
+          - strong [ref=f1e361]: "0"
+          - text: enrolled records
+      - paragraph [ref=f1e366]: Filtering student database...

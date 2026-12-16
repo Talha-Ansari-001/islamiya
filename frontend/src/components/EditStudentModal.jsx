@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Loader2, Edit, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { updateStudent, getStudentAadhaar } from '../api';
+import { toCalendarDate } from '../utils/date';
 
 const STANDARDS = ['Jr. KG', 'Sr. KG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
 const DIVISIONS = ['A', 'B', 'C', 'D'];
@@ -12,7 +13,7 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
     middle_name: student.middle_name || '',
     last_name: student.last_name || '',
     gender: student.gender || 'Male',
-    dob: student.dob ? new Date(student.dob).toISOString().split('T')[0] : '',
+    dob: toCalendarDate(student.dob),
     blood_group: student.blood_group || '',
     aadhaar: '', father_aadhaar: '', mother_aadhaar: '',
     address_line: student.address_line || '',

@@ -38,7 +38,7 @@ export function authenticateToken(req, res, next) {
   if (!token) return res.status(401).json({ error: 'Access token required' });
 
   jwt.verify(token, JWT_SECRET, (err, user) => {
-    if (err) return res.status(403).json({ error: 'Session expired or invalid. Please log in again.' });
+    if (err) return res.status(401).json({ error: 'Session expired or invalid. Please log in again.' });
     req.user = user;
     next();
   });

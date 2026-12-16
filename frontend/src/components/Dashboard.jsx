@@ -16,7 +16,12 @@ import {
 } from 'lucide-react';
 import { getStudentStats, getRecentStudents, downloadIdCards, downloadResults, getExams } from '../api';
 
-export default function Dashboard({ academicYear = '2026-2027', onNavigate = () => {} }) {
+export default function Dashboard({ academicYear = '2026-2027', onNavigate = () => {}, currentUser = null }) {
+  const role = currentUser?.role;
+  const canStudents = role === 'admin' || role === 'staff';
+  const canFees = role === 'admin' || role === 'accountant';
+  const canExports = role === 'admin' || role === 'staff';
+
   const [stats, setStats] = useState({
     totalStudents: 0,
     totalClasses: 0,
@@ -27,7 +32,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
   const [loading, setLoading] = useState(true);
   const [downloadingId, setDownloadingId] = useState(false);
   const [downloadingResults, setDownloadingResults] = useState(false);
-  const [downloadMessage, setDownloadMessage] = useState('');
+  const [downloadMessage, setDownloadMessage] = useState(null);
   const [fetchError, setFetchError] = useState('');
 
   useEffect(() => {
@@ -37,7 +42,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
 
     Promise.all([
       getStudentStats(academicYear),
-      getRecentStudents(academicYear),
+      canStudents ? getRecentStudents(academicYear) : Promise.resolve([]),
     ])
       .then(([statsData, recentData]) => {
         if (!isMounted) return;
@@ -55,18 +60,23 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
     return () => {
       isMounted = false;
     };
-  }, [academicYear]);
+  }, [academicYear, canStudents]);
 
   const handleQuickDownloadIdCards = async () => {
     setDownloadingId(true);
-    setDownloadMessage('');
+    setDownloadMessage(null);
     try {
       await downloadIdCards({ academic_year: academicYear });
-      setDownloadMessage('ID Cards Excel downloaded');
-      setTimeout(() => setDownloadMessage(''), 4000);
+      setDownloadMessage({ type: 'success', text: 'ID Cards Excel downloaded successfully.' });
+      setTimeout(() => setDownloadMessage(null), 4000);
     } catch (err) {
       console.error(err);
-      setDownloadMessage('Failed to download ID Cards Excel.');
+      setDownloadMessage({
+        type: 'error',
+        text: err.response?.status === 403
+          ? 'Access denied: Insufficient permissions to export ID Cards.'
+          : 'Failed to download ID Cards Excel.',
+      });
     } finally {
       setDownloadingId(false);
     }
@@ -74,7 +84,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
 
   const handleQuickDownloadResults = async () => {
     setDownloadingResults(true);
-    setDownloadMessage('');
+    setDownloadMessage(null);
     try {
       const exams = await getExams({ academic_year: academicYear });
       const examId = exams.length > 0 ? exams[0].exam_id : 1;
@@ -83,11 +93,16 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
         exam_id: examId,
         std: exams.length > 0 ? exams[0].std : '1st',
       });
-      setDownloadMessage('Examination results downloaded');
-      setTimeout(() => setDownloadMessage(''), 4000);
+      setDownloadMessage({ type: 'success', text: 'Examination results downloaded successfully.' });
+      setTimeout(() => setDownloadMessage(null), 4000);
     } catch (err) {
       console.error(err);
-      setDownloadMessage('Failed to download results Excel.');
+      setDownloadMessage({
+        type: 'error',
+        text: err.response?.status === 403
+          ? 'Access denied: Insufficient permissions to export examination results.'
+          : 'Failed to download results Excel.',
+      });
     } finally {
       setDownloadingResults(false);
     }
@@ -119,24 +134,30 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => onNavigate('fees')}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#044D3A] font-medium text-xs sm:text-sm rounded-lg hover:bg-[#F8FAFC] transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
-          >
-            <Wallet className="w-3 h-3" /> Fees & Collections
-          </button>
-          <button
-            onClick={() => onNavigate('students')}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm rounded-lg border border-white/20 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer"
-          >
-            <Plus className="w-3 h-3" /> Add Admission
-          </button>
-          <button
-            onClick={() => onNavigate('exports')}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm rounded-lg border border-white/20 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer"
-          >
-            <FileSpreadsheet className="w-3 h-3" /> Export Center
-          </button>
+          {canFees && (
+            <button
+              onClick={() => onNavigate('fees')}
+              className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#044D3A] font-medium text-xs sm:text-sm rounded-lg hover:bg-[#F8FAFC] transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer"
+            >
+              <Wallet className="w-3 h-3" /> Fees & Collections
+            </button>
+          )}
+          {canStudents && (
+            <button
+              onClick={() => onNavigate('students')}
+              className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm rounded-lg border border-white/20 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer"
+            >
+              <Plus className="w-3 h-3" /> Add Admission
+            </button>
+          )}
+          {canExports && (
+            <button
+              onClick={() => onNavigate('exports')}
+              className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm rounded-lg border border-white/20 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer"
+            >
+              <FileSpreadsheet className="w-3 h-3" /> Export Center
+            </button>
+          )}
         </div>
       </div>
 
@@ -149,10 +170,14 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
 
       {downloadMessage && (
         <div
-          className={`flex items-center gap-2 px-4 py-3 rounded-lg text-[10px] font-medium transition ${downloadMessage.includes('success') ? 'bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20' : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'}`}
+          className={`flex items-center gap-2 px-4 py-3 rounded-lg text-[10px] font-medium transition ${downloadMessage.type === 'success' ? 'bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20' : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'}`}
         >
-          <CheckCircle2 className="w-3 h-3 shrink-0" />
-          <span>{downloadMessage}</span>
+          {downloadMessage.type === 'success' ? (
+            <CheckCircle2 className="w-3 h-3 shrink-0" />
+          ) : (
+            <AlertCircle className="w-3 h-3 shrink-0" />
+          )}
+          <span>{downloadMessage.text}</span>
         </div>
       )}
 
@@ -215,104 +240,113 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
         </div>
       </div>
 
-      {/* Quick Action Triggers */}
-      <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
-          <div>
-            <h3 className="text-xs font-semibold text-[#0F172A] flex items-center gap-2">
-              <Download className="w-3 h-3 text-[#044D3A]" /> Direct Quick Export Actions
-            </h3>
-            <p className="text-[10px] text-[#475569] mt-0.5">
-              Stream structured and styled Excel (.xlsx) files directly from the backend API.
-            </p>
+      {/* Quick Action Triggers (Admin / Principal only) */}
+      {(canExports || canStudents) && (
+        <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+            <div>
+              <h3 className="text-xs font-semibold text-[#0F172A] flex items-center gap-2">
+                <Download className="w-3 h-3 text-[#044D3A]" /> Direct Quick Export Actions
+              </h3>
+              <p className="text-[10px] text-[#475569] mt-0.5">
+                Stream structured and styled Excel (.xlsx) files directly from the backend API.
+              </p>
+            </div>
+            <span className="text-[10px] font-medium text-[#044D3A] bg-[#ECFDF5] px-3 py-1 rounded-full border border-[#044D3A]/20">
+              ExcelJS Format
+            </span>
           </div>
-          <span className="text-[10px] font-medium text-[#044D3A] bg-[#ECFDF5] px-3 py-1 rounded-full border border-[#044D3A]/20">
-            ExcelJS Format
-          </span>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+            {canExports && (
+              <div className="border border-[#E2E8F0] rounded-lg p-4 bg-[#F8FAFC]/50 flex flex-col justify-between space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#044D3A] flex items-center justify-center shrink-0">
+                    <CreditCard className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-semibold text-[#0F172A]">Export ID Cards (.xlsx)</h4>
+                    <p className="text-[10px] text-[#475569]">
+                      Full student identity master data with formatted headers & photos.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleQuickDownloadIdCards}
+                  disabled={downloadingId}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-[#044D3A] text-white text-[10px] font-semibold rounded-lg hover:bg-[#033c2d] focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  {downloadingId ? (
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin" /> Generating Workbook...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3 h-3" /> Download ID Cards Excel
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+
+            {canExports && (
+              <div className="border border-[#E2E8F0] rounded-lg p-4 bg-[#F8FAFC]/50 flex flex-col justify-between space-y-3 hover:shadow-sm transition-colors">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#044D3A] flex items-center justify-center shrink-0">
+                    <FileSpreadsheet className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-semibold text-[#0F172A]">Export Exam Results (.xlsx)</h4>
+                    <p className="text-[10px] text-[#475569]">
+                      Tabulated marks, percentages, grades, and pass/fail summary.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleQuickDownloadResults}
+                  disabled={downloadingResults}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-[#0F172A] text-white text-[10px] font-semibold rounded-lg hover:bg-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#0F172A] transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  {downloadingResults ? (
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin" /> Generating Tabulation...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3 h-3" /> Download Results Excel
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+
+            {canStudents && (
+              <div className="border border-[#E2E8F0] dashed rounded-lg p-4 bg-[#ECFDF5]/40 flex flex-col justify-between space-y-3 hover:shadow-sm transition-colors">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#044D3A] text-white flex items-center justify-center shrink-0">
+                    <Plus className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-semibold text-[#044D3A]">Register New Student</h4>
+                    <p className="text-[10px] text-[#475569]">
+                      Enrolls student with automated Aadhaar AES-256 binary encryption.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => onNavigate('students')}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-white border border-[#044D3A]/30 text-[#044D3A] text-[10px] font-semibold rounded-lg hover:bg-white hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-colors cursor-pointer"
+                >
+                  Open Student Directory <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
+      )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
-          <div className="border border-[#E2E8F0] rounded-lg p-4 bg-[#F8FAFC]/50 flex flex-col justify-between space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#044D3A] flex items-center justify-center shrink-0">
-                <CreditCard className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-semibold text-[#0F172A]">Export ID Cards (.xlsx)</h4>
-                <p className="text-[10px] text-[#475569]">
-                  Full student identity master data with formatted headers & photos.
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={handleQuickDownloadIdCards}
-              disabled={downloadingId}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-[#044D3A] text-white text-[10px] font-semibold rounded-lg hover:bg-[#033c2d] focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-colors disabled:opacity-60 cursor-pointer"
-            >
-              {downloadingId ? (
-                <>
-                  <Loader2 className="w-3 h-3 animate-spin" /> Generating Workbook...
-                </>
-              ) : (
-                <>
-                  <Download className="w-3 h-3" /> Download ID Cards Excel
-                </>
-              )}
-            </button>
-          </div>
-
-          <div className="border border-[#E2E8F0] rounded-lg p-4 bg-[#F8FAFC]/50 flex flex-col justify-between space-y-3 hover:shadow-sm transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#044D3A] flex items-center justify-center shrink-0">
-                <FileSpreadsheet className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-semibold text-[#0F172A]">Export Exam Results (.xlsx)</h4>
-                <p className="text-[10px] text-[#475569]">
-                  Tabulated marks, percentages, grades, and pass/fail summary.
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={handleQuickDownloadResults}
-              disabled={downloadingResults}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-[#0F172A] text-white text-[10px] font-semibold rounded-lg hover:bg-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#0F172A] transition-colors disabled:opacity-60 cursor-pointer"
-            >
-              {downloadingResults ? (
-                <>
-                  <Loader2 className="w-3 h-3 animate-spin" /> Generating Tabulation...
-                </>
-              ) : (
-                <>
-                  <Download className="w-3 h-3" /> Download Results Excel
-                </>
-              )}
-            </button>
-          </div>
-
-          <div className="border border-[#E2E8F0] dashed rounded-lg p-4 bg-[#ECFDF5]/40 flex flex-col justify-between space-y-3 hover:shadow-sm transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#044D3A] text-white flex items-center justify-center shrink-0">
-                <Plus className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-semibold text-[#044D3A]">Register New Student</h4>
-                <p className="text-[10px] text-[#475569]">
-                  Enrolls student with automated Aadhaar AES-256 binary encryption.
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => onNavigate('students')}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-white border border-[#044D3A]/30 text-[#044D3A] text-[10px] font-semibold rounded-lg hover:bg-white hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-colors cursor-pointer"
-            >
-              Open Student Directory <ArrowRight className="w-3 h-3" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Recently Enrolled Students Table */}
+      {/* Recently Enrolled Students Table — names are restricted to student-data roles */}
+      {canStudents && (
       <div className="bg-white border border-[#E2E8F0] rounded-lg shadow-sm overflow-hidden">
         <div className="p-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -323,12 +357,14 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
               Latest admissions enrolled in academic year {academicYear} with verified encryption tags.
             </p>
           </div>
-          <button
-            onClick={() => onNavigate('students')}
-            className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#044D3A] hover:text-[#033c2d] transition-colors cursor-pointer"
-          >
-            View Full Directory <ArrowRight className="w-3 h-3" />
-          </button>
+          {canStudents && (
+            <button
+              onClick={() => onNavigate('students')}
+              className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#044D3A] hover:text-[#033c2d] transition-colors cursor-pointer"
+            >
+              View Full Directory <ArrowRight className="w-3 h-3" />
+            </button>
+          )}
         </div>
 
         {recentStudents.length === 0 ? (
@@ -337,12 +373,14 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
             <p className="text-sm font-medium text-[#475569]">
               No students enrolled yet for {academicYear}.
             </p>
-            <button
-              onClick={() => onNavigate('students')}
-              className="text-[10px] font-medium text-[#044D3A] hover:underline cursor-pointer"
-            >
-              + Add First Student
-            </button>
+            {canStudents && (
+              <button
+                onClick={() => onNavigate('students')}
+                className="text-[10px] font-medium text-[#044D3A] hover:underline cursor-pointer"
+              >
+                + Add First Student
+              </button>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] shadow-sm m-3 sm:m-5 mt-0">
@@ -406,6 +444,7 @@ export default function Dashboard({ academicYear = '2026-2027', onNavigate = () 
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,7 @@
+[    1039ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) %o @ https://hmy-school.vercel.app/:0
+[    1039ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://hmy-school.vercel.app/vite.svg:0
+[   28114ms] [ERROR] Login failed: AxiosError: timeout of 15000ms exceeded
+    at U.ontimeout (https://hmy-school.vercel.app/assets/index-DSWxA007.js:162:20229) @ https://hmy-school.vercel.app/assets/index-DSWxA007.js:167
+[  141273ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) %o @ https://hmy-school.vercel.app/:0
+[  141273ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "new-password"): (More info: https://goo.gl/9p2vKq) %o @ https://hmy-school.vercel.app/:0
+[  141273ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "new-password"): (More info: https://goo.gl/9p2vKq) %o @ https://hmy-school.vercel.app/:0

@@ -1,0 +1,41 @@
+=== Auth Mechanism Report ===
+
+JWT creation: backend/authRoutes.js:77-81 - jwt.sign() with payload {user_id, username, role, full_name}
+
+JWT storage: HttpOnly cookie named 'hmy_token'
+
+Cookie flags: httpOnly=true, secure=(COOKIE_SECURE when NODE_ENV=production), sameSite=(COOKIE_SAMESITE default 'lax'), domain=(COOKIE_DOMAIN optional), maxAge=8h
+
+Frontend sends: withCredentials:true in axios instance (frontend/src/api.js:14)
+
+CORS: backend/server.js - cors({ origin: <CORS_ORIGIN allowlist from env>, credentials:true })
+
+Logout: backend/authRoutes.js:159-163 - res.clearCookie('hmy_token') with same flags (httpOnly, secure, sameSite)
+
+localStorage usage: NO - app uses cookie-based auth exclusively (no localStorage JWT storage)
+
+=== CORS Configuration ===
+
+Backend (server.js):
+- cors({ origin: <allowlist from CORS_ORIGIN env var, comma-separated>, credentials: true })
+- Never '*' with credentials
+- Origin-check middleware for POST/PUT/PATCH/DELETE: if Origin header present, must be in allowlist, else 403
+
+Frontend (api.js):
+- axios.create({ baseURL, withCredentials: true })
+- Credentials sent automatically with every request via withCredentials
+
+=== Cookie Deployment Settings ===
+
+COOKIE_SECURE: default true when NODE_ENV=production; false when development
+COOKIE_SAMESITE: default 'lax'; can be 'none' (requires COOKIE_SECURE=true, fails startup otherwise)
+COOKIE_DOMAIN: optional (for cross-site cookie transmission)
+
+=== Key Point ===
+
+The app does NOT use localStorage for JWT. Authentication is entirely cookie-based:
+- JWT created in backend (authRoutes.js:77-81)
+- Stored in HttpOnly cookie 'hmy_token' by server
+- Sent to server automatically via browser's withCredentials mechanism
+- Extracted by backend authenticateToken from req.cookies.hmy_token
+- Frontend axios instance has withCredentials: true for cookie support

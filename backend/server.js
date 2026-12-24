@@ -5,13 +5,13 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import studentRoutes     from './routes/studentRoutes.js';
-import exportRoutes      from './routes/exportRoutes.js';
-import marksRoutes       from './routes/marksRoutes.js';
-import uploadRoutes      from './routes/uploadRoutes.js';
-import feeRoutes         from './routes/feeRoutes.js';
+import studentRoutes from './routes/studentRoutes.js';
+import exportRoutes from './routes/exportRoutes.js';
+import marksRoutes from './routes/marksRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
+import feeRoutes from './routes/feeRoutes.js';
 import certificateRoutes from './routes/certificateRoutes.js'; // <-- Added Certificate Routes
-import authRoutes        from './routes/authRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 import { initLateFeeCron } from './services/cronService.js';
 
 const app = express();
@@ -22,7 +22,7 @@ const PORT = process.env.PORT || 5000;
 
 // Resolve __dirname in ES module context
 const __filename = fileURLToPath(import.meta.url);
-const __dirname  = path.dirname(__filename);
+const __dirname = path.dirname(__filename);
 
 // ── Middleware ──────────────────────────────────────────────────────────────
 // Security headers (I-06): helmet with restrictive CSP
@@ -43,10 +43,16 @@ app.use(helmet({
 app.use(cookieParser());
 
 // CORS restricted to frontend domain with credentials (I-05, C-02)
+const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
 app.use(cors({
   origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   credentials: true,
 }));
+
+const originAllowlist = corsOrigin
+  .split(',')
+  .map(o => o.trim())
+  .filter(o => o.length > 0);
 
 app.use(express.json({ limit: '10mb' }));
 
@@ -75,5 +81,10 @@ app.use((err, _req, res, _next) => {
 app.listen(PORT, () => {
   console.log(`🚀 H.M.Y. Matru English School API running on http://localhost:${PORT}`);
   console.log(`📂 Student photos served at /uploads/student_photos/`);
+  console.log("=================================");
+  console.log("CORS_ORIGIN from .env:", process.env.CORS_ORIGIN);
+  console.log("Final CORS Origin:", corsOrigin);
+  console.log("Origin Allowlist:", originAllowlist);
+  console.log("=================================");
   initLateFeeCron();
 });

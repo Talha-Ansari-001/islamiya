@@ -90,6 +90,7 @@ router.get('/history', async (req, res, next) => {
                 s.dob,
                 s.birth_place,
                 s.caste,
+                s.mother_name,
                 TRIM(CONCAT(s.first_name, ' ', COALESCE(CONCAT(s.middle_name, ' '), ''), s.last_name)) AS full_name,
                 ae.std, ae.division
             FROM certificate_records c

@@ -160,6 +160,10 @@ export default function StudentDetailModal({ student, onClose, currentUser }) {
                 <p className="font-medium text-[#0F172A]">{student.blood_group || 'Not Recorded'}</p>
               </div>
               <div className="space-y-1">
+                <span className="text-[10px] text-[#475569]">Mother's Name</span>
+                <p className="font-medium text-[#0F172A]">{student.mother_name || 'Not Recorded'}</p>
+              </div>
+              <div className="space-y-1">
                 <span className="text-[10px] text-[#475569]">Photo Reference</span>
                 <p className="font-mono text-[10px] text-[#475569] truncate">
                   {student.photo_filename || 'Default'}

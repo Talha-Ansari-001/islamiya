@@ -34,7 +34,13 @@ function encryptAadhaar(plainText) {
   const encrypted = Buffer.concat([cipher.update(plainText.trim(), 'utf8'), cipher.final()]);
   return Buffer.concat([iv, encrypted]);
 }
-
+function toNullableNumber(val) {
+  if (val === undefined || val === null || val === '') return null;
+  const cleaned = typeof val === 'string' ? val.trim() : val;
+  if (cleaned === '') return null;
+  const num = Number(cleaned);
+  return Number.isFinite(num) ? num : null;
+}
 function decryptAadhaar(encryptedBuffer) {
   if (!encryptedBuffer) return null;
   try {
@@ -79,7 +85,8 @@ router.get('/students', authenticateToken, requireRole('admin', 'staff'), async 
         s.contact_no, s.emergency_contact_no, s.guardian_email,
         s.address_line, s.city, s.state, s.pincode,
         s.photo_filename, s.aadhaar_encrypted,
-        s.father_aadhaar_encrypted, s.mother_aadhaar_encrypted,
+        s.father_aadhaar_encrypted, s.mother_aadhaar_encrypted, s.mother_name,
+        s.height_cm, s.weight_kg,
         s.created_at,
         ae.enrollment_id, ae.std, ae.division, ae.roll_no,
         ae.status, ae.academic_year
@@ -123,6 +130,9 @@ router.get('/students', authenticateToken, requireRole('admin', 'staff'), async 
         aadhaar_masked: masked || 'Encrypted (AES-256)',
         father_aadhaar_masked: maskAadhaar(father_decrypted),
         mother_aadhaar_masked: maskAadhaar(mother_decrypted),
+        mother_name: r.mother_name || null,
+        height_cm: r.height_cm || null,
+        weight_kg: r.weight_kg || null,
         has_aadhaar: Boolean(r.aadhaar_encrypted),
         identity_status: r.aadhaar_encrypted ? 'Encrypted (AES-256)' : 'Unset',
       };
@@ -264,7 +274,8 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
       gr_no, first_name, middle_name, last_name, gender, dob, birth_place, caste,
       blood_group, address_line, city, state, pincode,
       contact_no, emergency_contact_no, guardian_email,
-      aadhaar, father_aadhaar, mother_aadhaar, photo_filename,
+      aadhaar, father_aadhaar, mother_aadhaar, mother_name, photo_filename,
+      height_cm, weight_kg,
       // Enrollment fields
       academic_year = '2026-2027', std, division, roll_no,
     } = req.body;
@@ -281,11 +292,12 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
 
     const [studentResult] = await conn.execute(
       `INSERT INTO students
-        (gr_no, first_name, middle_name, last_name, gender, dob, birth_place, caste,
-         blood_group, address_line, city, state, pincode,
-         contact_no, emergency_contact_no, guardian_email,
-         aadhaar_encrypted, father_aadhaar_encrypted, mother_aadhaar_encrypted, photo_filename)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    (gr_no, first_name, middle_name, last_name, gender, dob, birth_place, caste,
+     blood_group, address_line, city, state, pincode,
+     contact_no, emergency_contact_no, guardian_email,
+     aadhaar_encrypted, father_aadhaar_encrypted, mother_aadhaar_encrypted, mother_name, photo_filename,
+     height_cm, weight_kg)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         gr_no.trim(),
         first_name.trim(),
@@ -306,7 +318,10 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
         aadhaarEncrypted || null,
         fatherAadhaarEncrypted || null,
         motherAadhaarEncrypted || null,
+        mother_name ? mother_name.trim() : null,
         photo_filename ? photo_filename.trim() : null,
+        toNullableNumber(height_cm),
+        toNullableNumber(weight_kg),
       ]
     );
 
@@ -372,7 +387,8 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
       first_name, middle_name, last_name, gender, dob, birth_place, caste,
       blood_group, address_line, city, state, pincode,
       contact_no, emergency_contact_no, guardian_email,
-      aadhaar, father_aadhaar, mother_aadhaar, photo_filename,
+      aadhaar, father_aadhaar, mother_aadhaar, mother_name, photo_filename,
+      height_cm, weight_kg,
       // Enrollment fields
       academic_year = '2026-2027', std, division, roll_no, status,
     } = req.body;
@@ -404,13 +420,16 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
       first_name = ?, middle_name = ?, last_name = ?, gender = ?, dob = ?, birth_place = ?, caste = ?,
       blood_group = ?, address_line = ?, city = ?, state = ?, pincode = ?,
       contact_no = ?, emergency_contact_no = ?, guardian_email = ?,
-      photo_filename = ?`;
+      mother_name = ?, photo_filename = ?, height_cm = ?, weight_kg = ?`;
 
     let baseParams = [
       first_name, middle_name || null, last_name, gender, dob, birth_place || null, caste || null,
       blood_group || null, address_line, city || 'Bhiwandi', state || 'Maharashtra', pincode || null,
       contact_no, emergency_contact_no || null, guardian_email || null,
+      mother_name && mother_name.trim() ? mother_name.trim() : null,
       photo_filename || null,
+      toNullableNumber(height_cm),
+      toNullableNumber(weight_kg),
     ];
 
     if (fieldsToUpdate.length > 0) {

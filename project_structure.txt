@@ -1,0 +1,174 @@
+﻿|-- backend
+|   |-- config
+|   |   |-- db.js
+|   |-- controllers
+|   |   |-- feeController.js
+|   |-- migrations
+|   |   |-- add_student_admission_fields.sql
+|   |-- public
+|   |-- routes
+|   |   |-- authRoutes.js
+|   |   |-- certificateRoutes.js
+|   |   |-- exportRoutes.js
+|   |   |-- feeRoutes.js
+|   |   |-- marksRoutes.js
+|   |   |-- studentRoutes.js
+|   |   |-- uploadRoutes.js
+|   |-- services
+|   |   |-- cronService.js
+|   |-- utils
+|   |   |-- auditLogger.js
+|   |   |-- grading.js
+|   |-- .env
+|   |-- .gitignore
+|   |-- alter_db.js
+|   |-- back-reset.js
+|   |-- check-db.js
+|   |-- check-dbs.cjs
+|   |-- check-schema.cjs
+|   |-- load-env.js
+|   |-- package.json
+|   |-- package-lock.json
+|   |-- seed.js
+|   |-- server.js
+|   |-- server.log
+|-- frontend
+|   |-- playwright-report
+|   |   |-- data
+|   |   |   |-- 1d21772db05cc287dfb83c221b2abd21eefdfcc8.md
+|   |   |   |-- 4e9be21ff56136265f18e9b67a82b72820bc2ccc.md
+|   |   |   |-- 940278271bddc56b476dc47a4f84d16abb3409b7.md
+|   |   |   |-- f08e3bc267f9de92834ff8610ef1d10fbf4e0f5f.md
+|   |-- public
+|   |   |-- favicon.svg
+|   |-- src
+|   |   |-- components
+|   |   |   |-- utils
+|   |   |   |   |-- printReceipt.js
+|   |   |   |-- AddExamModal.jsx
+|   |   |   |-- AddStudentModal.jsx
+|   |   |   |-- AddSubjectModal.jsx
+|   |   |   |-- AuditLogViewer.jsx
+|   |   |   |-- CertificateHub.jsx
+|   |   |   |-- CollectFeeModal.jsx
+|   |   |   |-- Dashboard.jsx
+|   |   |   |-- EditStudentFeeModal.jsx
+|   |   |   |-- EditStudentModal.jsx
+|   |   |   |-- ErrorBoundary.jsx
+|   |   |   |-- ExportHub.jsx
+|   |   |   |-- FeeCollectionsHistory.jsx
+|   |   |   |-- FeeMatrix.jsx
+|   |   |   |-- FeesManagement.jsx
+|   |   |   |-- Login.jsx
+|   |   |   |-- MarksEntry.jsx
+|   |   |   |-- StudentDetailModal.jsx
+|   |   |   |-- StudentDirectory.jsx
+|   |   |   |-- StudentFeeLedger.jsx
+|   |   |   |-- UserManagement.jsx
+|   |   |-- utils
+|   |   |   |-- date.js
+|   |   |   |-- grading.js
+|   |   |-- api.js
+|   |   |-- App.jsx
+|   |   |-- index.css
+|   |   |-- main.jsx
+|   |-- .gitignore
+|   |-- index.html
+|   |-- package.json
+|   |-- package-lock.json
+|   |-- tailwind.config.js
+|   |-- vite.config.js
+|-- skills
+|   |-- api-and-interface-design
+|   |   |-- SKILL.md
+|   |-- browser-testing-with-devtools
+|   |   |-- SKILL.md
+|   |-- ci-cd-and-automation
+|   |   |-- SKILL.md
+|   |-- code-review-and-quality
+|   |   |-- SKILL.md
+|   |-- code-simplification
+|   |   |-- SKILL.md
+|   |-- constraint-driven-development
+|   |   |-- references
+|   |   |   |-- floor-guard.md
+|   |   |-- scripts
+|   |   |   |-- quality-gate.mjs
+|   |   |-- SKILL.md
+|   |-- context-engineering
+|   |   |-- SKILL.md
+|   |-- debugging-and-error-recovery
+|   |   |-- SKILL.md
+|   |-- deprecation-and-migration
+|   |   |-- SKILL.md
+|   |-- documentation-and-adrs
+|   |   |-- SKILL.md
+|   |-- doubt-driven-development
+|   |   |-- SKILL.md
+|   |-- frontend-ui-engineering
+|   |   |-- SKILL.md
+|   |-- git-workflow-and-versioning
+|   |   |-- SKILL.md
+|   |-- idea-refine
+|   |   |-- scripts
+|   |   |   |-- idea-refine.sh
+|   |   |-- examples.md
+|   |   |-- frameworks.md
+|   |   |-- refinement-criteria.md
+|   |   |-- SKILL.md
+|   |-- incremental-implementation
+|   |   |-- SKILL.md
+|   |-- interview-me
+|   |   |-- SKILL.md
+|   |-- observability-and-instrumentation
+|   |   |-- SKILL.md
+|   |-- performance-optimization
+|   |   |-- references
+|   |   |   |-- optimization-patterns.md
+|   |   |-- SKILL.md
+|   |-- planning-and-task-breakdown
+|   |   |-- SKILL.md
+|   |-- security-and-hardening
+|   |   |-- references
+|   |   |   |-- hardening-patterns.md
+|   |   |-- SKILL.md
+|   |-- shipping-and-launch
+|   |   |-- SKILL.md
+|   |-- source-driven-development
+|   |   |-- SKILL.md
+|   |-- spec-driven-development
+|   |   |-- SKILL.md
+|   |-- test-driven-development
+|   |   |-- SKILL.md
+|   |-- using-agent-skills
+|   |   |-- SKILL.md
+|-- .gitignore
+|-- AGENTS.md
+|-- AUDIT_REPORT.md
+|-- AUTH_MECHANISM_REPORT.txt
+|-- Bonafide.png
+|-- DEBUG_SUMMARY.md
+|-- DELIVERY_AUDIT_REPORT.md
+|-- DELIVERY_SUMMARY.md
+|-- E2E-QA-REPORT.md
+|-- env_copy.txt
+|-- ER_ERROR_ANALYSIS.md
+|-- FINAL_QA_REPORT_2026-12-15.md
+|-- H.M.Y. Matru English School Management.pdf
+|-- islamiya_backup.sql
+|-- local_backup.sql
+|-- NEET (UG) - 2026
+|-- opencodeReport.md
+|-- opencodeSummary.md
+|-- package.json
+|-- package-lock.json
+|-- PROJECT_OVERVIEW.md
+|-- project_structure.txt
+|-- README.md
+|-- schema.sql
+|-- schema.txt
+|-- skills-lock.json
+|-- temp.sql
+|-- test-api.js
+|-- test-server.js
+|-- verification.md

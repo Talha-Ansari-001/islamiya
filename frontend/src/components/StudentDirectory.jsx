@@ -296,6 +296,7 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                   <th className="py-3 px-3">Class Allocation</th>
                   <th className="py-3 px-3">DOB & Blood</th>
                   <th className="py-3 px-3">Primary Contact</th>
+                  <th className="py-3 px-3">Mother's Name</th>
                   <th className="py-3 px-3">Masked Identity Status</th>
                   <th className="py-3 px-3 text-center">Status</th>
                   <th className="py-3 px-4 sm:px-6 text-right">Actions</th>
@@ -348,6 +349,10 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                           <ShieldCheck className="w-3 h-3 shrink-0" />
                           <span className="font-mono">{st.aadhaar_masked || '•••• •••• ••••'}</span>
                         </div>
+                      </td>
+
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        {st.mother_name || '–'}
                       </td>
 
                       <td className="py-3 px-3 text-center whitespace-nowrap">

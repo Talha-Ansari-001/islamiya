@@ -15,7 +15,8 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
     gender: student.gender || 'Male',
     dob: toCalendarDate(student.dob),
     blood_group: student.blood_group || '',
-    aadhaar: '', father_aadhaar: '', mother_aadhaar: '',
+    aadhaar: '', father_aadhaar: '', mother_aadhaar: '', mother_name: student.mother_name || '',
+    height_cm: student.height_cm ?? '', weight_kg: student.weight_kg ?? '',
     address_line: student.address_line || '',
     city: student.city || 'Bhiwandi',
     state: student.state || 'Maharashtra',
@@ -174,6 +175,14 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
                 <input id="edit-last-name" name="last_name" value={form.last_name} onChange={handleChange} className={inputClass} />
               </div>
               <div className="flex flex-col">
+                <label htmlFor="edit-mother-name" className={labelClass}>Mother's Name</label>
+                <input id="edit-mother-name" name="mother_name" value={form.mother_name} onChange={handleChange} className={inputClass} placeholder="Mother's full name" />
+              </div>
+              <div className="flex flex-col">
+                <label htmlFor="edit-height" className={labelClass}>Height (cm)</label>
+                <input id="edit-height" type="number" min="0" step="0.1" name="height_cm" value={form.height_cm} onChange={handleChange} className={inputClass} placeholder="e.g. 105" />
+                <label htmlFor="edit-weight" className={labelClass}>Weight (kg)</label>
+                <input id="edit-weight" type="number" min="0" step="0.1" name="weight_kg" value={form.weight_kg} onChange={handleChange} className={inputClass} placeholder="e.g. 15" />
                 <label htmlFor="edit-gender" className={labelClass}>Gender</label>
                 <select id="edit-gender" name="gender" value={form.gender} onChange={handleChange} className={inputClass}>
                   <option value="Male">Male</option>
@@ -250,6 +259,7 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
                     {showMotherAadhaar ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                   </button>
                 </div>
+
               </div>
             </div>
           </fieldset>
@@ -289,8 +299,8 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
               {saving ? 'Updating Record...' : 'Save Changes'}
             </button>
           </div>
-        </form>
-      </div>
-    </div>
+        </form >
+      </div >
+    </div >
   );
 }

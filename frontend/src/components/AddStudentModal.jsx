@@ -16,7 +16,8 @@ const MAX_SIZE_LABEL = '2 MB';
 
 const initialForm = {
   gr_no: '', first_name: '', middle_name: '', last_name: '',
-  gender: 'Male', dob: '', blood_group: '', aadhaar: '', father_aadhaar: '', mother_aadhaar: '',
+  gender: 'Male', dob: '', blood_group: '', aadhaar: '', father_aadhaar: '', mother_aadhaar: '', mother_name: '',
+  height_cm: '', weight_kg: '',
   address_line: '', city: 'Bhiwandi', state: 'Maharashtra', pincode: '421302',
   contact_no: '', emergency_contact_no: '', guardian_email: '',
   academic_year: '2026-2027', std: '1st', division: 'A', roll_no: '',
@@ -295,6 +296,18 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
                 <div className="flex flex-col">
                   <label htmlFor="add-last-name" className={labelClass}>Last Name / Surname *</label>
                   <input id="add-last-name" name="last_name" value={form.last_name} onChange={handleChange} placeholder="Family name" className={inputClass} />
+                </div>
+                <div className="flex flex-col">
+                  <label htmlFor="add-mother-name" className={labelClass}>Mother's Name</label>
+                  <input id="add-mother-name" name="mother_name" value={form.mother_name} onChange={handleChange} className={inputClass} placeholder="Mother's full name" />
+                </div>
+                <div className="flex flex-col">
+                  <label htmlFor="add-height" className={labelClass}>Height (cm)</label>
+                  <input id="add-height" type="number" name="height_cm" value={form.height_cm} onChange={handleChange} className={inputClass} min="0" step="0.1" placeholder="e.g. 105" />
+                </div>
+                <div className="flex flex-col">
+                  <label htmlFor="add-weight" className={labelClass}>Weight (kg)</label>
+                  <input id="add-weight" type="number" name="weight_kg" value={form.weight_kg} onChange={handleChange} className={inputClass} min="0" step="0.1" placeholder="e.g. 15" />
                 </div>
                 <div className="flex flex-col">
                   <label htmlFor="add-gender" className={labelClass}>Gender *</label>

@@ -1,0 +1,189 @@
+PS D:\Projects\Islamiya> git --no-pager diff -- backend/routes/studentRoutes.js backend/routes/exportRoutes.js frontend/src/components/AddStudentModal.jsx frontend/src/components/EditStudentModal.jsx
+diff --git a/backend/routes/exportRoutes.js b/backend/routes/exportRoutes.js
+index cbabdc9..d5a9983 100644
+--- a/backend/routes/exportRoutes.js
++++ b/backend/routes/exportRoutes.js
+@@ -42,7 +42,7 @@ router.get('/exports/id-cards', async (req, res, next) => {
+         CONCAT(s.first_name, ' ', COALESCE(s.middle_name, ''), ' ', s.last_name) AS student_name,
+         ae.std, ae.division, ae.roll_no,
+         DATE_FORMAT(s.dob, '%d-%m-%Y') AS dob,
+-        s.blood_group, s.contact_no,
++        s.blood_group, s.mother_name AS mother_name, s.contact_no,
+         CONCAT(s.address_line, ', ', s.city) AS address,
+         s.photo_filename
+       FROM students s
+@@ -72,6 +72,7 @@ router.get('/exports/id-cards', async (req, res, next) => {
+       { header: 'ROLL NO', key: 'roll_no', width: 10 },
+       { header: 'DOB', key: 'dob', width: 14 },
+       { header: 'BLOOD GROUP', key: 'blood_group', width: 14 },
++      { header: 'MOTHER NAME', key: 'mother_name', width: 22 },
+       { header: 'CONTACT NO', key: 'contact_no', width: 16 },
+       { header: 'ADDRESS', key: 'address', width: 40 },
+       { header: 'PHOTO FILENAME', key: 'photo_filename', width: 20 },
+diff --git a/backend/routes/studentRoutes.js b/backend/routes/studentRoutes.js
+index b156a36..e6e4cf9 100644
+--- a/backend/routes/studentRoutes.js
++++ b/backend/routes/studentRoutes.js
+@@ -79,7 +79,8 @@ router.get('/students', authenticateToken, requireRole('admin', 'staff'), async
+         s.contact_no, s.emergency_contact_no, s.guardian_email,
+         s.address_line, s.city, s.state, s.pincode,
+         s.photo_filename, s.aadhaar_encrypted,
+-        s.father_aadhaar_encrypted, s.mother_aadhaar_encrypted,
++        s.father_aadhaar_encrypted, s.mother_aadhaar_encrypted, s.mother_name,
++        s.height_cm, s.weight_kg,
+         s.created_at,
+         ae.enrollment_id, ae.std, ae.division, ae.roll_no,
+         ae.status, ae.academic_year
+@@ -123,6 +124,9 @@ router.get('/students', authenticateToken, requireRole('admin', 'staff'), async
+         aadhaar_masked: masked || 'Encrypted (AES-256)',
+         father_aadhaar_masked: maskAadhaar(father_decrypted),
+         mother_aadhaar_masked: maskAadhaar(mother_decrypted),
++        mother_name: r.mother_name || null,
++        height_cm: r.height_cm || null,
++        weight_kg: r.weight_kg || null,
+         has_aadhaar: Boolean(r.aadhaar_encrypted),
+         identity_status: r.aadhaar_encrypted ? 'Encrypted (AES-256)' : 'Unset',
+       };
+@@ -264,7 +268,8 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
+       gr_no, first_name, middle_name, last_name, gender, dob, birth_place, caste,
+       blood_group, address_line, city, state, pincode,
+       contact_no, emergency_contact_no, guardian_email,
+-      aadhaar, father_aadhaar, mother_aadhaar, photo_filename,
++      aadhaar, father_aadhaar, mother_aadhaar, mother_name, photo_filename,
++      height_cm, weight_kg,
+       // Enrollment fields
+       academic_year = '2026-2027', std, division, roll_no,
+     } = req.body;
+@@ -284,8 +289,8 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
+         (gr_no, first_name, middle_name, last_name, gender, dob, birth_place, caste,
+          blood_group, address_line, city, state, pincode,
+          contact_no, emergency_contact_no, guardian_email,
+-         aadhaar_encrypted, father_aadhaar_encrypted, mother_aadhaar_encrypted, photo_filename)
+-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
++         aadhaar_encrypted, father_aadhaar_encrypted, mother_aadhaar_encrypted, mother_name, photo_filename)
++       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       [
+         gr_no.trim(),
+         first_name.trim(),
+@@ -306,7 +311,10 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
+         aadhaarEncrypted || null,
+         fatherAadhaarEncrypted || null,
+         motherAadhaarEncrypted || null,
++        mother_name ? mother_name.trim() : null,
+         photo_filename ? photo_filename.trim() : null,
++        height_cm !== undefined && height_cm !== '' ? parseFloat(height_cm) : null,
++        weight_kg !== undefined && weight_kg !== '' ? parseFloat(weight_kg) : null,
+       ]
+     );
+
+@@ -372,7 +380,8 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
+       first_name, middle_name, last_name, gender, dob, birth_place, caste,
+       blood_group, address_line, city, state, pincode,
+       contact_no, emergency_contact_no, guardian_email,
+-      aadhaar, father_aadhaar, mother_aadhaar, photo_filename,
++      aadhaar, father_aadhaar, mother_aadhaar, mother_name, photo_filename,
++      height_cm, weight_kg,
+       // Enrollment fields
+       academic_year = '2026-2027', std, division, roll_no, status,
+     } = req.body;
+@@ -404,13 +413,16 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
+       first_name = ?, middle_name = ?, last_name = ?, gender = ?, dob = ?, birth_place = ?, caste = ?,
+       blood_group = ?, address_line = ?, city = ?, state = ?, pincode = ?,
+       contact_no = ?, emergency_contact_no = ?, guardian_email = ?,
+-      photo_filename = ?`;
++      mother_name = ?, photo_filename = ?, height_cm = ?, weight_kg = ?`;
+
+     let baseParams = [
+       first_name, middle_name || null, last_name, gender, dob, birth_place || null, caste || null,
+       blood_group || null, address_line, city || 'Bhiwandi', state || 'Maharashtra', pincode || null,
+       contact_no, emergency_contact_no || null, guardian_email || null,
++      mother_name || null,
+       photo_filename || null,
++      height_cm !== undefined && height_cm !== '' ? height_cm : null,
++      weight_kg !== undefined && weight_kg !== '' ? weight_kg : null,
+     ];
+
+     if (fieldsToUpdate.length > 0) {
+diff --git a/frontend/src/components/AddStudentModal.jsx b/frontend/src/components/AddStudentModal.jsx
+index 041370b..db06417 100644
+--- a/frontend/src/components/AddStudentModal.jsx
++++ b/frontend/src/components/AddStudentModal.jsx
+@@ -16,7 +16,8 @@ const MAX_SIZE_LABEL = '2 MB';
+
+ const initialForm = {
+   gr_no: '', first_name: '', middle_name: '', last_name: '',
+-  gender: 'Male', dob: '', blood_group: '', aadhaar: '', father_aadhaar: '', mother_aadhaar: '',
++  gender: 'Male', dob: '', blood_group: '', aadhaar: '', father_aadhaar: '', mother_aadhaar: '', mother_name: '',
++  height_cm: '', weight_kg: '',
+   address_line: '', city: 'Bhiwandi', state: 'Maharashtra', pincode: '421302',
+   contact_no: '', emergency_contact_no: '', guardian_email: '',
+   academic_year: '2026-2027', std: '1st', division: 'A', roll_no: '',
+@@ -296,6 +297,18 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
+                   <label htmlFor="add-last-name" className={labelClass}>Last Name / Surname *</label>
+                   <input id="add-last-name" name="last_name" value={form.last_name} onChange={handleChange} placeholder="Family name" className={inputClass} />
+                 </div>
++                <div className="flex flex-col">
++                  <label htmlFor="add-mother-name" className={labelClass}>Mother's Name</label>
++                  <input id="add-mother-name" name="mother_name" value={form.mother_name} onChange={handleChange} className={inputClass} placeholder="Mother's full name" />
++                </div>
++                <div className="flex flex-col">
++                  <label htmlFor="add-height" className={labelClass}>Height (cm)</label>
++                  <input id="add-height" type="number" name="height_cm" value={form.height_cm} onChange={handleChange} className={inputClass} min="0" step="0.1" placeholder="e.g. 105" />
++                </div>
++                <div className="flex flex-col">
++                  <label htmlFor="add-weight" className={labelClass}>Weight (kg)</label>
++                  <input id="add-weight" type="number" name="weight_kg" value={form.weight_kg} onChange={handleChange} className={inputClass} min="0" step="0.1" placeholder="e.g. 15" />
++                </div>
+                 <div className="flex flex-col">
+                   <label htmlFor="add-gender" className={labelClass}>Gender *</label>
+                   <select id="add-gender" name="gender" value={form.gender} onChange={handleChange} className={inputClass}>
+diff --git a/frontend/src/components/EditStudentModal.jsx b/frontend/src/components/EditStudentModal.jsx
+index 519d4f2..51c1e45 100644
+--- a/frontend/src/components/EditStudentModal.jsx
++++ b/frontend/src/components/EditStudentModal.jsx
+@@ -15,7 +15,8 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
+     gender: student.gender || 'Male',
+     dob: toCalendarDate(student.dob),
+     blood_group: student.blood_group || '',
+-    aadhaar: '', father_aadhaar: '', mother_aadhaar: '',
++    aadhaar: '', father_aadhaar: '', mother_aadhaar: '', mother_name: student.mother_name || '',
++    height_cm: student.height_cm ?? '', weight_kg: student.weight_kg ?? '',
+     address_line: student.address_line || '',
+     city: student.city || 'Bhiwandi',
+     state: student.state || 'Maharashtra',
+@@ -174,6 +175,14 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
+                 <input id="edit-last-name" name="last_name" value={form.last_name} onChange={handleChange} className={inputClass} />
+               </div>
+               <div className="flex flex-col">
++                <label htmlFor="edit-mother-name" className={labelClass}>Mother's Name</label>
++                <input id="edit-mother-name" name="mother_name" value={form.mother_name} onChange={handleChange} className={inputClass} placeholder="Mother's full name" />
++              </div>
++              <div className="flex flex-col">
++                <label htmlFor="edit-height" className={labelClass}>Height (cm)</label>
++                <input id="edit-height" name="height_cm" value={form.height_cm} onChange={handleChange} className={inputClass} placeholder="e.g. 105" />
++                <label htmlFor="edit-weight" className={labelClass}>Weight (kg)</label>
++                <input id="edit-weight" name="weight_kg" value={form.weight_kg} onChange={handleChange} className={inputClass} placeholder="e.g. 15" />
+                 <label htmlFor="edit-gender" className={labelClass}>Gender</label>
+                 <select id="edit-gender" name="gender" value={form.gender} onChange={handleChange} className={inputClass}>
+                   <option value="Male">Male</option>
+@@ -250,6 +259,7 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
+                     {showMotherAadhaar ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                   </button>
+                 </div>
++
+               </div>
+             </div>
+           </fieldset>
+@@ -289,8 +299,8 @@ export default function EditStudentModal({ student, onClose, onSuccess, currentU
+               {saving ? 'Updating Record...' : 'Save Changes'}
+             </button>
+           </div>
+-        </form>
+-      </div>
+-    </div>
++        </form >
++      </div >
++    </div >
+   );
+ }
+PS D:\Projects\Islamiya>

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   X, Loader2, ShieldCheck, UserPlus, Eye, EyeOff,
   UploadCloud, ImagePlus, Trash2, CheckCircle2, AlertCircle,
@@ -8,11 +8,10 @@ import { createStudent, uploadStudentPhoto, removeStudentPhoto } from '../api';
 const STANDARDS = ['Jr. KG', 'Sr. KG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
 const DIVISIONS = ['A', 'B', 'C', 'D'];
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+const GENDERS = ['Male', 'Female', 'Other'];
 
 const ACCEPTED_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
-const ACCEPTED_LABEL = '.jpg, .jpeg, .png, .webp';
 const MAX_SIZE_BYTES = 2 * 1024 * 1024;
-const MAX_SIZE_LABEL = '2 MB';
 
 const initialForm = {
   gr_no: '', first_name: '', middle_name: '', last_name: '',
@@ -25,85 +24,176 @@ const initialForm = {
 
 const initialPhoto = {
   file: null, previewUrl: null, uploading: false, progress: 0,
-  uploaded: false, filename: null, serverUrl: null, error: null, isDragOver: false,
+  uploaded: false, filename: null, error: null,
 };
+
+// Order matches the order on screen, so the first error is the topmost one.
+const REQUIRED = ['roll_no', 'gr_no', 'first_name', 'last_name', 'dob', 'address_line', 'contact_no'];
+const AADHAAR_FIELDS = ['aadhaar', 'father_aadhaar', 'mother_aadhaar'];
+const PHONE_FIELDS = ['contact_no', 'emergency_contact_no'];
+
+const todayISO = () => {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
+
+const formatValue = (name, value) => {
+  if (AADHAAR_FIELDS.includes(name)) {
+    return value.replace(/\D/g, '').slice(0, 12).replace(/(\d{4})(?=\d)/g, '$1 ');
+  }
+  if (PHONE_FIELDS.includes(name)) {
+    let digits = value.replace(/\D/g, '');
+    if (digits.length > 10) digits = digits.replace(/^(91|0)/, '');
+    return digits.slice(0, 10);
+  }
+  if (name === 'pincode') return value.replace(/\D/g, '').slice(0, 6);
+  return value;
+};
+
+const validateForm = (form) => {
+  const errors = {};
+  REQUIRED.forEach((key) => {
+    if (!String(form[key]).trim()) errors[key] = 'This field is required';
+  });
+  if (form.roll_no && !/^[1-9]\d*$/.test(form.roll_no)) errors.roll_no = 'Enter a whole number, 1 or more';
+  if (form.dob && form.dob > todayISO()) errors.dob = 'Date of birth cannot be in the future';
+  PHONE_FIELDS.forEach((key) => {
+    if (form[key] && form[key].length !== 10) errors[key] = 'Enter a 10-digit mobile number';
+  });
+  AADHAAR_FIELDS.forEach((key) => {
+    if (form[key] && form[key].replace(/\s/g, '').length !== 12) errors[key] = 'Must be exactly 12 digits';
+  });
+  if (form.pincode && form.pincode.length !== 6) errors.pincode = 'Enter a 6-digit PIN code';
+  if (form.guardian_email && !/^\S+@\S+\.\S+$/.test(form.guardian_email)) errors.guardian_email = 'Enter a valid email address';
+  return errors;
+};
+
+const controlClass = (invalid) =>
+  `w-full h-10 rounded-lg border bg-white px-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:ring-2 ${
+    invalid
+      ? 'border-[#DC2626] focus:ring-[#DC2626]/20'
+      : 'border-[#CBD5E1] focus:border-[#044D3A] focus:ring-[#044D3A]/20'
+  }`;
+
+// Defined outside the modal so inputs keep focus between keystrokes.
+function Field({ name, label, required, error, hint, className = '', children }) {
+  return (
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      <label htmlFor={`add-${name}`} className="text-xs font-medium text-[#334155]">
+        {label}
+        {required && <span className="text-[#DC2626]" aria-hidden="true"> *</span>}
+      </label>
+      {children}
+      {error ? (
+        <p id={`add-${name}-msg`} className="text-xs text-[#B91C1C]">{error}</p>
+      ) : hint ? (
+        <p id={`add-${name}-msg`} className="text-xs text-[#64748B]">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function Section({ title, description, children }) {
+  return (
+    <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
+      <h4 className="text-sm font-semibold text-[#0F172A]">{title}</h4>
+      {description && <p className="mt-0.5 text-xs text-[#64748B]">{description}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
 
 export default function AddStudentModal({ academicYear = '2026-2027', onClose, onSuccess }) {
   const [form, setForm] = useState({ ...initialForm, academic_year: academicYear });
-  const [photo, setPhoto] = useState({ ...initialPhoto });
+  const [photo, setPhoto] = useState(initialPhoto);
+  const [dragOver, setDragOver] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [showAadhaar, setShowAadhaar] = useState(false);
-  const [showFatherAadhaar, setShowFatherAadhaar] = useState(false);
-  const [showMotherAadhaar, setShowMotherAadhaar] = useState(false);
+  const [visible, setVisible] = useState({});
+  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
+  const [dirty, setDirty] = useState(false);
 
   const fileInputRef = useRef(null);
+  const dialogRef = useRef(null);
+  const busy = saving || photo.uploading;
+  const filled = REQUIRED.filter((key) => String(form[key]).trim()).length;
+
+  const requestClose = () => {
+    if (busy) return;
+    if (dirty && !window.confirm('Discard this admission? The details you entered will be lost.')) return;
+    if (photo.filename) removeStudentPhoto(photo.filename);
+    onClose();
+  };
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && !saving && !photo.uploading) onClose();
+      if (e.key === 'Escape') requestClose();
+      if (e.key !== 'Tab') return;
+      // Keep keyboard focus inside the dialog.
+      const items = dialogRef.current.querySelectorAll('button:not(:disabled), input:not([type="file"]), select');
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, saving, photo.uploading]);
+  });
 
-  const inputClass =
-    'border border-[#E2E8F0] rounded-lg px-3 py-2 text-[10px] sm:text-xs w-full focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A] bg-white transition-colors';
-  const labelClass = 'text-[10px] font-medium text-[#475569] mb-1';
-
-  const handleAadhaarChange = (e) => {
-    let val = e.target.value.replace(/[^0-9]/g, '');
-    let formatted = val.match(/.{1,4}/g)?.join(' ') || val;
-    if (formatted.length > 14) formatted = formatted.substring(0, 14);
-    setForm((prev) => ({ ...prev, [e.target.name]: formatted }));
-  };
-
-  const handleChange = (e) =>
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-
-  const validateFile = (file) => {
-    if (!ACCEPTED_TYPES.has(file.type)) {
-      return `Invalid file type "${file.type}". Only ${ACCEPTED_LABEL} are allowed.`;
-    }
-    if (file.size > MAX_SIZE_BYTES) {
-      return `File is too large (${(file.size / 1024 / 1024).toFixed(2)} MB). Maximum is ${MAX_SIZE_LABEL}.`;
-    }
-    return null;
-  };
-
-  const processFile = useCallback((file) => {
-    setPhoto((prev) => {
-      if (prev.previewUrl) URL.revokeObjectURL(prev.previewUrl);
-      return prev;
-    });
-
-    const validationError = validateFile(file);
-    if (validationError) {
-      setPhoto((prev) => ({ ...prev, file: null, previewUrl: null, uploaded: false, uploading: false, filename: null, serverUrl: null, error: validationError }));
-      return;
-    }
-
-    const previewUrl = URL.createObjectURL(file);
-    setPhoto((prev) => ({ ...prev, file, previewUrl, uploaded: false, uploading: false, progress: 0, filename: null, serverUrl: null, error: null }));
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.getElementById('add-roll_no')?.focus();
+    return () => { document.body.style.overflow = previous; };
   }, []);
 
-  const handleFileInput = (e) => {
-    const file = e.target.files?.[0];
-    if (file) processFile(file);
-    e.target.value = '';
+  useEffect(() => () => {
+    if (photo.previewUrl) URL.revokeObjectURL(photo.previewUrl);
+  }, [photo.previewUrl]);
+
+  const handleChange = (e) => {
+    const { name } = e.target;
+    const value = formatValue(name, e.target.value);
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+    setDirty(true);
   };
 
-  const handleDragOver = (e) => { e.preventDefault(); setPhoto((p) => ({ ...p, isDragOver: true })); };
-  const handleDragLeave = () => setPhoto((p) => ({ ...p, isDragOver: false }));
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setPhoto((p) => ({ ...p, isDragOver: false }));
-    const file = e.dataTransfer.files?.[0];
-    if (file) processFile(file);
+  const bind = (name) => ({
+    id: `add-${name}`,
+    name,
+    value: form[name],
+    onChange: handleChange,
+    className: controlClass(fieldErrors[name]),
+    'aria-invalid': Boolean(fieldErrors[name]),
+    'aria-describedby': `add-${name}-msg`,
+    'aria-required': REQUIRED.includes(name),
+  });
+
+  const fieldProps = (name) => ({ name, error: fieldErrors[name], required: REQUIRED.includes(name) });
+
+  const processFile = (file) => {
+    if (!file || busy) return;
+    let problem = null;
+    if (!ACCEPTED_TYPES.has(file.type)) problem = 'Use a JPG, PNG or WEBP image.';
+    else if (file.size > MAX_SIZE_BYTES) problem = `Photo is ${(file.size / 1024 / 1024).toFixed(2)} MB. The limit is 2 MB.`;
+
+    // A rejected file leaves the current photo as it is.
+    if (problem) {
+      setPhoto((prev) => ({ ...prev, error: problem }));
+      return;
+    }
+    if (photo.filename) removeStudentPhoto(photo.filename);
+    setPhoto({ ...initialPhoto, file, previewUrl: URL.createObjectURL(file) });
+    setDirty(true);
+  };
+
+  const handleRemovePhoto = () => {
+    if (photo.filename) removeStudentPhoto(photo.filename);
+    setPhoto(initialPhoto);
   };
 
   const uploadPhotoToServer = async (grNo) => {
-    if (!photo.file) return null;
     setPhoto((p) => ({ ...p, uploading: true, progress: 0, error: null }));
     try {
       const result = await uploadStudentPhoto(
@@ -111,307 +201,261 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
         grNo,
         (pct) => setPhoto((p) => ({ ...p, progress: pct }))
       );
-      setPhoto((p) => ({ ...p, uploading: false, uploaded: true, progress: 100, filename: result.filename, serverUrl: result.url }));
+      setPhoto((p) => ({ ...p, uploading: false, uploaded: true, progress: 100, filename: result.filename }));
       return result.filename;
     } catch (uploadErr) {
-      const msg = uploadErr.response?.data?.error || 'Photo upload failed. Please try again or skip the photo.';
+      const msg = uploadErr.response?.data?.error || 'Photo upload failed. Try again, or remove the photo and save without it.';
       setPhoto((p) => ({ ...p, uploading: false, progress: 0, error: msg }));
       throw new Error(msg);
     }
   };
 
-  const handleRemovePhoto = () => {
-    if (photo.filename) removeStudentPhoto(photo.filename);
-    if (photo.previewUrl) URL.revokeObjectURL(photo.previewUrl);
-    setPhoto({ ...initialPhoto });
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     setError('');
 
-    if (!form.gr_no || !form.first_name || !form.last_name || !form.dob || !form.contact_no || !form.address_line || !form.roll_no) {
-      setError('Please fill in all required fields indicated with *.');
+    const errors = validateForm(form);
+    setFieldErrors(errors);
+    const invalid = Object.keys(errors);
+    if (invalid.length) {
+      setError(invalid.length === 1 ? 'Please fix the highlighted field.' : `Please fix the ${invalid.length} highlighted fields.`);
+      // Focus the topmost invalid control as it appears in the DOM.
+      const selector = invalid.map((key) => `[name="${key}"]`).join(',');
+      dialogRef.current.querySelector(selector)?.focus();
       return;
     }
 
     setSaving(true);
     try {
-      let resolvedFilename = null;
+      let filename = photo.uploaded ? photo.filename : null;
       if (photo.file && !photo.uploaded) {
-        resolvedFilename = await uploadPhotoToServer(form.gr_no.trim());
-      } else if (photo.uploaded) {
-        resolvedFilename = photo.filename;
+        filename = await uploadPhotoToServer(form.gr_no.trim());
       }
 
+      const trimmed = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]));
       await createStudent({
-        ...form,
+        ...trimmed,
         roll_no: parseInt(form.roll_no, 10),
-        photo_filename: resolvedFilename || null,
+        photo_filename: filename || null,
       });
 
       onSuccess();
     } catch (err) {
-      if (!photo.error) {
-        const msg = err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to save student admission.';
-        setError(msg);
-      }
+      setError(err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to save student admission.');
     } finally {
       setSaving(false);
     }
   };
 
+  const aadhaarInput = (name, label, className) => (
+    <Field {...fieldProps(name)} label={label} className={className}>
+      <div className="relative">
+        <input {...bind(name)} type={visible[name] ? 'text' : 'password'} inputMode="numeric" autoComplete="off" placeholder="1234 5678 9012" className={`${controlClass(fieldErrors[name])} pr-11`} />
+        <button
+          type="button"
+          onClick={() => setVisible((v) => ({ ...v, [name]: !v[name] }))}
+          aria-label={`${visible[name] ? 'Hide' : 'Show'} ${label}`}
+          className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-md text-[#475569] hover:bg-[#F1F5F9] focus:outline-none focus:ring-2 focus:ring-[#044D3A] cursor-pointer"
+        >
+          {visible[name] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+        </button>
+      </div>
+    </Field>
+  );
+
+  const smallButton = 'flex items-center gap-1.5 rounded-md border border-[#CBD5E1] px-2.5 py-1.5 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-50 cursor-pointer';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto bg-[#000000]/40 backdrop-blur-sm">
-      <div role="dialog" aria-modal="true" aria-labelledby="add-student-title" className="relative w-full max-w-lg bg-white rounded-lg shadow-lg border border-[#E2E8F0] overflow-hidden my-3 sm:my-4 flex flex-col max-h-[90vh]">
-        <div className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-[#E2E8F0] bg-[#F8FAFC] shrink-0 shadow-sm">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#044D3A] text-white flex items-center justify-center shadow-sm shrink-0">
-              <UserPlus className="w-4 h-4" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-student-title"
+        className="flex h-full w-full max-w-5xl flex-col overflow-hidden bg-white shadow-xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl"
+      >
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#044D3A] text-white">
+              <UserPlus className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 id="add-student-title" className="text-sm sm:text-base font-semibold text-[#044D3A] truncate">
-                New Student Admission & Enrollment
-              </h3>
-              <p className="text-[10px] sm:text-xs text-[#475569] truncate sm:whitespace-normal">
-                H.M.Y. Matru English School • Academic Session {form.academic_year}
-              </p>
+              <h3 id="add-student-title" className="text-base font-semibold text-[#044D3A] sm:text-lg">New Student Admission</h3>
+              <p className="truncate text-xs text-[#475569]">H.M.Y. Matru English School • Session {form.academic_year}</p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-[#F8FAFC] rounded-lg transition-colors cursor-pointer text-[#475569] hover:text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#044D3A] shrink-0"
-            aria-label="Close modal"
-          >
-            <X className="w-4 h-4" />
+          <button type="button" onClick={requestClose} disabled={busy} aria-label="Close" className="shrink-0 rounded-lg p-2 text-[#475569] hover:bg-[#F1F5F9] focus:outline-none focus:ring-2 focus:ring-[#044D3A] disabled:opacity-40 cursor-pointer">
+            <X className="w-5 h-5" />
           </button>
-        </div>
+        </header>
 
-        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
-          {error && (
-            <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] px-4 py-3 rounded-lg text-[10px] font-medium">
-              <AlertCircle className="w-3 h-3 shrink-0" />
-              {error}
-            </div>
-          )}
+        <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
+          <div className="flex-1 space-y-4 overflow-y-auto bg-[#F8FAFC] p-3 sm:p-6">
+            <Section title="Class allocation">
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <Field {...fieldProps('std')} label="Standard">
+                  <select {...bind('std')}>{STANDARDS.map((s) => <option key={s} value={s}>{s}</option>)}</select>
+                </Field>
+                <Field {...fieldProps('division')} label="Division">
+                  <select {...bind('division')}>{DIVISIONS.map((d) => <option key={d} value={d}>Division {d}</option>)}</select>
+                </Field>
+                <Field {...fieldProps('roll_no')} label="Roll No">
+                  <input {...bind('roll_no')} type="number" min="1" inputMode="numeric" placeholder="e.g. 1" />
+                </Field>
+                <Field {...fieldProps('academic_year')} label="Academic Year">
+                  <input {...bind('academic_year')} />
+                </Field>
+              </div>
+            </Section>
 
-          <fieldset>
-            <legend className="text-[10px] font-medium text-[#475569] mb-3 uppercase tracking-tight">Class & Academic Allocation</legend>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F8FAFC] p-3 rounded-lg border border-[#E2E8F0]">
-              <div className="flex flex-col">
-                <label htmlFor="add-std" className={labelClass}>Standard *</label>
-                <select id="add-std" name="std" value={form.std} onChange={handleChange} className={inputClass}>
-                  {STANDARDS.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-              <div className="flex flex-col">
-                <label htmlFor="add-division" className={labelClass}>Division *</label>
-                <select id="add-division" name="division" value={form.division} onChange={handleChange} className={inputClass}>
-                  {DIVISIONS.map((d) => <option key={d} value={d}>Division {d}</option>)}
-                </select>
-              </div>
-              <div className="flex flex-col">
-                <label htmlFor="add-roll-no" className={labelClass}>Roll No *</label>
-                <input id="add-roll-no" type="number" name="roll_no" value={form.roll_no} onChange={handleChange} min="1" placeholder="e.g. 1" className={inputClass} />
-              </div>
-              <div className="flex flex-col">
-                <label htmlFor="add-academic-year" className={labelClass}>Academic Year</label>
-                <input id="add-academic-year" name="academic_year" value={form.academic_year} onChange={handleChange} className={inputClass} />
-              </div>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="text-[10px] font-medium text-[#475569] mb-3 uppercase tracking-tight">Student Master Details</legend>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex flex-col items-center gap-2 shrink-0">
-                <span className={labelClass}>Student Photo</span>
-                {photo.previewUrl ? (
-                  <div className="relative group">
-                    <img src={photo.previewUrl} alt="Student preview" className="w-16 h-16 rounded-lg object-cover border-2 border-[#044D3A]/30 shadow-sm" />
-                    {photo.uploading && (
-                      <div className="absolute inset-0 rounded-lg bg-[#000000]/50 flex flex-col items-center justify-center gap-1">
-                        <Loader2 className="w-4 h-4 text-white animate-spin" />
-                        <span className="text-[10px] text-white font-bold">{photo.progress}%</span>
-                      </div>
-                    )}
-                    {photo.uploaded && !photo.uploading && (
-                      <div className="absolute -top-1 -right-1 bg-[#044D3A] rounded-full p-0.5 shadow">
-                        <CheckCircle2 className="w-3 h-3 text-white" />
-                      </div>
-                    )}
-                    {!photo.uploading && (
-                      <div className="absolute inset-0 rounded-lg bg-[#000000]/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5">
-                        <button type="button" title="Change photo" onClick={() => fileInputRef.current?.click()} className="p-1.5 bg-white/20 hover:bg-white/40 rounded-lg transition-colors">
-                          <ImagePlus className="w-3 h-3 text-white" />
-                        </button>
-                        <button type="button" title="Remove photo" onClick={handleRemovePhoto} className="p-1.5 bg-[#B91C1C]/70 hover:bg-[#B91C1C] rounded-lg transition-colors">
-                          <Trash2 className="w-3 h-3 text-white" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    aria-label="Upload student photo"
+            <Section title="Student details" description="Enter names as they should appear on school records.">
+              <div className="flex flex-col gap-5 md:flex-row">
+                <div className="flex shrink-0 flex-col items-center gap-2 md:w-36">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-label={photo.previewUrl ? 'Change student photo' : 'Upload student photo'}
                     onClick={() => fileInputRef.current?.click()}
-                    onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                    className={[
-                      'w-16 h-16 rounded-lg border-2 border-dashed flex flex-col items-center justify-center gap-1 cursor-pointer transition-select-none',
-                      photo.isDragOver ? 'border-[#044D3A] bg-[#ECFDF5] scale-105' : photo.error ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#044D3A] hover:bg-[#ECFDF5]',
-                    ].join(' ')}
+                    onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                    onDragLeave={() => setDragOver(false)}
+                    onDrop={(e) => { e.preventDefault(); setDragOver(false); processFile(e.dataTransfer.files?.[0]); }}
+                    className={`relative flex h-36 w-32 flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed transition-colors focus:outline-none focus:ring-2 focus:ring-[#044D3A] cursor-pointer ${
+                      dragOver ? 'border-[#044D3A] bg-[#ECFDF5]' : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#044D3A] hover:bg-[#ECFDF5]'
+                    }`}
                   >
-                    <UploadCloud className={`w-5 h-5 ${photo.error ? 'text-[#FCA5A5]' : 'text-[#94A3B8]'}`} />
-                    <span className="text-[9px] text-[#475569] font-medium text-center leading-tight px-1">Click or<br />Drop photo</span>
-                  </div>
-                )}
-                <p className="text-[10px] text-[#475569] text-center leading-tight w-16">{ACCEPTED_LABEL}<br />max {MAX_SIZE_LABEL}</p>
-                {photo.error && (
-                  <p className="text-[10px] text-[#FCA5A5] font-medium text-center leading-tight w-24 -mt-1">{photo.error}</p>
-                )}
-                {photo.uploaded && !photo.error && (
-                  <p className="text-[10px] text-[#044D3A] font-medium text-center leading-tight w-24 -mt-1">✓ Saved as<br />{photo.filename}</p>
-                )}
-                <input ref={fileInputRef} type="file" accept="image/jpeg,image/jpg,image/png,image/webp" onChange={handleFileInput} className="hidden" />
-              </div>
-
-              <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col sm:col-span-2">
-                  <label htmlFor="add-gr-no" className={labelClass}>General Register (GR) No *</label>
-                  <input id="add-gr-no" name="gr_no" value={form.gr_no} onChange={handleChange} placeholder="e.g. HMY-2026-009" className={inputClass} />
-                </div>
-                <div className="flex flex-col">
-                  <label htmlFor="add-first-name" className={labelClass}>First Name *</label>
-                  <input id="add-first-name" name="first_name" value={form.first_name} onChange={handleChange} placeholder="Given name" className={inputClass} />
-                </div>
-                <div className="flex flex-col">
-                  <label htmlFor="add-middle-name" className={labelClass}>Middle Name</label>
-                  <input id="add-middle-name" name="middle_name" value={form.middle_name} onChange={handleChange} placeholder="Father's name" className={inputClass} />
-                </div>
-                <div className="flex flex-col">
-                  <label htmlFor="add-last-name" className={labelClass}>Last Name / Surname *</label>
-                  <input id="add-last-name" name="last_name" value={form.last_name} onChange={handleChange} placeholder="Family name" className={inputClass} />
-                </div>
-                <div className="flex flex-col">
-                  <label htmlFor="add-mother-name" className={labelClass}>Mother's Name</label>
-                  <input id="add-mother-name" name="mother_name" value={form.mother_name} onChange={handleChange} className={inputClass} placeholder="Mother's full name" />
-                </div>
-                <div className="flex flex-col">
-                  <label htmlFor="add-height" className={labelClass}>Height (cm)</label>
-                  <input id="add-height" type="number" name="height_cm" value={form.height_cm} onChange={handleChange} className={inputClass} min="0" step="0.1" placeholder="e.g. 105" />
-                </div>
-                <div className="flex flex-col">
-                  <label htmlFor="add-weight" className={labelClass}>Weight (kg)</label>
-                  <input id="add-weight" type="number" name="weight_kg" value={form.weight_kg} onChange={handleChange} className={inputClass} min="0" step="0.1" placeholder="e.g. 15" />
-                </div>
-                <div className="flex flex-col">
-                  <label htmlFor="add-gender" className={labelClass}>Gender *</label>
-                  <select id="add-gender" name="gender" value={form.gender} onChange={handleChange} className={inputClass}>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div className="flex flex-col">
-                  <label htmlFor="add-dob" className={labelClass}>Date of Birth *</label>
-                  <input id="add-dob" type="date" name="dob" value={form.dob} onChange={handleChange} className={inputClass} />
-                </div>
-                <div className="flex flex-col sm:col-span-2">
-                  <label htmlFor="add-blood-group" className={labelClass}>Blood Group</label>
-                  <select id="add-blood-group" name="blood_group" value={form.blood_group} onChange={handleChange} className={inputClass}>
-                    <option value="">Select (Optional)</option>
-                    {BLOOD_GROUPS.map((bg) => <option key={bg} value={bg}>{bg}</option>)}
-                  </select>
-                </div>
-              </div>
-            </div>
-          </fieldset>
-
-          <div className="p-4 rounded-lg bg-[#ECFDF5]/40 border border-[#044D3A]/20 space-y-4">
-            <div className="flex items-center gap-2 text-[#044D3A]">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <div>
-                <label className="text-[10px] font-medium uppercase tracking-tight block">Identity Protection (AES-256 Encrypted on Storage)</label>
-                <p className="text-[10px] text-[#475569] font-normal">Identity records are encrypted with AES-256-CBC and binary initialization vectors before database commit.</p>
-              </div>
-            </div>
-
-            <div className="flex flex-col">
-              <label htmlFor="add-aadhaar" className={labelClass}>Student's Identity Number</label>
-              <div className="relative">
-                <input
-                  id="add-aadhaar" type={showAadhaar ? 'text' : 'password'}
-                  name="aadhaar" value={form.aadhaar} onChange={handleAadhaarChange}
-                  placeholder="Enter 12-digit number (e.g. 1234 5678 9012)"
-                  maxLength={14} className={inputClass + ' pr-10'} />
-                <button type="button" onClick={() => setShowAadhaar(!showAadhaar)} className="absolute right-3 top-2.5 text-[#475569] hover:text-[#0F172A] cursor-pointer">
-                  {showAadhaar ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#044D3A]/10">
-              <div className="flex flex-col">
-                <label htmlFor="add-father-aadhaar" className={labelClass}>Father's Identity Number</label>
-                <div className="relative">
-                  <input id="add-father-aadhaar" type={showFatherAadhaar ? 'text' : 'password'} name="father_aadhaar" value={form.father_aadhaar} onChange={handleAadhaarChange} placeholder="Enter 12-digit number" maxLength={14} className={inputClass + ' pr-10'} />
-                  <button type="button" onClick={() => setShowFatherAadhaar(!showFatherAadhaar)} className="absolute right-3 top-2.5 text-[#475569] hover:text-[#0F172A] cursor-pointer">
-                    {showFatherAadhaar ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                    {photo.previewUrl ? (
+                      <img src={photo.previewUrl} alt="Student preview" className="h-full w-full object-cover" />
+                    ) : (
+                      <>
+                        <UploadCloud className="w-7 h-7 text-[#64748B]" />
+                        <span className="px-2 text-center text-xs font-medium text-[#334155]">Click or drop photo</span>
+                      </>
+                    )}
+                    {photo.uploading && (
+                      <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 text-white">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span className="text-xs font-semibold">{photo.progress}%</span>
+                      </span>
+                    )}
+                    {photo.uploaded && <CheckCircle2 className="absolute right-1.5 top-1.5 w-5 h-5 rounded-full bg-white text-[#044D3A]" />}
                   </button>
+
+                  {photo.previewUrl ? (
+                    <div className="flex gap-2">
+                      <button type="button" disabled={busy} onClick={() => fileInputRef.current?.click()} className={smallButton}>
+                        <ImagePlus className="w-3.5 h-3.5" /> Change
+                      </button>
+                      <button type="button" disabled={busy} onClick={handleRemovePhoto} aria-label="Remove photo" className={smallButton}>
+                        <Trash2 className="w-3.5 h-3.5 text-[#B91C1C]" />
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="text-center text-xs text-[#64748B]">JPG, PNG or WEBP<br />up to 2 MB</p>
+                  )}
+                  {photo.error && <p role="alert" className="text-center text-xs text-[#B91C1C]">{photo.error}</p>}
+                  <input
+                    ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
+                    onChange={(e) => { processFile(e.target.files?.[0]); e.target.value = ''; }}
+                  />
+                </div>
+
+                <div className="grid flex-1 grid-cols-1 content-start gap-4 sm:grid-cols-6">
+                  <Field {...fieldProps('gr_no')} label="General Register (GR) No" className="sm:col-span-6">
+                    <input {...bind('gr_no')} placeholder="e.g. HMY-2026-009" />
+                  </Field>
+                  <Field {...fieldProps('first_name')} label="First Name" className="sm:col-span-2">
+                    <input {...bind('first_name')} placeholder="Student's name" />
+                  </Field>
+                  <Field {...fieldProps('middle_name')} label="Middle Name" hint="Father's name" className="sm:col-span-2">
+                    <input {...bind('middle_name')} />
+                  </Field>
+                  <Field {...fieldProps('last_name')} label="Surname" className="sm:col-span-2">
+                    <input {...bind('last_name')} placeholder="Family name" />
+                  </Field>
+                  <Field {...fieldProps('mother_name')} label="Mother's Name" className="sm:col-span-6">
+                    <input {...bind('mother_name')} />
+                  </Field>
+                  <Field {...fieldProps('dob')} label="Date of Birth" className="sm:col-span-2">
+                    <input {...bind('dob')} type="date" max={todayISO()} />
+                  </Field>
+                  <Field {...fieldProps('gender')} label="Gender" className="sm:col-span-2">
+                    <select {...bind('gender')}>{GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}</select>
+                  </Field>
+                  <Field {...fieldProps('blood_group')} label="Blood Group" className="sm:col-span-2">
+                    <select {...bind('blood_group')}>
+                      <option value="">Not known</option>
+                      {BLOOD_GROUPS.map((bg) => <option key={bg} value={bg}>{bg}</option>)}
+                    </select>
+                  </Field>
+                  <Field {...fieldProps('height_cm')} label="Height (cm)" className="sm:col-span-3">
+                    <input {...bind('height_cm')} type="number" min="0" step="0.1" placeholder="e.g. 105" />
+                  </Field>
+                  <Field {...fieldProps('weight_kg')} label="Weight (kg)" className="sm:col-span-3">
+                    <input {...bind('weight_kg')} type="number" min="0" step="0.1" placeholder="e.g. 15" />
+                  </Field>
                 </div>
               </div>
-              <div className="flex flex-col">
-                <label htmlFor="add-mother-aadhaar" className={labelClass}>Mother's Identity Number</label>
-                <div className="relative">
-                  <input id="add-mother-aadhaar" type={showMotherAadhaar ? 'text' : 'password'} name="mother_aadhaar" value={form.mother_aadhaar} onChange={handleAadhaarChange} placeholder="Enter 12-digit number" maxLength={14} className={inputClass + ' pr-10'} />
-                  <button type="button" onClick={() => setShowMotherAadhaar(!showMotherAadhaar)} className="absolute right-3 top-2.5 text-[#475569] hover:text-[#0F172A] cursor-pointer">
-                    {showMotherAadhaar ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                  </button>
-                </div>
+            </Section>
+
+            <Section title="Parent contact & address">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                <Field {...fieldProps('contact_no')} label="Contact No" className="sm:col-span-2">
+                  <input {...bind('contact_no')} type="tel" inputMode="numeric" placeholder="10-digit parent mobile" />
+                </Field>
+                <Field {...fieldProps('emergency_contact_no')} label="Emergency Contact" className="sm:col-span-2">
+                  <input {...bind('emergency_contact_no')} type="tel" inputMode="numeric" placeholder="10-digit mobile" />
+                </Field>
+                <Field {...fieldProps('guardian_email')} label="Guardian Email" className="sm:col-span-2">
+                  <input {...bind('guardian_email')} type="email" placeholder="parent@example.com" />
+                </Field>
+                <Field {...fieldProps('address_line')} label="Residential Address" className="sm:col-span-6">
+                  <input {...bind('address_line')} placeholder="House/Building, Mohalla, Area" />
+                </Field>
+                <Field {...fieldProps('city')} label="City" className="sm:col-span-2">
+                  <input {...bind('city')} />
+                </Field>
+                <Field {...fieldProps('state')} label="State" className="sm:col-span-2">
+                  <input {...bind('state')} />
+                </Field>
+                <Field {...fieldProps('pincode')} label="PIN Code" className="sm:col-span-2">
+                  <input {...bind('pincode')} inputMode="numeric" />
+                </Field>
               </div>
-            </div>
+            </Section>
+
+            <Section
+              title="Identity numbers (optional)"
+              description={<span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 shrink-0 text-[#044D3A]" /> Encrypted with AES-256 before being stored.</span>}
+            >
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                {aadhaarInput('aadhaar', "Student's Aadhaar")}
+                {aadhaarInput('father_aadhaar', "Father's Aadhaar")}
+                {aadhaarInput('mother_aadhaar', "Mother's Aadhaar")}
+              </div>
+            </Section>
           </div>
 
-          <fieldset>
-            <legend className="text-[10px] font-medium text-[#475569] mb-3 uppercase tracking-tight">Residence & Parent Contact</legend>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="flex flex-col sm:col-span-2">
-                <label htmlFor="add-address-line" className={labelClass}>Residential Address *</label>
-                <input id="add-address-line" name="address_line" value={form.address_line} onChange={handleChange} placeholder="House/Building, Mohalla, Area" className={inputClass} />
-              </div>
-              <div className="flex flex-col">
-                <label htmlFor="add-city" className={labelClass}>City</label>
-                <input id="add-city" name="city" value={form.city} onChange={handleChange} className={inputClass} />
-              </div>
-              <div className="flex flex-col">
-                <label htmlFor="add-contact-no" className={labelClass}>Contact No *</label>
-                <input id="add-contact-no" name="contact_no" value={form.contact_no} onChange={handleChange} placeholder="Primary parent mobile" className={inputClass} />
-              </div>
-              <div className="flex flex-col">
-                <label htmlFor="add-emergency-contact-no" className={labelClass}>Emergency Contact</label>
-                <input id="add-emergency-contact-no" name="emergency_contact_no" value={form.emergency_contact_no} onChange={handleChange} placeholder="Secondary phone" className={inputClass} />
-              </div>
-              <div className="flex flex-col">
-                <label htmlFor="add-guardian-email" className={labelClass}>Guardian Email</label>
-                <input id="add-guardian-email" type="email" name="guardian_email" value={form.guardian_email} onChange={handleChange} placeholder="parent@example.com" className={inputClass} />
-              </div>
+          <footer className="flex shrink-0 flex-col gap-3 border-t border-[#E2E8F0] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div aria-live="polite" className="min-w-0 text-xs">
+              {error ? (
+                <p className="flex items-start gap-1.5 font-medium text-[#B91C1C]">
+                  <AlertCircle className="mt-px w-4 h-4 shrink-0" /> {error}
+                </p>
+              ) : (
+                <p className="text-[#475569]">{filled} of {REQUIRED.length} required fields filled</p>
+              )}
             </div>
-          </fieldset>
-
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-3 border-t border-[#E2E8F0] shrink-0">
-            <button type="button" onClick={onClose} className="w-full sm:w-auto px-5 py-2.5 border border-[#E2E8F0] text-[#0F172A] font-medium rounded-lg text-[10px] sm:text-xs hover:bg-[#F8FAFC] transition-colors cursor-pointer text-center">
-              Cancel
-            </button>
-            <button type="submit" disabled={saving || photo.uploading} className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-[#044D3A] text-white font-medium rounded-lg hover:bg-[#033c2d] hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-colors shadow-sm disabled:opacity-60 cursor-pointer text-[10px] sm:text-xs text-center">
-              {(saving || photo.uploading) && <Loader2 className="w-3 h-3 animate-spin" />}
-              {photo.uploading ? `Uploading Photo… ${photo.progress}%` : saving ? 'Creating Admission…' : 'Confirm & Save Admission'}
-            </button>
-          </div>
+            <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
+              <button type="button" onClick={requestClose} disabled={busy} className="h-10 rounded-lg border border-[#CBD5E1] px-5 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50 cursor-pointer">
+                Cancel
+              </button>
+              <button type="submit" disabled={busy} className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#044D3A] px-6 text-sm font-medium text-white shadow-sm hover:bg-[#033c2d] focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:ring-offset-2 disabled:opacity-60 cursor-pointer">
+                {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+                {photo.uploading ? `Uploading photo… ${photo.progress}%` : saving ? 'Saving…' : 'Save Admission'}
+              </button>
+            </div>
+          </footer>
         </form>
       </div>
     </div>

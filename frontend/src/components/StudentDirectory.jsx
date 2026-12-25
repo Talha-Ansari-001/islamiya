@@ -25,6 +25,13 @@ const STANDARDS = [
 ];
 const DIVISIONS = ['A', 'B', 'C', 'D'];
 
+const formatMetric = (val, unit) => {
+  if (val === null || val === undefined || val === '') return '–';
+  const num = Number(val);
+  if (!Number.isFinite(num)) return '–';
+  return `${num.toFixed(1).replace(/\.0$/, '')} ${unit}`;
+};
+
 export default function StudentDirectory({ academicYear = '2026-2027', currentUser }) {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -158,9 +165,9 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight flex items-center gap-2.5">
-            <Users className="w-4 h-4 text-[#044D3A]" /> Student Master Directory
+            <Users className="w-5 h-5 text-[#044D3A]" /> Student Master Directory
           </h2>
-          <p className="text-[10px] text-[#475569] mt-0.5">
+          <p className="text-xs text-[#475569] mt-0.5">
             Manage student admissions, encrypted identities, and class allocations for {academicYear}.
           </p>
         </div>
@@ -169,40 +176,40 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
           <button
             onClick={handleExportClassIdCards}
             disabled={downloadingId}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-white border border-[#E2E8F0] text-[#475569] font-medium text-xs sm:text-sm rounded-lg hover:bg-[#F1F5F9] hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-colors disabled:opacity-60 shadow-sm"
+            className="flex items-center gap-2 px-3.5 py-2.5 bg-white border border-[#CBD5E1] text-[#334155] font-medium text-xs sm:text-sm rounded-lg hover:bg-[#F1F5F9] focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-colors disabled:opacity-60 shadow-sm cursor-pointer"
           >
-            {downloadingId ? <Loader2 className="w-3 h-3 animate-spin text-[#044D3A]" /> : <CreditCard className="w-3 h-3 text-[#044D3A]" />}
+            {downloadingId ? <Loader2 className="w-4 h-4 animate-spin text-[#044D3A]" /> : <CreditCard className="w-4 h-4 text-[#044D3A]" />}
             Export ID Cards
           </button>
           <button
             onClick={() => setShowAddModal(true)}
             className="flex items-center gap-2 px-4 py-2.5 bg-[#044D3A] text-white font-medium text-xs sm:text-sm rounded-lg hover:bg-[#033c2d] focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-colors shadow-sm cursor-pointer"
           >
-            <Plus className="w-3 h-3" /> Add Student
+            <Plus className="w-4 h-4" /> Add Student
           </button>
         </div>
       </div>
 
       {notification && (
-        <div className={`flex items-center gap-2 px-4 py-3 rounded-lg text-[10px] font-medium transition ${notification.type === 'success' ? 'bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20' : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'}`}>
+        <div className={`flex items-center gap-2 px-4 py-3 rounded-lg text-xs font-medium transition ${notification.type === 'success' ? 'bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20' : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'}`}>
           {notification.type === 'success' ? (
-            <CheckCircle2 className="w-3 h-3 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
           ) : (
-            <AlertCircle className="w-3 h-3 shrink-0" />
+            <AlertCircle className="w-4 h-4 shrink-0" />
           )}
           <span>{notification.text}</span>
         </div>
       )}
 
       {error && (
-        <div className="flex items-center justify-between px-4 py-3 rounded-lg text-[10px] font-medium bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+        <div className="flex items-center justify-between px-4 py-3 rounded-lg text-xs font-medium bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-3 h-3 shrink-0 text-[#B91C1C]" />
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#B91C1C]" />
             <span>{error}</span>
           </div>
           <button
             onClick={fetchStudents}
-            className="px-3 py-1 bg-[#FEF2F2] hover:bg-[#FECACA] text-[#B91C1C] text-[10px] font-bold rounded-lg cursor-pointer"
+            className="px-3 py-1 bg-white hover:bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold rounded-lg border border-[#FECACA] cursor-pointer"
           >
             Retry
           </button>
@@ -210,15 +217,15 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 shadow-sm flex flex-wrap gap-3 items-center">
-        <div className="flex flex-col min-w-[140px] flex-1 sm:flex-initial">
-          <label className="text-[10px] font-medium text-[#475569] mb-1 uppercase tracking-tight">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-sm flex flex-wrap gap-3 items-end">
+        <div className="flex flex-col min-w-[150px] flex-1 sm:flex-initial">
+          <label className="text-[11px] font-semibold text-[#475569] mb-1 uppercase tracking-wide">
             Standard Filter
           </label>
           <select
             value={filters.std}
             onChange={(e) => handleFilterChange('std', e.target.value)}
-            className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-[10px] sm:text-xs font-medium bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-colors cursor-pointer"
+            className="h-10 border border-[#CBD5E1] rounded-lg px-3 text-xs sm:text-sm font-medium bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-colors cursor-pointer"
           >
             <option value="">All Standards (Jr. KG - 10th)</option>
             {STANDARDS.map((s) => (
@@ -227,14 +234,14 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
           </select>
         </div>
 
-        <div className="flex flex-col min-w-[120px] flex-1 sm:flex-initial">
-          <label className="text-[10px] font-medium text-[#475569] mb-1 uppercase tracking-tight">
+        <div className="flex flex-col min-w-[135px] flex-1 sm:flex-initial">
+          <label className="text-[11px] font-semibold text-[#475569] mb-1 uppercase tracking-wide">
             Division Filter
           </label>
           <select
             value={filters.division}
             onChange={(e) => handleFilterChange('division', e.target.value)}
-            className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-[10px] sm:text-xs font-medium bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-colors cursor-pointer"
+            className="h-10 border border-[#CBD5E1] rounded-lg px-3 text-xs sm:text-sm font-medium bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-colors cursor-pointer"
           >
             <option value="">All Divisions</option>
             {DIVISIONS.map((d) => (
@@ -243,64 +250,63 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
           </select>
         </div>
 
-        <div className="flex flex-col w-full sm:flex-1 sm:min-w-[200px]">
-          <label className="text-[10px] font-medium text-[#475569] mb-1 uppercase tracking-tight">
+        <div className="flex flex-col w-full sm:flex-1 sm:min-w-[220px]">
+          <label className="text-[11px] font-semibold text-[#475569] mb-1 uppercase tracking-wide">
             Search Student
           </label>
           <div className="relative">
-            <Search className="w-3 h-3 absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
             <input
               type="text"
               placeholder="Search by student name, GR No, or surname..."
               value={filters.search}
               onChange={(e) => handleFilterChange('search', e.target.value)}
-              className="border border-[#E2E8F0] rounded-lg pl-8 pr-3 py-2 text-[10px] sm:text-xs w-full bg-white font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-colors"
+              className="h-10 border border-[#CBD5E1] rounded-lg pl-9 pr-3 text-xs sm:text-sm w-full bg-white font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-colors"
             />
           </div>
         </div>
 
-        <div className="self-end pb-1 text-[10px] text-[#475569] font-medium">
+        <div className="py-2 text-xs text-[#475569] font-medium whitespace-nowrap">
           Showing <strong className="text-[#044D3A] font-bold">{students.length}</strong> enrolled records
         </div>
       </div>
 
       {/* Student Table */}
-      <div className="bg-white border border-[#E2E8F0] rounded-lg shadow-sm overflow-hidden">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm overflow-hidden">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-16 space-y-3">
             <Loader2 className="w-6 h-6 animate-spin text-[#044D3A]" />
-            <p className="text-[10px] font-semibold text-[#475569]">Filtering student database...</p>
+            <p className="text-xs font-semibold text-[#475569]">Filtering student database...</p>
           </div>
         ) : students.length === 0 ? (
           <div className="text-center py-12 px-4 space-y-3">
             <Users className="w-8 h-8 text-[#94A3B8] mx-auto" />
             <p className="text-sm font-medium text-[#0F172A]">No student profiles match your filter criteria.</p>
-            <p className="text-[10px] text-[#475569] max-w-sm mx-auto">
+            <p className="text-xs text-[#475569] max-w-sm mx-auto">
               Try adjusting the Standard/Division dropdown or clear search terms to see all enrolled students.
             </p>
             <button
-              onClick={() => {
-                setFilters({ std: '', division: '', search: '' });
-              }}
-              className="text-[10px] font-medium text-[#044D3A] underline"
+              onClick={() => setFilters({ std: '', division: '', search: '' })}
+              className="text-xs font-medium text-[#044D3A] underline cursor-pointer"
             >
               Reset all filters
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] shadow-sm m-3 sm:m-5 mt-0">
-            <table className="w-full text-left text-[10px] sm:text-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-[#F8FAFC]/50 text-[#475569] font-medium border-b border-[#E2E8F0]">
-                  <th className="py-3 px-4 sm:px-6">Student Info</th>
+                <tr className="bg-[#F8FAFC] text-[#334155] font-semibold border-b border-[#E2E8F0]">
+                  <th className="py-3 px-4">Student Info</th>
                   <th className="py-3 px-3">Class Allocation</th>
                   <th className="py-3 px-3">DOB & Blood</th>
                   <th className="py-3 px-3">Primary Contact</th>
-                  <th className="py-3 px-3">Mother's Name</th>
-                  <th className="py-3 px-3">Height (cm)</th>
-                  <th className="py-3 px-3">Weight (kg)</th>
+                  <th className="py-3 px-3">Mother&apos;s Name</th>
+                  <th className="py-3 px-3">Identity</th>
+                  {/* <th className="py-3 px-3 whitespace-nowrap">Height (cm)</th>
+                  <th className="py-3 px-3 whitespace-nowrap">Weight (kg)</th> */}
                   <th className="py-3 px-3 text-center">Status</th>
-                  <th className="py-3 px-4 sm:px-6 text-right">Actions</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0] font-medium">
@@ -308,17 +314,17 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                   const initials = `${st.first_name?.charAt(0) || st.student_name?.charAt(0) || 'S'}${st.last_name?.charAt(0) || ''}`;
 
                   return (
-                    <tr key={st.enrollment_id} className="hover:bg-[#F8FAFC]/50 transition-colors">
-                      <td className="py-3 px-4 sm:px-6">
+                    <tr key={st.enrollment_id || st.student_id} className="hover:bg-[#F8FAFC] transition-colors">
+                      <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-[#ECFDF5] text-[#044D3A] font-bold flex items-center justify-center text-[10px] shrink-0 border border-[#044D3A]/20 shadow-sm">
+                          <div className="w-8 h-8 rounded-full bg-[#ECFDF5] text-[#044D3A] font-bold flex items-center justify-center text-xs shrink-0 border border-[#044D3A]/20">
                             {initials}
                           </div>
                           <div className="min-w-0">
-                            <div className="font-medium text-[#0F172A] hover:text-[#044D3A] transition-colors truncate max-w-[140px] sm:max-w-xs" title={st.student_name}>
+                            <div className="font-semibold text-[#0F172A] truncate max-w-[170px] sm:max-w-[220px]" title={st.student_name}>
                               {st.student_name}
                             </div>
-                            <div className="text-[10px] font-mono text-[#475569]">
+                            <div className="text-[11px] font-mono text-[#475569]">
                               GR: {st.gr_no} • {st.gender}
                             </div>
                           </div>
@@ -326,56 +332,63 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                       </td>
 
                       <td className="py-3 px-3 whitespace-nowrap">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-medium bg-[#F1F5F9] text-[#0F172A]">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-[#F1F5F9] text-[#0F172A]">
                           {st.std} – Div {st.division}
                         </span>
-                        <span className="ml-2 font-mono text-[10px] font-medium text-[#044D3A]">
+                        <span className="ml-2 font-mono text-xs font-semibold text-[#044D3A]">
                           #{st.roll_no}
                         </span>
                       </td>
 
-                      <td className="py-3 px-3 text-[#475569] whitespace-nowrap">
+                      <td className="py-3 px-3 text-[#334155] whitespace-nowrap">
                         <div>{st.dob ? new Date(st.dob).toLocaleDateString('en-IN') : '–'}</div>
-                        <span className="text-[10px] font-medium text-[#94A3B8]">
+                        <span className="text-[11px] text-[#64748B]">
                           {st.blood_group ? `Grp: ${st.blood_group}` : 'Grp: N/A'}
                         </span>
                       </td>
 
-                      <td className="py-3 px-3 font-mono text-[10px] text-[#475569] whitespace-nowrap">
+                      <td className="py-3 px-3 font-mono text-xs text-[#334155] whitespace-nowrap">
                         {st.contact_no}
                       </td>
 
+                      <td className="py-3 px-3 text-[#0F172A] whitespace-nowrap">
+                        {st.mother_name || <span className="text-[#94A3B8]">–</span>}
+                      </td>
+
                       <td className="py-3 px-3 whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20">
-                          <ShieldCheck className="w-3 h-3 shrink-0" />
-                          <span className="font-mono">{st.aadhaar_masked || '•••• •••• ••••'}</span>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#ECFDF5] text-[#044D3A] border border-[#044D3A]/20">
+                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                          <span className="font-mono">{st.aadhaar_masked || 'AES-256'}</span>
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 whitespace-nowrap">
-                        {st.mother_name || '–'}
+                      {/* <td className="py-3 px-3 font-mono text-xs text-[#334155] whitespace-nowrap">
+                        {formatMetric(st.height_cm, 'cm')}
                       </td>
+
+                      <td className="py-3 px-3 font-mono text-xs text-[#334155] whitespace-nowrap">
+                        {formatMetric(st.weight_kg, 'kg')}
+                      </td> */}
 
                       <td className="py-3 px-3 text-center whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            st.status === 'Left'
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.status === 'Left'
                               ? 'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]'
                               : 'bg-[#ECFDF5] text-[#044D3A]'
-                          }`}
+                            }`}
                         >
                           {st.status === 'Left' ? 'Left (Archived)' : st.status || 'Active'}
                         </span>
                       </td>
 
-                      <td className="py-3 px-4 sm:px-6 text-right whitespace-nowrap">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           <button
                             onClick={() => setSelectedStudentForView(st)}
                             title="View Student Master Profile"
                             className="p-1.5 rounded-lg text-[#475569] hover:text-[#044D3A] hover:bg-[#ECFDF5] focus:outline-none focus:ring-2 focus:ring-[#044D3A] transition-colors cursor-pointer"
                           >
-                            <Eye className="w-3 h-3" />
+                            <Eye className="w-4 h-4" />
                           </button>
 
                           <button
@@ -383,7 +396,7 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                             title="Edit Student Information"
                             className="p-1.5 rounded-lg text-[#475569] hover:text-[#92400e] hover:bg-[#FEF3C7] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/20 transition-colors cursor-pointer"
                           >
-                            <Edit className="w-3 h-3" />
+                            <Edit className="w-4 h-4" />
                           </button>
 
                           {st.status !== 'Left' && (
@@ -392,7 +405,7 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                               title="Archive Student Enrollment (Mark as Left)"
                               className="p-1.5 rounded-lg text-[#475569] hover:text-[#B45309] hover:bg-[#FEF3C7] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/20 transition-colors cursor-pointer"
                             >
-                              <Archive className="w-3 h-3" />
+                              <Archive className="w-4 h-4" />
                             </button>
                           )}
 
@@ -405,7 +418,7 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                               title="Delete Student Record"
                               className="p-1.5 rounded-lg text-[#475569] hover:text-[#B91C1C] hover:bg-[#FEF2F2] focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20 transition-colors cursor-pointer"
                             >
-                              <Trash2 className="w-3 h-3" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           )}
                         </div>
@@ -454,7 +467,7 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
       )}
 
       {studentToArchive && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#000000]/40 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-xl shadow-lg p-4 sm:p-5 max-w-md w-full max-h-[90vh] overflow-y-auto border border-[#E2E8F0] space-y-4">
             <div className="flex items-center gap-3 text-[#B45309]">
               <div className="p-2.5 bg-[#FEF3C7] rounded-lg shrink-0">
@@ -462,13 +475,13 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-[#0F172A]">Archive Student Enrollment?</h3>
-                <p className="text-[10px] text-[#475569]">
+                <p className="text-xs text-[#475569]">
                   Marks enrollment as Left while preserving fee receipts, certificates, and audit history.
                 </p>
               </div>
             </div>
 
-            <p className="text-[10px] sm:text-xs text-[#475569] bg-[#F8FAFC] p-3 rounded-lg border border-[#E2E8F0]">
+            <p className="text-xs text-[#475569] bg-[#F8FAFC] p-3 rounded-lg border border-[#E2E8F0]">
               Archive <strong className="text-[#0F172A]">{studentToArchive.student_name}</strong> (GR No: {studentToArchive.gr_no}) for {academicYear}?
             </p>
 
@@ -476,7 +489,7 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
               <button
                 type="button"
                 onClick={() => setStudentToArchive(null)}
-                className="px-4 py-2 border border-[#E2E8F0] text-[#0F172A] font-medium rounded-lg text-[10px] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                className="px-4 py-2 border border-[#CBD5E1] text-[#0F172A] font-medium rounded-lg text-xs hover:bg-[#F8FAFC] transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -484,9 +497,9 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                 type="button"
                 disabled={archiving}
                 onClick={() => handleArchiveConfirm(studentToArchive)}
-                className="flex items-center gap-1.5 px-4 py-2 bg-[#B45309] text-white text-[10px] font-medium rounded-lg hover:bg-[#92400E] transition-colors disabled:opacity-60 shadow-sm cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[#B45309] text-white text-xs font-medium rounded-lg hover:bg-[#92400E] transition-colors disabled:opacity-60 shadow-sm cursor-pointer"
               >
-                {archiving && <Loader2 className="w-2.5 h-2.5 animate-spin" />}
+                {archiving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 {archiving ? 'Archiving...' : 'Archive Enrollment'}
               </button>
             </div>
@@ -495,7 +508,7 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
       )}
 
       {studentToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#000000]/40 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-xl shadow-lg p-4 sm:p-5 max-w-md w-full max-h-[90vh] overflow-y-auto border border-[#E2E8F0] space-y-4">
             <div className="flex items-center gap-3 text-[#B91C1C]">
               <div className="p-2.5 bg-[#FEF2F2] rounded-lg shrink-0">
@@ -503,17 +516,17 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-[#0F172A]">Delete Student Record?</h3>
-                <p className="text-[10px] text-[#475569]">This action will delete all academic enrollments.</p>
+                <p className="text-xs text-[#475569]">This action will delete all academic enrollments.</p>
               </div>
             </div>
 
-            <p className="text-[10px] sm:text-xs text-[#475569] bg-[#F8FAFC] p-3 rounded-lg border border-[#E2E8F0]">
+            <p className="text-xs text-[#475569] bg-[#F8FAFC] p-3 rounded-lg border border-[#E2E8F0]">
               Are you sure you want to permanently delete{' '}
               <strong className="text-[#0F172A]">{studentToDelete.student_name}</strong> (GR No: {studentToDelete.gr_no})?
             </p>
 
             {deleteError && (
-              <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] px-3 py-2.5 rounded-lg text-[10px] font-medium space-y-2">
+              <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] px-3 py-2.5 rounded-lg text-xs font-medium space-y-2">
                 <p>{deleteError}</p>
               </div>
             )}
@@ -525,7 +538,7 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                   setDeleteError('');
                   setStudentToDelete(null);
                 }}
-                className="px-4 py-2 border border-[#E2E8F0] text-[#0F172A] font-medium rounded-lg text-[10px] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                className="px-4 py-2 border border-[#CBD5E1] text-[#0F172A] font-medium rounded-lg text-xs hover:bg-[#F8FAFC] transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -534,9 +547,9 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                   type="button"
                   disabled={archiving || deleting}
                   onClick={() => handleArchiveConfirm(studentToDelete)}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-[#B45309] text-white text-[10px] font-medium rounded-lg hover:bg-[#92400E] transition-colors disabled:opacity-60 shadow-sm cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-[#B45309] text-white text-xs font-medium rounded-lg hover:bg-[#92400E] transition-colors disabled:opacity-60 shadow-sm cursor-pointer"
                 >
-                  {archiving && <Loader2 className="w-2.5 h-2.5 animate-spin" />}
+                  {archiving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {archiving ? 'Archiving...' : 'Archive Enrollment Instead'}
                 </button>
               )}
@@ -544,9 +557,9 @@ export default function StudentDirectory({ academicYear = '2026-2027', currentUs
                 type="button"
                 disabled={deleting || archiving}
                 onClick={handleDeleteConfirm}
-                className="flex items-center gap-1.5 px-4 py-2 bg-[#B91C1C] text-white text-[10px] font-medium rounded-lg hover:bg-[#991B1B] transition-colors disabled:opacity-60 shadow-sm hover:shadow-md cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[#B91C1C] text-white text-xs font-medium rounded-lg hover:bg-[#991B1B] transition-colors disabled:opacity-60 shadow-sm hover:shadow-md cursor-pointer"
               >
-                {deleting && <Loader2 className="w-2.5 h-2.5 animate-spin" />}
+                {deleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 {deleting ? 'Deleting...' : 'Confirm Delete'}
               </button>
             </div>

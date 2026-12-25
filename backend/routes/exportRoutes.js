@@ -42,7 +42,7 @@ router.get('/exports/id-cards', async (req, res, next) => {
         CONCAT(s.first_name, ' ', COALESCE(s.middle_name, ''), ' ', s.last_name) AS student_name,
         ae.std, ae.division, ae.roll_no,
         DATE_FORMAT(s.dob, '%d-%m-%Y') AS dob,
-        s.blood_group, s.mother_name AS mother_name, s.contact_no,
+        s.blood_group, s.mother_name AS mother_name, s.height_cm, s.weight_kg, s.contact_no,
         CONCAT(s.address_line, ', ', s.city) AS address,
         s.photo_filename
       FROM students s
@@ -73,6 +73,8 @@ router.get('/exports/id-cards', async (req, res, next) => {
       { header: 'DOB', key: 'dob', width: 14 },
       { header: 'BLOOD GROUP', key: 'blood_group', width: 14 },
       { header: 'MOTHER NAME', key: 'mother_name', width: 22 },
+      { header: 'HEIGHT (cm)', key: 'height_cm', width: 14 },
+      { header: 'WEIGHT (kg)', key: 'weight_kg', width: 10 },
       { header: 'CONTACT NO', key: 'contact_no', width: 16 },
       { header: 'ADDRESS', key: 'address', width: 40 },
       { header: 'PHOTO FILENAME', key: 'photo_filename', width: 20 },

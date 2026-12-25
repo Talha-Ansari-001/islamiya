@@ -7,7 +7,7 @@ import { logAudit } from '../utils/auditLogger.js';
 const router = Router();
 
 // ---------------------------------------------------------------------------
-// Encryption & Masking helpers for Aadhaar (AES-256-CBC)
+// Encryption & Masking helpers for Aadhaar (AES-256-CBC) 
 // ---------------------------------------------------------------------------
 const ALGO = 'aes-256-cbc';
 
@@ -371,6 +371,11 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
 // PUT /api/students/:id  — Update student and enrollment
 // ---------------------------------------------------------------------------
 router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), async (req, res, next) => {
+  function toNullableString(val) {
+    if (val === undefined || val === null) return null;
+    const trimmed = String(val).trim();
+    return trimmed === '' ? null : trimmed;
+  }
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
@@ -423,11 +428,23 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
       mother_name = ?, photo_filename = ?, height_cm = ?, weight_kg = ?`;
 
     let baseParams = [
-      first_name, middle_name || null, last_name, gender, dob, birth_place || null, caste || null,
-      blood_group || null, address_line, city || 'Bhiwandi', state || 'Maharashtra', pincode || null,
-      contact_no, emergency_contact_no || null, guardian_email || null,
-      mother_name && mother_name.trim() ? mother_name.trim() : null,
-      photo_filename || null,
+      toNullableString(first_name),
+      toNullableString(middle_name),
+      toNullableString(last_name),
+      toNullableString(gender),
+      dob || null,
+      toNullableString(birth_place),
+      toNullableString(caste),
+      blood_group || null,
+      toNullableString(address_line),
+      toNullableString(city) || 'Bhiwandi',
+      toNullableString(state) || 'Maharashtra',
+      toNullableString(pincode),
+      toNullableString(contact_no),
+      toNullableString(emergency_contact_no),
+      toNullableString(guardian_email),
+      toNullableString(mother_name),
+      toNullableString(photo_filename),
       toNullableNumber(height_cm),
       toNullableNumber(weight_kg),
     ];
@@ -439,6 +456,12 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
 
     updateSql += ' WHERE student_id = ?';
     baseParams.push(studentId);
+
+    const badIdx = baseParams.findIndex((v) => v === undefined);
+    if (badIdx !== -1) {
+      await conn.rollback();
+      return res.status(400).json({ error: `Undefined bind parameter at index ${badIdx}` });
+    }
 
     await conn.execute(updateSql, baseParams);
 

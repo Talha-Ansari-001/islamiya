@@ -28,6 +28,24 @@ const display = (key, value) => {
   return String(value);
 };
 
+// Turns the browser's user-agent text into something readable.
+// Browsers do not share the computer's own name.
+const describeDevice = (ua) => {
+  if (!ua) return null;
+  const find = (list) => list.find(([pattern]) => pattern.test(ua))?.[1];
+  const os = find([
+    [/iPhone/, 'iPhone'], [/iPad/, 'iPad'], [/Android/, 'Android'],
+    [/Windows/, 'Windows'], [/CrOS/, 'ChromeOS'], [/Mac OS X/, 'Mac'], [/Linux/, 'Linux'],
+  ]);
+  const browser = find([
+    [/Edg(e|A|iOS)?\//, 'Edge'], [/OPR\/|Opera/, 'Opera'], [/SamsungBrowser/, 'Samsung Internet'],
+    [/Firefox|FxiOS/, 'Firefox'], [/Chrome|CriOS/, 'Chrome'], [/Safari/, 'Safari'],
+  ]);
+  if (!os && !browser) return ua.slice(0, 40);
+  const type = /iPad|Tablet|Android(?!.*Mobile)/.test(ua) ? 'Tablet' : /Mobi|iPhone/.test(ua) ? 'Phone' : 'Computer';
+  return { name: `${browser || 'Unknown browser'} on ${os || 'unknown system'}`, type };
+};
+
 const actionStyle = (action = '') => {
   if (/DELETE|VOID|FAIL/.test(action)) return 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]';
   if (/CREATE|COLLECT|SUCCESS/.test(action)) return 'bg-[#ECFDF5] text-[#166534] border-[#BBF7D0]';
@@ -48,6 +66,7 @@ const prepare = (log) => {
     before,
     after,
     name,
+    device: describeDevice(log.user_agent),
     target: entity ? `${entity}${log.target_id ? ` #${log.target_id}` : ''}` : '—',
     user: log.username || 'System',
     date,
@@ -207,7 +226,7 @@ export default function AuditLogViewer() {
                   <th className="px-3 py-3 font-medium">User</th>
                   <th className="px-3 py-3 font-medium">Action</th>
                   <th className="px-3 py-3 font-medium">Record</th>
-                  <th className="px-3 py-3 font-medium">IP address</th>
+                  <th className="px-3 py-3 font-medium">Device & IP</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
@@ -234,8 +253,14 @@ export default function AuditLogViewer() {
                           <div className="text-[#0F172A]">{log.name || log.target}</div>
                           {log.name && <div className="text-xs text-[#64748B]">{log.target}</div>}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 text-xs text-[#64748B]">
-                          {log.ip_address === '::1' || log.ip_address === '127.0.0.1' ? 'This computer' : log.ip_address || '—'}
+                        <td className="whitespace-nowrap px-3 py-2.5" title={log.user_agent || undefined}>
+                          <div className="text-[#0F172A]">
+                            {log.device ? log.device.name ?? log.device : <span className="text-[#94A3B8]">Device not recorded</span>}
+                          </div>
+                          <div className="text-xs text-[#64748B]">
+                            {log.device?.type ? `${log.device.type} • ` : ''}
+                            {log.ip_address === '::1' || log.ip_address === '127.0.0.1' ? 'Local' : log.ip_address || '—'}
+                          </div>
                         </td>
                       </tr>
                       {open && (

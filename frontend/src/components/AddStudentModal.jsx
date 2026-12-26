@@ -373,7 +373,7 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
                   <Field {...fieldProps('last_name')} label="Surname" className="sm:col-span-2">
                     <input {...bind('last_name')} placeholder="Family name" />
                   </Field>
-                  <Field {...fieldProps('mother_name')} label="Mother's Name" className="sm:col-span-6">
+                  <Field {...fieldProps('mother_name')} label="Mother's Name" className="sm:col-span-2">
                     <input {...bind('mother_name')} />
                   </Field>
                   <Field {...fieldProps('dob')} label="Date of Birth" className="sm:col-span-2">
@@ -388,10 +388,10 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
                       {BLOOD_GROUPS.map((bg) => <option key={bg} value={bg}>{bg}</option>)}
                     </select>
                   </Field>
-                  <Field {...fieldProps('height_cm')} label="Height (cm)" className="sm:col-span-3">
+                  <Field {...fieldProps('height_cm')} label="Height (cm)" className="sm:col-span-2">
                     <input {...bind('height_cm')} type="number" min="0" step="0.1" placeholder="e.g. 105" />
                   </Field>
-                  <Field {...fieldProps('weight_kg')} label="Weight (kg)" className="sm:col-span-3">
+                  <Field {...fieldProps('weight_kg')} label="Weight (kg)" className="sm:col-span-2">
                     <input {...bind('weight_kg')} type="number" min="0" step="0.1" placeholder="e.g. 15" />
                   </Field>
                 </div>

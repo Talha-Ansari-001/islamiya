@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import rateLimit from 'express-rate-limit';
 import pool from '../config/db.js';
-import { logAudit } from '../utils/auditLogger.js';
+import { logAudit, redact } from '../utils/auditLogger.js';
 
 const router = express.Router();
 function validateJwtSecret() {
@@ -146,10 +146,60 @@ router.post('/users', authenticateToken, requireRole('admin'), async (req, res, 
 });
 
 // 4. Get Audit Logs (Admin Only)
+// Without ?page it returns the latest 200 rows as an array (the old behaviour).
+// With ?page it filters and paginates across the whole table.
+const text = (value) => (typeof value === 'string' ? value.trim().slice(0, 100) : '');
+const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+const clean = (row) => ({ ...row, before_data: redact(row.before_data), after_data: redact(row.after_data) });
+
 router.get('/audit-logs', authenticateToken, requireRole('admin'), async (req, res, next) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM audit_logs ORDER BY log_id DESC LIMIT 200');
-    res.json(rows);
+    if (req.query.page === undefined) {
+      const [rows] = await pool.query('SELECT * FROM audit_logs ORDER BY log_id DESC LIMIT 200');
+      return res.json(rows.map(clean));
+    }
+
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 25));
+    const where = [];
+    const values = [];
+    const add = (sql, ...params) => { where.push(sql); values.push(...params); };
+
+    const action = text(req.query.action);
+    const user = text(req.query.user);
+    const from = text(req.query.from);
+    const to = text(req.query.to);
+    const search = text(req.query.search).toLowerCase();
+
+    if (action) add('action_type = ?', action);
+    if (user) add('username = ?', user);
+    if (isDate(from)) add('created_at >= ?', from);
+    if (isDate(to)) add('created_at < DATE_ADD(?, INTERVAL 1 DAY)', to);
+    if (search) {
+      const like = (term) => `%${term.replace(/[\\%_]/g, '\\$&')}%`;
+      const columns = ['username', 'target_entity', 'target_id', 'ip_address', 'before_data', 'after_data'];
+      add(
+        `(${columns.map((c) => `LOWER(CAST(${c} AS CHAR)) LIKE ?`).join(' OR ')} OR LOWER(action_type) LIKE ?)`,
+        ...columns.map(() => like(search)),
+        like(search.replace(/ /g, '_'))
+      );
+    }
+
+    const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM audit_logs ${clause}`, values);
+    const [rows] = await pool.query(
+      `SELECT * FROM audit_logs ${clause} ORDER BY log_id DESC LIMIT ? OFFSET ?`,
+      [...values, limit, (page - 1) * limit]
+    );
+    const [actions] = await pool.query('SELECT DISTINCT action_type FROM audit_logs ORDER BY action_type');
+    const [users] = await pool.query('SELECT DISTINCT username FROM audit_logs ORDER BY username');
+
+    res.json({
+      rows: rows.map(clean),
+      total,
+      actions: actions.map((r) => r.action_type),
+      users: users.map((r) => r.username),
+    });
   } catch (err) {
     next(err);
   }

@@ -105,7 +105,8 @@ router.get('/students', authenticateToken, requireRole('admin', 'staff'), async 
       params.push(division);
     }
     if (search && search.trim()) {
-      sql += ' AND (s.first_name LIKE ? OR s.last_name LIKE ? OR s.gr_no LIKE ? OR CONCAT(s.first_name, " ", s.last_name) LIKE ?)';
+      // SQL strings need single quotes: with ANSI_QUOTES on, "x" means a column name.
+      sql += " AND (s.first_name LIKE ? OR s.last_name LIKE ? OR s.gr_no LIKE ? OR CONCAT(s.first_name, ' ', s.last_name) LIKE ?)";
       const term = `%${search.trim()}%`;
       params.push(term, term, term, term);
     }

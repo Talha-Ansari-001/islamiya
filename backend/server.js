@@ -17,7 +17,10 @@ import { initLateFeeCron } from './services/cronService.js';
 const app = express();
 // Render terminates TLS in front of the API; locally there is no proxy, so
 // trusting XFF would let any client forge req.ip (used by audit logs and rate limits).
-app.set('trust proxy', process.env.NODE_ENV === 'production' ? 1 : false);
+// Render has more than one proxy in front of the app, so 1 hop gives an internal
+// 10.x address. Check the IP in the audit log; TRUST_PROXY_HOPS overrides the count.
+const proxyHops = Number(process.env.TRUST_PROXY_HOPS) || 3;
+app.set('trust proxy', process.env.NODE_ENV === 'production' ? proxyHops : false);
 const PORT = process.env.PORT || 5000;
 
 // Resolve __dirname in ES module context

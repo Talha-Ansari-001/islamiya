@@ -130,7 +130,7 @@ export default function App() {
   const closeDrawer = () => setMobileMenuOpen(false);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col antialiased w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col antialiased w-full max-w-full overflow-x-clip">
       {/* Mobile top bar */}
       <div className="lg:hidden bg-white border-b border-[#E2E8F0] px-4 py-3 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-2.5">

@@ -54,8 +54,8 @@ app.use(cors({
 
 const originAllowlist = corsOrigin
   .split(',')
-  .map(o => o.trim())
-  .filter(o => o.length > 0);
+  .map((o) => o.trim())
+  .filter((o) => o.length > 0);
 
 app.use(express.json({ limit: '10mb' }));
 

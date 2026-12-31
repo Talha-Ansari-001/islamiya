@@ -145,9 +145,9 @@ router.post('/students/upload-photo', (req, res, next) => {
     const publicUrl = `/uploads/student_photos/${req.file.filename}`;
 
     return res.status(201).json({
-      message : 'Photo uploaded successfully.',
+      message: 'Photo uploaded successfully.',
       filename: req.file.filename,
-      url     : publicUrl,
+      url: publicUrl,
     });
   });
 });

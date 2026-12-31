@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import api from '../api';
 import { toCalendarDate } from '../utils/date';
+import { DeleteBonafideModal } from './DeleteBonafideModal';
 
 const STANDARDS = [
   'Jr. KG', 'Sr. KG',
@@ -220,7 +221,7 @@ function printHtmlQuietly(htmlContent) {
   setTimeout(cleanup, 5 * 60 * 1000);
 }
 
-export default function CertificateHub({ academicYear = '2026-2027' }) {
+export default function CertificateHub({ academicYear = '2026-2027', currentUser }) {
   const [activeTab, setActiveTab] = useState('issue');
 
   const [selectedStd, setSelectedStd] = useState('1st');
@@ -238,6 +239,9 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
   const [history, setHistory] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
+  const [certToDelete, setCertToDelete] = useState(null);
+  const [isDeletingCert, setIsDeletingCert] = useState(false);
+
   const [error, setError] = useState('');
   const [successToast, setSuccessToast] = useState('');
 
@@ -249,7 +253,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
         params: {
           academic_year: academicYear,
           std: selectedStd,
-          div_name: selectedDivision
+          div_name: selectedDivision,
         },
       });
       setStudents(res.data || []);
@@ -266,7 +270,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
     try {
       const res = await api.get('/certificates/next-ref', { params: { academic_year: academicYear } });
       setNextRefNo(res.data.ref_no || 'HMYMES/BONA-2026-001');
-    } catch (err) {
+    } catch (_) {
       setNextRefNo('HMYMES/BONA-2026-001');
     }
   }, [academicYear]);
@@ -318,7 +322,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
         academic_year: academicYear,
         ref_no: nextRefNo,
         issue_date: issueDate,
-        place: place,
+        place,
       });
 
       const html = buildCertificateHtml({
@@ -326,7 +330,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
         ref_no: nextRefNo,
         issue_date: issueDate,
         academic_year: academicYear,
-        place: place,
+        place,
         std: selectedStudent.std || selectedStd,
       });
 
@@ -361,6 +365,22 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
       photo_filename: row.photo_filename,
     });
     printHtmlQuietly(html);
+  };
+
+  const handleConfirmDeleteCertificate = async (cert) => {
+    setIsDeletingCert(true);
+    setError('');
+    try {
+      await api.delete(`/certificates/${cert.certificate_id}`);
+      setHistory((prev) => prev.filter((item) => item.certificate_id !== cert.certificate_id));
+      setSuccessToast(`Certificate ${cert.ref_no} deleted`);
+      setCertToDelete(null);
+      setTimeout(() => setSuccessToast(''), 5000);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to delete certificate.');
+    } finally {
+      setIsDeletingCert(false);
+    }
   };
 
   return (
@@ -486,7 +506,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
                       onClick={() => setSelectedStudent(st)}
                       className={`p-3 rounded-lg border text-[10px] cursor-pointer transition-colors ${isSelected
                         ? 'border-[#044D3A] bg-[#ECFDF5] font-medium text-[#044D3A] shadow-sm'
-                        : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#475569]'}</`}
+                        : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#475569]'}`}
                     >
                       <div className="font-medium">{name}</div>
                       <div className="text-[10px] text-[#475569] font-mono mt-0.5 flex justify-between">
@@ -556,7 +576,7 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
                       {selectedStudent?.photo_filename ? (
                         <img src={photoUrl(selectedStudent.photo_filename)} alt="Student" className="w-full h-full object-cover" />
                       ) : (
-                        <span>Affix Passport Photo<br/>(3.5 × 4.5 cm)</span>
+                        <span>Affix Passport Photo<br />(3.5 × 4.5 cm)</span>
                       )}
                     </div>
                   </div>
@@ -635,13 +655,25 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
                       <td className="py-3 px-4 text-[#475569]">{toCalendarDate(row.issue_date) || '—'}</td>
                       <td className="py-3 px-4 text-[#475569]">{row.place}</td>
                       <td className="py-3 px-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleReprint(row)}
-                          className="px-3 py-1.5 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] font-medium text-[10px] transition-colors cursor-pointer"
-                        >
-                          Re-Print
-                        </button>
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleReprint(row)}
+                            className="px-3 py-1.5 text-xs font-medium border border-gray-300 rounded-md hover:bg-gray-50 cursor-pointer"
+                          >
+                            Re-Print
+                          </button>
+
+                          {currentUser?.role === 'admin' && (
+                            <button
+                              type="button"
+                              onClick={() => setCertToDelete(row)}
+                              className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 cursor-pointer"
+                            >
+                              Delete
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -651,6 +683,13 @@ export default function CertificateHub({ academicYear = '2026-2027' }) {
           )}
         </div>
       )}
+
+      <DeleteBonafideModal
+        certificate={certToDelete}
+        isDeleting={isDeletingCert}
+        onCancel={() => setCertToDelete(null)}
+        onConfirm={handleConfirmDeleteCertificate}
+      />
     </div>
   );
 }

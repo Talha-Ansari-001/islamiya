@@ -104,4 +104,41 @@ router.get('/history', async (req, res, next) => {
     }
 });
 
+// Delete an issued certificate record (ADMIN ONLY)
+router.delete('/:id', requireRole('admin'), async (req, res, next) => {
+  try {
+    const certificateId = parseInt(req.params.id, 10);
+    if (!certificateId || Number.isNaN(certificateId) || certificateId <= 0) {
+      return res.status(400).json({ error: 'Valid certificate ID is required' });
+    }
+
+    const [beforeRows] = await pool.query(
+      'SELECT * FROM certificate_records WHERE certificate_id = ?',
+      [certificateId]
+    );
+    if (beforeRows.length === 0) {
+      return res.status(404).json({ error: 'Certificate record not found' });
+    }
+
+    await pool.execute(
+      'DELETE FROM certificate_records WHERE certificate_id = ?',
+      [certificateId]
+    );
+
+    await logAudit({
+      userId: req.user?.user_id,
+      username: req.user?.username,
+      actionType: 'DELETE_CERTIFICATE',
+      targetEntity: 'certificate_records',
+      targetId: certificateId,
+      beforeData: beforeRows[0],
+      req,
+    });
+
+    res.json({ success: true, message: 'Certificate record deleted successfully.' });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

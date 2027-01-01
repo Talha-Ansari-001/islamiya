@@ -3,29 +3,20 @@ import {
   Wallet,
   CreditCard,
   Search,
-  Filter,
   Users,
-  IndianRupee,
   AlertCircle,
   CheckCircle2,
   TrendingUp,
   Receipt,
   RotateCcw,
   Edit,
-  Save,
   Loader2,
   Table,
-  Building2,
-  ChevronDown,
-  ArrowRight,
-  Tag,
-  FileSpreadsheet,
   Plus,
 } from 'lucide-react';
 import {
   getStudentFeeLedgers,
   getFeeStructures,
-  updateFeeStructure,
 } from '../api';
 import EditStudentFeeModal from './EditStudentFeeModal';
 import CollectFeeModal from './CollectFeeModal';
@@ -42,7 +33,7 @@ const DIVISIONS = ['Division A', 'Division B', 'Division C', 'Division D'];
 export default function FeesManagement({ academicYear = '2026-2027' }) {
   const [activeTab, setActiveTab] = useState('ledgers');
 
-  const [std, setStd] = useState('1st');
+  const [std, setStd] = useState('Jr. KG');
   const [divName, setDivName] = useState('Division A');
   const [search, setSearch] = useState('');
 
@@ -134,6 +125,11 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
     };
   }, [students]);
 
+  const handleRefreshAll = useCallback(() => {
+    fetchLedgers();
+    fetchStructures();
+  }, [fetchLedgers, fetchStructures]);
+
   return (
     <div className="space-y-6">
       {/* Top Page Header & Tabs */}
@@ -167,7 +163,7 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
               }}
               className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg bg-[#044D3A] hover:bg-[#033c2d] text-white text-xs sm:text-sm font-medium shadow-sm transition-colors cursor-pointer"
             >
-              <Plus className="w-3 h-3" />
+              <Plus className="w-3.5 h-3.5" />
               <span>Collect Fee</span>
             </button>
 
@@ -199,69 +195,73 @@ export default function FeesManagement({ academicYear = '2026-2027' }) {
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-1.5 shadow-sm">
-              <span className="text-[10px] font-medium text-[#475569] uppercase tracking-tight">
-                Standard:
-              </span>
-              <div className="relative">
-                <select
-                  value={std}
-                  onChange={(e) => setStd(e.target.value)}
-                  className="bg-transparent text-[10px] font-medium text-[#0F172A] pr-5 pl-1 py-0.5 focus:outline-none cursor-pointer appearance-none"
-                >
-                  {STANDARDS.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3 h-3 text-[#475569] absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
+      {/* Filter Bar (Matches Student Directory) */}
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-sm flex flex-wrap gap-3 items-end">
+        <div className="flex flex-col min-w-[150px] flex-1 sm:flex-initial">
+          <label className="text-[11px] font-semibold text-[#475569] mb-1 uppercase tracking-wide">
+            Standard Filter
+          </label>
+          <select
+            value={std}
+            onChange={(e) => setStd(e.target.value)}
+            className="h-10 border border-[#CBD5E1] rounded-lg px-3 text-xs sm:text-sm font-medium bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-colors cursor-pointer"
+          >
+            {STANDARDS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+        </div>
 
-            <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-1.5 shadow-sm">
-              <span className="text-[10px] font-medium text-[#475569] uppercase tracking-tight">
-                Division:
-              </span>
-              <div className="relative">
-                <select
-                  value={divName}
-                  onChange={(e) => setDivName(e.target.value)}
-                  className="bg-transparent text-[10px] font-medium text-[#0F172A] pr-5 pl-1 py-0.5 focus:outline-none cursor-pointer appearance-none"
-                >
-                  {DIVISIONS.map((d) => (
-                    <option key={d} value={d}>{d}</option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3 h-3 text-[#475569] absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
+        <div className="flex flex-col min-w-[145px] flex-1 sm:flex-initial">
+          <label className="text-[11px] font-semibold text-[#475569] mb-1 uppercase tracking-wide">
+            Division Filter
+          </label>
+          <select
+            value={divName}
+            onChange={(e) => setDivName(e.target.value)}
+            className="h-10 border border-[#CBD5E1] rounded-lg px-3 text-xs sm:text-sm font-medium bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-colors cursor-pointer"
+          >
+            {DIVISIONS.map((d) => (
+              <option key={d} value={d}>{d}</option>
+            ))}
+          </select>
+        </div>
 
-            <button
-              onClick={() => {
-                fetchLedgers();
-                fetchStructures();
-              }}
-              className="p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A] transition-colors shadow-sm cursor-pointer"
-              title="Refresh ledger data"
-            >
-              <RotateCcw className="w-3 h-3" />
-            </button>
-          </div>
-
-          {activeTab === 'ledgers' && (
-            <div className="relative w-full sm:w-64">
-              <Search className="w-3 h-3 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2" />
+        {activeTab === 'ledgers' && (
+          <div className="flex flex-col w-full sm:flex-1 sm:min-w-[220px]">
+            <label className="text-[11px] font-semibold text-[#475569] mb-1 uppercase tracking-wide">
+              Search Student
+            </label>
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
               <input
                 type="text"
+                placeholder="Search by student name, GR No, or surname..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by student or GR No..."
-                className="w-full pl-8 pr-3 py-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-[10px] font-medium text-[#0F172A] placeholder-[#475569] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#044D3A]/20 focus:border-[#044D3A]"
+                className="h-10 border border-[#CBD5E1] rounded-lg pl-9 pr-3 text-xs sm:text-sm w-full bg-white font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#044D3A] focus:border-[#044D3A] transition-colors"
               />
             </div>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2.5 py-2 text-xs text-[#475569] font-medium whitespace-nowrap ml-auto sm:ml-0">
+          {activeTab === 'ledgers' && (
+            <span>
+              Showing <strong className="text-[#044D3A] font-bold">{filteredStudents.length}</strong> enrolled records
+            </span>
           )}
+          <button
+            type="button"
+            onClick={handleRefreshAll}
+            disabled={loadingLedgers || loadingStructures}
+            title="Refresh ledger data"
+            className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <RotateCcw className={`w-3.5 h-3.5 ${loadingLedgers || loadingStructures ? 'animate-spin' : ''}`} />
+          </button>
         </div>
       </div>
 

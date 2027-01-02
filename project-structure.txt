@@ -1,0 +1,111 @@
+﻿|-- backend
+|   |-- config
+|   |   |-- db.js
+|   |-- controllers
+|   |   |-- feeController.js
+|   |-- migrations
+|   |   |-- add_student_admission_fields.sql
+|   |   |-- delete_std1_2026_2027.sql
+|   |-- public
+|   |   |-- uploads
+|   |   |   |-- student_photos
+|   |   |   |   |-- .gitkeep
+|   |-- routes
+|   |   |-- authRoutes.js
+|   |   |-- certificateRoutes.js
+|   |   |-- exportRoutes.js
+|   |   |-- feeRoutes.js
+|   |   |-- marksRoutes.js
+|   |   |-- studentRoutes.js
+|   |   |-- uploadRoutes.js
+|   |-- services
+|   |   |-- cronService.js
+|   |-- utils
+|   |   |-- auditLogger.js
+|   |   |-- grading.js
+|   |-- .gitignore
+|   |-- alter_db.js
+|   |-- back-reset.js
+|   |-- check-db.js
+|   |-- check-dbs.cjs
+|   |-- check-schema.cjs
+|   |-- load-env.js
+|   |-- package.json
+|   |-- package-lock.json
+|   |-- seed.js
+|   |-- server.js
+|-- frontend
+|   |-- public
+|   |   |-- favicon.svg
+|   |-- src
+|   |   |-- components
+|   |   |   |-- utils
+|   |   |   |   |-- printReceipt.js
+|   |   |   |-- AddExamModal.jsx
+|   |   |   |-- AddStudentModal.jsx
+|   |   |   |-- AddSubjectModal.jsx
+|   |   |   |-- AuditLogViewer.jsx
+|   |   |   |-- CertificateHub.jsx
+|   |   |   |-- CollectFeeModal.jsx
+|   |   |   |-- Dashboard.jsx
+|   |   |   |-- DeleteBonafideModal.jsx
+|   |   |   |-- EditStudentFeeModal.jsx
+|   |   |   |-- EditStudentModal.jsx
+|   |   |   |-- ErrorBoundary.jsx
+|   |   |   |-- ExportHub.jsx
+|   |   |   |-- FeeCollectionsHistory.jsx
+|   |   |   |-- FeeMatrix.jsx
+|   |   |   |-- FeesManagement.jsx
+|   |   |   |-- Login.jsx
+|   |   |   |-- MarksEntry.jsx
+|   |   |   |-- StudentDetailModal.jsx
+|   |   |   |-- StudentDirectory.jsx
+|   |   |   |-- StudentFeeLedger.jsx
+|   |   |   |-- UserManagement.jsx
+|   |   |-- utils
+|   |   |   |-- date.js
+|   |   |   |-- grading.js
+|   |   |-- api.js
+|   |   |-- App.jsx
+|   |   |-- index.css
+|   |   |-- main.jsx
+|   |-- .gitignore
+|   |-- index.html
+|   |-- package.json
+|   |-- package-lock.json
+|   |-- tailwind.config.js
+|   |-- vite.config.js
+|-- sql
+|   |-- inspect_test_data.sql
+|-- .gitignore
+|-- AGENTS.md
+|-- AI_Data.txt
+|-- AUDIT_REPORT.md
+|-- AUTH_MECHANISM_REPORT.txt
+|-- Bonafide.png
+|-- ca.pem
+|-- cleanDB.sql
+|-- DEBUG_SUMMARY.md
+|-- DELIVERY_AUDIT_REPORT.md
+|-- DELIVERY_SUMMARY.md
+|-- E2E-QA-REPORT.md
+|-- ER_ERROR_ANALYSIS.md
+|-- FINAL_QA_REPORT_2026-12-15.md
+|-- H.M.Y. Matru English School Management.pdf
+|-- islamiya_school_db
+|-- NEET (UG) - 2026
+|-- newDB.sql
+|-- opencodeReport.md
+|-- opencodeSummary.md
+|-- package.json
+|-- package-lock.json
+|-- pokemon.ps1
+|-- PROJECT_OVERVIEW.md
+|-- project_structure.txt
+|-- project-structure.txt
+|-- README.md
+|-- schema.txt
+|-- skills-lock.json
+|-- test-api.js
+|-- test-server.js
+|-- verification.md

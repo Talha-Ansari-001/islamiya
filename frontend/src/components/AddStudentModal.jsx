@@ -20,6 +20,8 @@ const initialForm = {
   address_line: '', city: 'Bhiwandi', state: 'Maharashtra', pincode: '421302',
   contact_no: '', emergency_contact_no: '', guardian_email: '',
   academic_year: '2026-2027', std: '1st', division: 'A', roll_no: '',
+  is_transferred: false, last_school_attended: '', last_school_std: '', last_school_result: '',
+  last_school_udise_no: '', last_school_uid_no: '',
 };
 
 const initialPhoto = {
@@ -37,6 +39,8 @@ const todayISO = () => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };
 
+const SCHOOL_ID_FIELDS = ['last_school_udise_no', 'last_school_uid_no'];
+
 const formatValue = (name, value) => {
   if (AADHAAR_FIELDS.includes(name)) {
     return value.replace(/\D/g, '').slice(0, 12).replace(/(\d{4})(?=\d)/g, '$1 ');
@@ -47,6 +51,7 @@ const formatValue = (name, value) => {
     return digits.slice(0, 10);
   }
   if (name === 'pincode') return value.replace(/\D/g, '').slice(0, 6);
+  if (SCHOOL_ID_FIELDS.includes(name)) return value.replace(/\D/g, '').slice(0, 11);
   return value;
 };
 
@@ -62,6 +67,9 @@ const validateForm = (form) => {
   });
   AADHAAR_FIELDS.forEach((key) => {
     if (form[key] && form[key].replace(/\s/g, '').length !== 12) errors[key] = 'Must be exactly 12 digits';
+  });
+  SCHOOL_ID_FIELDS.forEach((key) => {
+    if (form.is_transferred && form[key] && form[key].length !== 11) errors[key] = 'Must be exactly 11 digits';
   });
   if (form.pincode && form.pincode.length !== 6) errors.pincode = 'Enter a 6-digit PIN code';
   if (form.guardian_email && !/^\S+@\S+\.\S+$/.test(form.guardian_email)) errors.guardian_email = 'Enter a valid email address';
@@ -233,7 +241,7 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
         filename = await uploadPhotoToServer(form.gr_no.trim());
       }
 
-      const trimmed = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]));
+      const trimmed = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]));
       await createStudent({
         ...trimmed,
         roll_no: parseInt(form.roll_no, 10),
@@ -422,6 +430,38 @@ export default function AddStudentModal({ academicYear = '2026-2027', onClose, o
                   <input {...bind('pincode')} inputMode="numeric" />
                 </Field>
               </div>
+            </Section>
+
+            <Section title="Transferred student">
+              <label className="flex w-fit items-center gap-2 text-sm text-[#0F172A] cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="is_transferred"
+                  checked={form.is_transferred}
+                  onChange={(e) => { const checked = e.target.checked; setForm((prev) => ({ ...prev, is_transferred: checked })); setDirty(true); }}
+                  className="h-4 w-4 accent-[#044D3A]"
+                />
+                Student is transferring from another school
+              </label>
+              {form.is_transferred && (
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-6">
+                  <Field {...fieldProps('last_school_attended')} label="Last School Attended" className="sm:col-span-6">
+                    <input {...bind('last_school_attended')} maxLength={200} />
+                  </Field>
+                  <Field {...fieldProps('last_school_std')} label="Standard" className="sm:col-span-3">
+                    <input {...bind('last_school_std')} maxLength={30} placeholder="e.g. 4th" />
+                  </Field>
+                  <Field {...fieldProps('last_school_result')} label="Result" className="sm:col-span-3">
+                    <input {...bind('last_school_result')} maxLength={50} placeholder="e.g. Pass" />
+                  </Field>
+                  <Field {...fieldProps('last_school_udise_no')} label="Last School UDISE No" className="sm:col-span-3">
+                    <input {...bind('last_school_udise_no')} inputMode="numeric" placeholder="11 digits" />
+                  </Field>
+                  <Field {...fieldProps('last_school_uid_no')} label="Last School UID No" className="sm:col-span-3">
+                    <input {...bind('last_school_uid_no')} inputMode="numeric" placeholder="11 digits" />
+                  </Field>
+                </div>
+              )}
             </Section>
 
             <Section

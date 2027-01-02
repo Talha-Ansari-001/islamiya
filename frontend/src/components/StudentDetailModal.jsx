@@ -189,6 +189,18 @@ export default function StudentDetailModal({ student, onClose, currentUser }) {
             </dl>
           </Section>
 
+          {Boolean(student.is_transferred) && (
+            <Section title="Transferred from">
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <Info label="Last school attended" className="col-span-2 sm:col-span-3">{student.last_school_attended}</Info>
+                <Info label="Standard">{student.last_school_std}</Info>
+                <Info label="Result">{student.last_school_result}</Info>
+                <Info label="UDISE No">{student.last_school_udise_no}</Info>
+                <Info label="UID No">{student.last_school_uid_no}</Info>
+              </dl>
+            </Section>
+          )}
+
           <Section
             title="Aadhaar numbers"
             action={

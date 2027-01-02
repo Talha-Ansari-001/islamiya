@@ -64,6 +64,23 @@ function maskAadhaar(decryptedStr) {
   return '•••• •••• ••••';
 }
 
+// Previous-school UDISE and UID numbers: blank, or exactly 11 digits.
+const hasBadSchoolId = (body) =>
+  [true, 1, '1'].includes(body.is_transferred) &&
+  [body.last_school_udise_no, body.last_school_uid_no].some((v) => !/^(\d{11})?$/.test(String(v ?? '').trim()));
+const SCHOOL_ID_ERROR = 'Last School UDISE No and UID No must be exactly 11 digits';
+
+// Transferred-student columns, in SQL order. Unticked clears the previous-school details.
+const TRANSFER_FIELDS = ['last_school_attended', 'last_school_std', 'last_school_result', 'last_school_udise_no', 'last_school_uid_no'];
+const TRANSFER_COLUMNS = ['is_transferred', ...TRANSFER_FIELDS];
+const transferValues = (body) => {
+  const transferred = [true, 1, '1'].includes(body.is_transferred);
+  return [
+    transferred ? 1 : 0,
+    ...TRANSFER_FIELDS.map((f) => (transferred ? String(body[f] ?? '').trim() || null : null)),
+  ];
+};
+
 // ---------------------------------------------------------------------------
 // GET /api/students  — List with filters (std, division, academic_year, search)
 // ---------------------------------------------------------------------------
@@ -87,6 +104,8 @@ router.get('/students', authenticateToken, requireRole('admin', 'staff'), async 
         s.photo_filename, s.aadhaar_encrypted,
         s.father_aadhaar_encrypted, s.mother_aadhaar_encrypted, s.mother_name,
         s.height_cm, s.weight_kg,
+        s.is_transferred, s.last_school_attended, s.last_school_std, s.last_school_result,
+        s.last_school_udise_no, s.last_school_uid_no,
         s.created_at,
         ae.enrollment_id, ae.std, ae.division, ae.roll_no,
         ae.status, ae.academic_year
@@ -286,6 +305,11 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
+    if (hasBadSchoolId(req.body)) {
+      await conn.rollback();
+      return res.status(400).json({ error: SCHOOL_ID_ERROR });
+    }
+
     // Encrypt aadhaar with AES-256-CBC
     const aadhaarEncrypted = aadhaar && !aadhaar.includes('•') ? encryptAadhaar(aadhaar) : null;
     const fatherAadhaarEncrypted = father_aadhaar && !father_aadhaar.includes('•') ? encryptAadhaar(father_aadhaar) : null;
@@ -297,8 +321,8 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
      blood_group, address_line, city, state, pincode,
      contact_no, emergency_contact_no, guardian_email,
      aadhaar_encrypted, father_aadhaar_encrypted, mother_aadhaar_encrypted, mother_name, photo_filename,
-     height_cm, weight_kg)
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     height_cm, weight_kg, ${TRANSFER_COLUMNS.join(', ')})
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         gr_no.trim(),
         first_name.trim(),
@@ -323,6 +347,7 @@ router.post('/students', authenticateToken, requireRole('admin', 'staff'), async
         photo_filename ? photo_filename.trim() : null,
         toNullableNumber(height_cm),
         toNullableNumber(weight_kg),
+        ...transferValues(req.body),
       ]
     );
 
@@ -389,6 +414,11 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
     }
     const beforeData = beforeRows[0];
 
+    if (hasBadSchoolId(req.body)) {
+      await conn.rollback();
+      return res.status(400).json({ error: SCHOOL_ID_ERROR });
+    }
+
     const {
       first_name, middle_name, last_name, gender, dob, birth_place, caste,
       blood_group, address_line, city, state, pincode,
@@ -449,6 +479,12 @@ router.put('/students/:id', authenticateToken, requireRole('admin', 'staff'), as
       toNullableNumber(height_cm),
       toNullableNumber(weight_kg),
     ];
+
+    // Only when sent, so an older form cannot wipe saved details.
+    if (req.body.is_transferred !== undefined) {
+      fieldsToUpdate.push(...TRANSFER_COLUMNS.map((col) => `${col} = ?`));
+      paramsToUpdate.push(...transferValues(req.body));
+    }
 
     if (fieldsToUpdate.length > 0) {
       updateSql += ', ' + fieldsToUpdate.join(', ');

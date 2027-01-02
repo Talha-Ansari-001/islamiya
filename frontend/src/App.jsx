@@ -13,6 +13,8 @@ import {
   Menu,
   X,
   Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import Login from './components/Login';
 import { logout, setUnauthorizedHandler } from './api';
@@ -49,6 +51,22 @@ export default function App() {
     return `${start}-${start + 1}`;
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Icon-only sidebar (desktop only), remembered between visits
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('hmy_sidebar_collapsed') === '1';
+    } catch (_) {
+      return false;
+    }
+  });
+  const toggleSidebar = () => {
+    setCollapsed(!collapsed);
+    try {
+      localStorage.setItem('hmy_sidebar_collapsed', collapsed ? '0' : '1');
+    } catch (_) {
+      // Storage blocked: the choice just won't be remembered
+    }
+  };
 
   const academicYearOptions = useMemo(() => {
     const d = new Date();
@@ -153,15 +171,15 @@ export default function App() {
       <div className="flex-1 flex w-full">
         {/* Sidebar */}
         <aside
-          className={`fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-[#E2E8F0] flex flex-col transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${mobileMenuOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full'}`}
+          className={`fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-[#E2E8F0] flex flex-col transition-all duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${collapsed ? 'lg:w-[76px]' : ''} ${mobileMenuOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full'}`}
         >
           {/* Logo header */}
-          <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between">
+          <div className={`p-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2 ${collapsed ? 'lg:flex-col' : ''}`}>
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-[#044D3A] text-white flex items-center justify-center font-semibold text-sm shadow-sm">
                 H
               </div>
-              <div>
+              <div className={collapsed ? 'lg:hidden' : ''}>
                 <h1 className="text-xs font-semibold text-[#0F172A] tracking-tight">H.M.Y. MATRU ENGLISH</h1>
                 <p className="text-[10px] text-[#044D3A] font-medium mt-0.5">{user.role === 'staff' ? 'Principal' : user.role} Portal</p>
               </div>
@@ -172,11 +190,21 @@ export default function App() {
             >
               <X className="w-4 h-4" />
             </button>
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!collapsed}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="hidden lg:block p-1.5 rounded-lg text-[#475569] hover:bg-[#F1F5F9] hover:text-[#044D3A] transition-colors cursor-pointer"
+            >
+              {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+            </button>
           </div>
 
           {/* Navigation Links */}
-          <div className="flex-1 overflow-y-auto px-4 py-5 space-y-1">
-            <div className="text-[10px] font-medium text-[#94A3B8] px-3 mb-3 uppercase tracking-tight">
+          <div className={`flex-1 overflow-y-auto px-4 py-5 space-y-1 ${collapsed ? 'lg:px-3 lg:[@media(min-height:640px)]:overflow-visible' : ''}`}>
+            <div className={`text-[10px] font-medium text-[#94A3B8] px-3 mb-3 uppercase tracking-tight ${collapsed ? 'lg:hidden' : ''}`}>
               Modules ({user.role === 'staff' ? 'Principal' : user.role})
             </div>
             {permittedNavItems.map((item) => {
@@ -189,18 +217,25 @@ export default function App() {
                     setActiveTab(item.id);
                     closeDrawer();
                   }}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${isActive
+                  aria-label={item.label}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`group relative ${collapsed ? 'lg:justify-center lg:px-0' : ''} w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${isActive
                     ? 'bg-[#044D3A]/10 text-[#044D3A] font-medium'
                     : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] font-medium'
                     }`}
                 >
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#044D3A]' : 'text-[#94A3B8]'}`} />
-                  <div>
+                  <div className={collapsed ? 'lg:hidden' : ''}>
                     <div className="text-xs font-medium">{item.label}</div>
                     <div className={`text-[10px] mt-0.5 line-clamp-1 ${isActive ? 'text-[#044D3A]' : 'text-[#94A3B8]'}`}>
                       {item.desc}
                     </div>
                   </div>
+                  {collapsed && (
+                    <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 hidden whitespace-nowrap rounded-md bg-[#334155] px-2.5 py-1 text-[11px] font-medium text-white shadow-md lg:group-hover:block lg:group-focus-visible:block">
+                      {item.label}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -208,8 +243,13 @@ export default function App() {
 
           {/* User profile & Logout footer */}
           <div className="p-4 border-t border-[#E2E8F0] bg-[#F8FAFC]/50">
-            <div className="flex items-center justify-between mb-3 px-2">
-              <div>
+            <div className={`flex items-center justify-between gap-2 mb-3 px-2 ${collapsed ? 'lg:flex-col lg:px-0 lg:mb-0' : ''}`}>
+              {collapsed && (
+                <div title={user.full_name} className="hidden lg:flex w-8 h-8 rounded-full bg-[#044D3A]/10 text-[#044D3A] text-[10px] font-semibold items-center justify-center">
+                  {user.username.slice(0, 2).toUpperCase()}
+                </div>
+              )}
+              <div className={collapsed ? 'lg:hidden' : ''}>
                 <div className="text-xs font-medium text-[#0F172A]">{user.full_name}</div>
                 <div className="text-[10px] text-[#475569] font-medium">Role: {user.role === 'staff' ? 'Principal' : user.role}</div>
               </div>
